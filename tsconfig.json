@@ -6,6 +6,15 @@
     "target": "es2022",
     "allowJs": true,
     "moduleResolution": "node",
+    "baseUrl": ".",
+    "paths": {
+      "@binaryfrost/snowcms-client": [
+        "src/lib/client/index"
+      ],
+      "@binaryfrost/snowcms-client/*": [
+        "src/lib/client/*"
+      ]
+    },
     "esModuleInterop": true,
     "allowUmdGlobalAccess": true
   },

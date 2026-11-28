@@ -22,3 +22,5 @@ export default class SnowCMSClient extends BaseClient {
     return Promise.all(entries.map((e) => this.getCollectionEntry(collection, e.id)));
   }
 }
+
+export * from './dto/index.js';

@@ -5,7 +5,9 @@ import NotFoundError from '../../../common/errors/base/NotFoundError';
 import UnauthorizedError from '../../../common/errors/base/UnauthorizedError';
 import CreateUserDTO from '../../../lib/client/dto/user/CreateUserDTO';
 import UpdateUserDTO from '../../../lib/client/dto/user/UpdateUserDTO';
-import { SuccessDTOBuilder } from '../../../lib/client/dto/SuccessDTO';
+import CreateUserResponseDTO from '../../../lib/client/dto/user/CreateUserResponseDTO';
+import UpdateUserResponseDTO from '../../../lib/client/dto/user/UpdateUserResponseDTO';
+import DeleteUserResponseDTO from '../../../lib/client/dto/user/DeleteUserResponseDTO';
 import Controller from '../Controller';
 import SessionService from '../session/SessionService';
 import UserService from './UserService';
@@ -29,11 +31,7 @@ export default class UserController extends Controller {
     const user = CreateUserDTO.fromJSON(req.body);
     const id = await this.userService.create(user);
 
-    res.json(new SuccessDTOBuilder()
-      .withMessage('Created account')
-      .withId(id)
-      .build()
-      .toJSON());
+    res.json(new CreateUserResponseDTO('Created account', id).toJSON());
   }
 
   async getMe(req: Request, res: Response) {
@@ -87,10 +85,7 @@ export default class UserController extends Controller {
       );
     }
 
-    res.json(new SuccessDTOBuilder()
-      .withMessage('Account edited')
-      .build()
-      .toJSON());
+    res.json(new UpdateUserResponseDTO('Account edited').toJSON());
   }
 
   async delete(req: Request, res: Response) {
@@ -98,10 +93,7 @@ export default class UserController extends Controller {
     await this.ensureUserExists(userId);
     await this.userService.delete(userId);
 
-    res.json(new SuccessDTOBuilder()
-      .withMessage('Account deleted')
-      .build()
-      .toJSON());
+    res.json(new DeleteUserResponseDTO('Account deleted').toJSON());
   }
 
   private handleUserAccessControl(user, userId: string) {

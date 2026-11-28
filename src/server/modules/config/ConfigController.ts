@@ -1,4 +1,5 @@
 import type { Request, Response } from 'express';
+import TimezonesResponseDTO from '../../../lib/client/dto/config/TimezonesResponseDTO';
 import Controller from '../Controller';
 import TimeService from '../common/TimeService';
 
@@ -11,6 +12,6 @@ export default class ConfigController extends Controller {
   }
 
   async getTimezones(req: Request, res: Response) {
-    res.json(this.timeService.getTimezones());
+    res.json(new TimezonesResponseDTO(this.timeService.getTimezones()).toJSON());
   }
 }

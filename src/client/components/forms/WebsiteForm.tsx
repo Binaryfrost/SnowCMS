@@ -1,7 +1,7 @@
 import { ActionFunctionArgs, Form } from 'react-router-dom';
 import { Button, Stack, TextInput } from '@mantine/core';
 import { useForm } from '@mantine/form';
-import type WebsiteDTO from '../../../lib/client/dto/website/WebsiteDTO';
+import type WebsiteDTO from '@binaryfrost/snowcms-client/dto/website/WebsiteDTO';
 import { formDataToObject, onSubmit } from '../../util/form';
 
 interface Props {

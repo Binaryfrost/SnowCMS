@@ -1,11 +1,13 @@
+import CreateUpdateApiKeyDTO from '@binaryfrost/snowcms-client/dto/user/api-key/CreateUpdateApiKeyDTO';
+import UpdateApiKeyResponseDTO from '@binaryfrost/snowcms-client/dto/user/api-key/UpdateApiKeyResponseDTO';
 import { ActionFunctionArgs, useParams } from 'react-router-dom';
 import { Title } from '@mantine/core';
+import ApiKeyDTO from '@binaryfrost/snowcms-client/dto/user/api-key/ApiKeyDTO';
 import Page from '../../../components/Page';
 import DataGetter from '../../../components/DataGetter';
-import type ApiKeyDTO from '../../../../lib/client/dto/user/api-key/ApiKeyDTO';
 import FormSkeleton from '../../../components/FormSkeleton';
 import ApiKeyForm, { prepareRequest } from '../../../components/forms/ApiKeyForm';
-import { put } from '../../../util/api';
+import { putDTO } from '../../../util/api';
 
 export function Component() {
   const { accountId, keyId } = useParams();
@@ -14,7 +16,7 @@ export function Component() {
     <Page title="Edit API Key">
       <Title>Edit API Key</Title>
 
-      <DataGetter<ApiKeyDTO> url={`/api/accounts/${accountId}/keys/${keyId}`}
+      <DataGetter<ApiKeyDTO> dto={ApiKeyDTO} url={`/api/accounts/${accountId}/keys/${keyId}`}
         skeletonComponent={<FormSkeleton inputs={2} />}>
         {({ data: key }) => (
           <ApiKeyForm apiKey={key} />
@@ -26,5 +28,11 @@ export function Component() {
 
 export async function action(args: ActionFunctionArgs) {
   const { accountId, keyId } = args.params;
-  return put(`/api/accounts/${accountId}/keys/${keyId}`, await prepareRequest(args));
+  const data = await prepareRequest(args);
+
+  return putDTO(
+    `/api/accounts/${accountId}/keys/${keyId}`,
+    UpdateApiKeyResponseDTO,
+    () => new CreateUpdateApiKeyDTO(data.name, data.role, data.active, data.websites)
+  );
 }

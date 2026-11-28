@@ -1,6 +1,6 @@
 import BadRequestError from '../../../common/errors/base/BadRequestError';
 import LoginConfigDTO, { SsoLoginConfigDTO } from '../../../lib/client/dto/login/LoginConfigDTO';
-import LogoutDTO from '../../../lib/client/dto/login/LogoutDTO';
+import LogoutResponseDTO from '../../../lib/client/dto/login/LogoutResponseDTO';
 import Service from '../Service';
 import EmailService from '../email/EmailService';
 import SessionService from '../session/SessionService';
@@ -68,7 +68,7 @@ export default class LoginService extends Service {
       }
     }
 
-    return new LogoutDTO(redirect);
+    return new LogoutResponseDTO(redirect);
   }
 
   async createSsoAuthorizationUrl() {

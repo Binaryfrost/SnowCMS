@@ -2,7 +2,9 @@ import type { Request, Response } from 'express';
 import NotFoundError from '../../../common/errors/base/NotFoundError';
 import CreateCollectionDTO from '../../../lib/client/dto/collection/CreateCollectionDTO';
 import UpdateCollectionDTO from '../../../lib/client/dto/collection/UpdateCollectionDTO';
-import { SuccessDTOBuilder } from '../../../lib/client/dto/SuccessDTO';
+import CreateCollectionResponseDTO from '../../../lib/client/dto/collection/CreateCollectionResponseDTO';
+import UpdateCollectionResponseDTO from '../../../lib/client/dto/collection/UpdateCollectionResponseDTO';
+import DeleteCollectionResponseDTO from '../../../lib/client/dto/collection/DeleteCollectionResponseDTO';
 import Controller from '../Controller';
 import CollectionService from './CollectionService';
 
@@ -26,11 +28,7 @@ export default class CollectionController extends Controller {
     const collection = CreateCollectionDTO.fromJSON(req.body);
     const id = await this.collectionService.create(req.params.websiteId, collection);
 
-    res.json(new SuccessDTOBuilder()
-      .withMessage('Collection created')
-      .withId(id)
-      .build()
-      .toJSON());
+    res.json(new CreateCollectionResponseDTO('Collection created', id).toJSON());
   }
 
   async get(req: Request, res: Response) {
@@ -44,18 +42,12 @@ export default class CollectionController extends Controller {
     const collection = UpdateCollectionDTO.fromJSON(req.body);
     await this.collectionService.update(req.params.id, collection);
 
-    res.json(new SuccessDTOBuilder()
-      .withMessage('Collection edited')
-      .build()
-      .toJSON());
+    res.json(new UpdateCollectionResponseDTO('Collection edited').toJSON());
   }
 
   async delete(req: Request, res: Response) {
     await this.collectionService.delete(req.params.id);
 
-    res.json(new SuccessDTOBuilder()
-      .withMessage('Collection deleted')
-      .build()
-      .toJSON());
+    res.json(new DeleteCollectionResponseDTO('Collection deleted').toJSON());
   }
 }

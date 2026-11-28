@@ -1,12 +1,11 @@
+import WebsiteListDTO from '@binaryfrost/snowcms-client/dto/website/WebsiteListDTO';
 import { IconPlus } from '@tabler/icons-react';
 import { Stack, Text } from '@mantine/core';
 import Page from '../../components/Page';
 import HeaderWithAddButton from '../../components/HeaderWithAddButton';
-import type WebsiteDTO from '../../../lib/client/dto/website/WebsiteDTO';
 import DataGetter from '../../components/DataGetter';
 import useRefresh from '../../util/refresh';
 import ListEntry from '../../components/ListEntry';
-import type { PaginatedResponse } from '../../../lib/client/types/PaginatedResponse';
 import Pagination from '../../components/Pagination';
 
 export function Component() {
@@ -26,7 +25,7 @@ export function Component() {
         iconButtonProps={{
           role: 'ADMIN'
         }} />
-      <DataGetter<PaginatedResponse<WebsiteDTO>> url="/api/websites" paginate
+      <DataGetter<WebsiteListDTO> dto={WebsiteListDTO} url="/api/websites" paginate
         skeletonProps={{ h: 85 }} skeletonNum={3}>
         {({ data: websites, setPage }) => (
           <Stack>

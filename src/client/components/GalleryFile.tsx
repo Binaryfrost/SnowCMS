@@ -1,6 +1,6 @@
 import { ActionIcon, Paper, Stack } from '@mantine/core';
 import { IconPlus } from '@tabler/icons-react';
-import type MediaWithUrlsDTO from '../../lib/client/dto/media/MediaWithUrlsDTO';
+import type MediaWithUrlsDTO from '@binaryfrost/snowcms-client/dto/media/MediaWithUrlsDTO';
 import IconButton from './IconButton';
 import DeleteButton from './DeleteButton';
 import FilePreview from './FilePreview';

@@ -5,16 +5,21 @@ import { modals } from '@mantine/modals';
 import { notifications } from '@mantine/notifications';
 import { IconPlus } from '@tabler/icons-react';
 import { DragDropContext, Draggable, DropResult, Droppable } from '@hello-pangea/dnd';
+import type CollectionDTO from '@binaryfrost/snowcms-client/dto/collection/CollectionDTO';
+import type CollectionInputDTO from '@binaryfrost/snowcms-client/dto/collection/input/CollectionInputDTO';
+import CreateUpdateCollectionInputDTO from '@binaryfrost/snowcms-client/dto/collection/input/CreateUpdateCollectionInputDTO';
+import CreateCollectionInputResponseDTO from '@binaryfrost/snowcms-client/dto/collection/input/CreateCollectionInputResponseDTO';
+import UpdateCollectionInputResponseDTO from '@binaryfrost/snowcms-client/dto/collection/input/UpdateCollectionInputResponseDTO';
+import ReorderCollectionInputDTO from '@binaryfrost/snowcms-client/dto/collection/input/ReorderCollectionInputDTO';
+import ReorderCollectionInputResponseDTO from '@binaryfrost/snowcms-client/dto/collection/input/ReorderCollectionInputResponseDTO';
 import HeaderWithAddButton from '../HeaderWithAddButton';
 import { ADD_INPUT_MODAL_ID, showAddInputModal } from '../../util/modals';
 import { WebsiteContext } from '../../context/WebsiteContext';
-import type CollectionDTO from '../../../lib/client/dto/collection/CollectionDTO';
-import type CollectionInputDTO from '../../../lib/client/dto/collection/input/CollectionInputDTO';
 import { CollectionInputListItem, isTemporaryInput } from '../CollectionInputListItem';
 import { randomHex } from '../../../common/util';
 import { getById } from '../../util/data';
 import CollectionInputSettingsForm from './CollectionInputSettingsForm';
-import { patch, post, put } from '../../util/api';
+import { patchDTO, postDTO, putDTO } from '../../util/api';
 import { handleFormResponseNotification } from '../../util/form';
 
 interface Props {
@@ -60,7 +65,18 @@ export default function CollectionInputsForm({ collection, inputs, inputsHandler
       }
 
       if (isTemporaryInput(id)) {
-        const resp = await post(apiRoot, cbData);
+        const resp = await postDTO(
+          apiRoot,
+          CreateCollectionInputResponseDTO,
+          () => new CreateUpdateCollectionInputDTO(
+            cbData.name,
+            cbData.description,
+            cbData.fieldName,
+            cbData.input,
+            cbData.inputConfig,
+            cbData.required
+          )
+        );
         handleFormResponseNotification(resp);
 
         if (resp.status === 200) {
@@ -75,7 +91,18 @@ export default function CollectionInputsForm({ collection, inputs, inputsHandler
           closeSettingsModal();
         }
       } else {
-        const resp = await put(`${apiRoot}/${id}`, cbData);
+        const resp = await putDTO(
+          `${apiRoot}/${id}`,
+          UpdateCollectionInputResponseDTO,
+          () => new CreateUpdateCollectionInputDTO(
+            cbData.name,
+            cbData.description,
+            cbData.fieldName,
+            cbData.input,
+            cbData.inputConfig,
+            cbData.required
+          )
+        );
         handleFormResponseNotification(resp);
 
         if (resp.status === 200) {
@@ -101,9 +128,11 @@ export default function CollectionInputsForm({ collection, inputs, inputsHandler
     });
 
     setSaving(true);
-    const resp = await patch(`${apiRoot}/${draggableId}/order`, {
-      order: destination.index
-    });
+    const resp = await patchDTO(
+      `${apiRoot}/${draggableId}/order`,
+      ReorderCollectionInputResponseDTO,
+      () => new ReorderCollectionInputDTO(destination.index)
+    );
     handleFormResponseNotification(resp);
     setSaving(false);
   }

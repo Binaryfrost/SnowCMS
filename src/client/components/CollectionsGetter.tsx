@@ -1,9 +1,9 @@
 import { type ReactNode, useContext } from 'react';
 import { useParams } from 'react-router-dom';
 import { Stack, Text } from '@mantine/core';
+import type CollectionDTO from '@binaryfrost/snowcms-client/dto/collection/CollectionDTO';
 import { CollectionsContext } from '../context/CollectionsContext';
 import GenericSkeleton, { GenericSkeletonProps } from './GenericSkeleton';
-import type CollectionDTO from '../../lib/client/dto/collection/CollectionDTO';
 import Pagination from './Pagination';
 
 interface Props {

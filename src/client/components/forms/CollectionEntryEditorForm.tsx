@@ -5,11 +5,18 @@ import { notifications } from '@mantine/notifications';
 import { IconCalendarMinus } from '@tabler/icons-react';
 import { useDisclosure } from '@mantine/hooks';
 import { DateTimePicker } from '@mantine/dates';
-import type CollectionInputDTO from '../../../lib/client/dto/collection/input/CollectionInputDTO';
+import type CollectionInputDTO from '@binaryfrost/snowcms-client/dto/collection/input/CollectionInputDTO';
+import CreateUpdateCollectionEntryDTO from '@binaryfrost/snowcms-client/dto/collection/entry/CreateUpdateCollectionEntryDTO';
+import CreateCollectionEntryResponseDTO from '@binaryfrost/snowcms-client/dto/collection/entry/CreateCollectionEntryResponseDTO';
+import UpdateCollectionEntryResponseDTO from '@binaryfrost/snowcms-client/dto/collection/entry/UpdateCollectionEntryResponseDTO';
+import CreateUpdateCollectionEntryDraftDTO from '@binaryfrost/snowcms-client/dto/collection/entry/draft/CreateUpdateCollectionEntryDraftDTO';
+import CreateCollectionEntryDraftResponseDTO from '@binaryfrost/snowcms-client/dto/collection/entry/draft/CreateCollectionEntryDraftResponseDTO';
+import UpdateCollectionEntryDraftResponseDTO from '@binaryfrost/snowcms-client/dto/collection/entry/draft/UpdateCollectionEntryDraftResponseDTO';
+import DeleteCollectionEntryDraftResponseDTO from '@binaryfrost/snowcms-client/dto/collection/entry/draft/DeleteCollectionEntryDraftResponseDTO';
+import { HttpResponse, deleteDTO, patchDTO, postDTO, putDTO } from '../../util/api';
 import InputRegistry, {
   InputProps, RegisterValidatorFunction, type Input
 } from '../../../common/InputRegistry';
-import { HttpResponse, del, patch, post, put } from '../../util/api';
 import { handleFormResponseNotification } from '../../util/form';
 import { UserContext } from '../../context/UserContext';
 import IconButton from '../IconButton';
@@ -153,35 +160,63 @@ export default function CollectionEntryEditorForm({
       // New non-draft entry
       if (!draftId) {
         const url = entryId ? `${draftsApiRoot}?entry=${entryId}` : draftsApiRoot;
-        resp = await post(url, formData);
+        resp = await postDTO(
+          url,
+          CreateCollectionEntryDraftResponseDTO,
+          () => new CreateUpdateCollectionEntryDraftDTO(formData)
+        );
       // Draft entry
       } else {
-        resp = await put(`${draftsApiRoot}/${draftId}`, formData);
+        resp = await putDTO(
+          `${draftsApiRoot}/${draftId}`,
+          UpdateCollectionEntryDraftResponseDTO,
+          () => new CreateUpdateCollectionEntryDraftDTO(formData)
+        );
       }
     // Publish
     } else {
       // Draft not related to an existing entry
       if (draftId && !entryId) {
-        resp = await post(addBackdatedTimestamp(entriesApiRoot, backdatedTime), formData);
+        resp = await postDTO(
+          addBackdatedTimestamp(entriesApiRoot, backdatedTime),
+          CreateCollectionEntryResponseDTO,
+          () => new CreateUpdateCollectionEntryDTO(formData)
+        );
 
         if (resp.status === 200) {
-          const delResp = await del(`${draftsApiRoot}/${draftId}`);
+          const delResp = await deleteDTO(
+            `${draftsApiRoot}/${draftId}`, DeleteCollectionEntryDraftResponseDTO
+          );
           handleFormResponseNotification(delResp);
         }
       // Draft related to an existing entry
       } else if (draftId && entryId) {
-        resp = await patch(`${entriesApiRoot}/${entryId}`, formData);
+        resp = await patchDTO(
+          `${entriesApiRoot}/${entryId}`,
+          UpdateCollectionEntryResponseDTO,
+          () => new CreateUpdateCollectionEntryDTO(formData)
+        );
 
         if (resp.status === 200) {
-          const delResp = await del(`${draftsApiRoot}/${draftId}`);
+          const delResp = await deleteDTO(
+            `${draftsApiRoot}/${draftId}`, DeleteCollectionEntryDraftResponseDTO
+          );
           handleFormResponseNotification(delResp);
         }
       // New entry
       } else if (!entryId && !draftId) {
-        resp = await post(addBackdatedTimestamp(entriesApiRoot, backdatedTime), formData);
+        resp = await postDTO(
+          addBackdatedTimestamp(entriesApiRoot, backdatedTime),
+          CreateCollectionEntryResponseDTO,
+          () => new CreateUpdateCollectionEntryDTO(formData)
+        );
       // Existing entry
       } else {
-        resp = await patch(`${entriesApiRoot}/${entryId}`, formData);
+        resp = await patchDTO(
+          `${entriesApiRoot}/${entryId}`,
+          UpdateCollectionEntryResponseDTO,
+          () => new CreateUpdateCollectionEntryDTO(formData)
+        );
       }
     }
 

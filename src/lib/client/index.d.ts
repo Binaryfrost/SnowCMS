@@ -1,3 +1,5 @@
+export * from './dto/index';
+
 import type { PaginatedQueryClient, PaginatedQueryOpts } from './PaginatedQueryClient';
 import type { CollectionEntry, CollectionEntryWithRenderedData } from './types/CollectionEntry';
 

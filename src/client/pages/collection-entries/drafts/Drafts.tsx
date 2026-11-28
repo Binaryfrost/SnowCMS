@@ -1,11 +1,10 @@
+import CollectionEntryDraftListDTO from '@binaryfrost/snowcms-client/dto/collection/entry/draft/CollectionEntryDraftListDTO';
 import { Group, Stack, Text, Title, TypographyStylesProvider } from '@mantine/core';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import Page from '../../../components/Page';
 import SearchInput from '../../../components/SearchInput';
 import DataGetter from '../../../components/DataGetter';
-import type { PaginatedResponse } from '../../../../lib/client/types/PaginatedResponse';
-import type CollectionEntryDraftSummaryDTO from '../../../../lib/client/dto/collection/entry/draft/CollectionEntryDraftSummaryDTO';
 import ListEntry from '../../../components/ListEntry';
 import { formatDate } from '../../../util/data';
 import useRefresh from '../../../util/refresh';
@@ -24,7 +23,7 @@ export function Component() {
         <SearchInput setSearch={setSearch} />
       </Group>
 
-      <DataGetter<PaginatedResponse<CollectionEntryDraftSummaryDTO>> key={collectionId} paginate
+      <DataGetter<CollectionEntryDraftListDTO> dto={CollectionEntryDraftListDTO} key={collectionId} paginate
         url={`/api/websites/${websiteId}/collections/${collectionId}/drafts`} sort="desc"
         search={search}>
         {({ data: entries, setPage }) => (

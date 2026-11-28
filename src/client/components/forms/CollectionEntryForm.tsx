@@ -1,15 +1,14 @@
 import { Link, useParams } from 'react-router-dom';
 import { Alert } from '@mantine/core';
-import DataGetter from '../DataGetter';
-import type CollectionInputDTO from '../../../lib/client/dto/collection/input/CollectionInputDTO';
+import CollectionEntryDraftWithDataDTO from '@binaryfrost/snowcms-client/dto/collection/entry/draft/CollectionEntryDraftWithDataDTO';
+import CollectionEntryWithDataDTO from '@binaryfrost/snowcms-client/dto/collection/entry/CollectionEntryWithDataDTO';
+import CollectionEntryDraftListDTO from '@binaryfrost/snowcms-client/dto/collection/entry/draft/CollectionEntryDraftListDTO';
+import CollectionInputListDTO from '@binaryfrost/snowcms-client/dto/collection/input/CollectionInputListDTO';
+import CollectionDTO from '@binaryfrost/snowcms-client/dto/collection/CollectionDTO';
 import FormSkeleton from '../FormSkeleton';
-import type CollectionEntryDraftSummaryDTO from '../../../lib/client/dto/collection/entry/draft/CollectionEntryDraftSummaryDTO';
-import type CollectionEntryDraftWithDataDTO from '../../../lib/client/dto/collection/entry/draft/CollectionEntryDraftWithDataDTO';
-import type CollectionEntryWithDataDTO from '../../../lib/client/dto/collection/entry/CollectionEntryWithDataDTO';
+import DataGetter from '../DataGetter';
 import CollectionEntryEditorForm from './CollectionEntryEditorForm';
-import type { PaginatedResponse } from '../../../lib/client/types/PaginatedResponse';
 import { formatDate } from '../../util/data';
-import type CollectionDTO from '../../../lib/client/dto/collection/CollectionDTO';
 
 interface Props {
   entryId?: string
@@ -22,20 +21,30 @@ export default function CollectionEntryForm({ entryId, draftId }: Props) {
   return (
     <DataGetter.Multiple<[
       CollectionDTO,
-      CollectionInputDTO[],
+      CollectionInputListDTO,
       CollectionEntryWithDataDTO | CollectionEntryDraftWithDataDTO,
-      PaginatedResponse<CollectionEntryDraftSummaryDTO>
+      CollectionEntryDraftListDTO
     ]>
       skeletonComponent={<FormSkeleton />}
-      urls={[
-        `/api/websites/${websiteId}/collections/${collectionId}`,
-        `/api/websites/${websiteId}/collections/${collectionId}/inputs`,
-        draftId || entryId ?
-          `/api/websites/${websiteId}/collections/${collectionId}/` +
-          `${draftId ? 'drafts' : 'entries'}/${draftId || entryId}` : null,
-        !draftId && entryId ?
-          `/api/websites/${websiteId}/collections/${collectionId}/drafts?entry=${entryId}` : null
-      ].filter(Boolean)}>
+      sources={[
+        {
+          url: `/api/websites/${websiteId}/collections/${collectionId}`,
+          dto: CollectionDTO
+        },
+        {
+          url: `/api/websites/${websiteId}/collections/${collectionId}/inputs`,
+          dto: CollectionInputListDTO
+        },
+        draftId || entryId ? {
+          url: `/api/websites/${websiteId}/collections/${collectionId}/` +
+            `${draftId ? 'drafts' : 'entries'}/${draftId || entryId}`,
+          dto: draftId ? CollectionEntryDraftWithDataDTO : CollectionEntryWithDataDTO
+        } : null,
+        !draftId && entryId ? {
+          url: `/api/websites/${websiteId}/collections/${collectionId}/drafts?entry=${entryId}`,
+          dto: CollectionEntryDraftListDTO
+        } : null
+      ]}>
       {({ data: [collection, inputs, data, drafts] }) => {
         const draftEntryId = draftId ? (data as CollectionEntryDraftWithDataDTO).entryId : null;
 
@@ -52,7 +61,8 @@ export default function CollectionEntryForm({ entryId, draftId }: Props) {
               </Alert>
             )}
             <CollectionEntryEditorForm entryId={draftEntryId || entryId} draftId={draftId}
-              inputs={inputs} data={data?.data} backdatingEnabled={collection.backdatingEnabled} />
+              inputs={inputs.inputs} data={data?.data}
+              backdatingEnabled={collection.backdatingEnabled} />
           </>
         );
       }}

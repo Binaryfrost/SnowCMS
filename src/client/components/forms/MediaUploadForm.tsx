@@ -2,10 +2,13 @@ import { Box, Modal, Progress, Stack, Text, rem } from '@mantine/core';
 import { Dropzone, MIME_TYPES } from '@mantine/dropzone';
 import { IconFileUpload, IconUpload, IconX } from '@tabler/icons-react';
 import { useRef, useState } from 'react';
-import type UploadMediaResponseDTO from '../../../lib/client/dto/media/UploadMediaResponseDTO';
-import type MediaConfigDTO from '../../../lib/client/dto/media/MediaConfigDTO';
+import UploadMediaResponseDTO from '@binaryfrost/snowcms-client/dto/media/UploadMediaResponseDTO';
+import UploadMediaDTO from '@binaryfrost/snowcms-client/dto/media/UploadMediaDTO';
+import ConfirmMediaUploadDTO from '@binaryfrost/snowcms-client/dto/media/ConfirmMediaUploadDTO';
+import ConfirmMediaUploadResponseDTO from '@binaryfrost/snowcms-client/dto/media/ConfirmMediaUploadResponseDTO';
+import type MediaConfigDTO from '@binaryfrost/snowcms-client/dto/media/MediaConfigDTO';
 import { bytesToReadableUnits, generateThumbnail } from '../../util/media';
-import { post, s3Upload } from '../../util/api';
+import { postDTO, s3Upload } from '../../util/api';
 import { handleFormResponseNotification } from '../../util/form';
 import { BLOCKED_MIME_TYPES } from '../../../common/blocked-mime-types';
 import MediaStorageUsage from '../MediaStorageUsage';
@@ -98,8 +101,12 @@ export default function MediaUploadForm({
                 }
               };
 
-              const resp = await post<UploadMediaResponseDTO>(
-                `/api/websites/${websiteId}/media/upload`, metadata
+              const resp = await postDTO(
+                `/api/websites/${websiteId}/media/upload`,
+                UploadMediaResponseDTO,
+                () => new UploadMediaDTO(
+                  metadata.name, metadata.size, metadata.type, metadata.thumbnail || null
+                )
               );
 
               if (resp.status !== 200) {
@@ -153,8 +160,12 @@ export default function MediaUploadForm({
                 },
                 hmac: resp.body.hmac
               };
-              const confirmResp = await post(
-                `/api/websites/${websiteId}/media/upload/confirm`, confirmData
+              const confirmResp = await postDTO(
+                `/api/websites/${websiteId}/media/upload/confirm`,
+                ConfirmMediaUploadResponseDTO,
+                () => new ConfirmMediaUploadDTO(
+                  confirmData.id, confirmData.data, confirmData.hmac
+                )
               );
 
               if (confirmResp.status === 200) {

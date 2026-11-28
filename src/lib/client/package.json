@@ -19,5 +19,18 @@
   "bugs": {
     "url": "https://github.com/Binaryfrost/SnowCMS/issues"
   },
-  "homepage": "https://cms-docs.binaryfrost.net"
+  "homepage": "https://cms-docs.binaryfrost.net",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./dto/*": {
+      "types": "./dto/*.d.ts",
+      "default": "./dto/*.js"
+    },
+    "./types/*": {
+      "types": "./types/*.d.ts"
+    }
+  }
 }

@@ -6,10 +6,11 @@ import slug from 'slug';
 import { IconRefresh } from '@tabler/icons-react';
 import { useLocation } from 'react-router-dom';
 import { DateTime } from 'luxon';
+import TimezonesResponseDTO from '../../lib/client/dto/config/TimezonesResponseDTO';
 import { type Input } from '../InputRegistry';
 import ExpressError from '../errors/base/ExpressError';
 import { serverInputFetch } from '../plugins/plugins';
-import type CollectionInputDTO from '../../lib/client/dto/collection/input/CollectionInputDTO';
+import CollectionInputListDTO from '../../lib/client/dto/collection/input/CollectionInputListDTO';
 import IconButton from '../../client/components/IconButton';
 import { useInputValidator, useSettingsHandler } from './hooks';
 import DataGetter from '../../client/components/DataGetter';
@@ -170,10 +171,10 @@ const input: Input<string, SlugInputSettings> = {
           )}
           value={settings.before} onChange={(e) => setSetting('before', e.target.value)} />
 
-        <DataGetter<string[]> url="/api/config/timezones"
+        <DataGetter<TimezonesResponseDTO> dto={TimezonesResponseDTO} url="/api/config/timezones"
           skeletonComponent={<FormSkeleton inputs={1} withButton={false} />}>
           {({ data }) => (
-            <Select label="Timezone" description="Placeholder value timezone" data={data}
+            <Select label="Timezone" description="Placeholder value timezone" data={data.timezones}
               value={settings.timezone} onChange={(v) => setSetting('timezone', v)}
               searchable required />
           )}
@@ -212,7 +213,7 @@ const input: Input<string, SlugInputSettings> = {
       throw new ExpressError('Failed to validate settings', 500);
     }
 
-    const collectionInputs: CollectionInputDTO[] = await resp.json();
+    const collectionInputs = CollectionInputListDTO.fromJSON(await resp.json()).inputs;
     if (collectionInputs.filter((i) => i.fieldName === settings.fieldName).length === 0) {
       throw new ExpressError('No Input with that field name exist in this Collection');
     }

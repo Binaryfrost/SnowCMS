@@ -1,6 +1,8 @@
 import type { Request, Response } from 'express';
 import CreateUpdateCollectionEntryDraftDTO from '../../../../../lib/client/dto/collection/entry/draft/CreateUpdateCollectionEntryDraftDTO';
-import { SuccessDTOBuilder } from '../../../../../lib/client/dto/SuccessDTO';
+import CreateCollectionEntryDraftResponseDTO from '../../../../../lib/client/dto/collection/entry/draft/CreateCollectionEntryDraftResponseDTO';
+import UpdateCollectionEntryDraftResponseDTO from '../../../../../lib/client/dto/collection/entry/draft/UpdateCollectionEntryDraftResponseDTO';
+import DeleteCollectionEntryDraftResponseDTO from '../../../../../lib/client/dto/collection/entry/draft/DeleteCollectionEntryDraftResponseDTO';
 import Controller from '../../../Controller';
 import CollectionEntryDraftService from './CollectionEntryDraftService';
 
@@ -32,11 +34,7 @@ export default class CollectionEntryDraftController extends Controller {
 
     const id = await this.draftService.create(collectionId, data, entry as string);
 
-    res.json(new SuccessDTOBuilder()
-      .withMessage('Draft created')
-      .withId(id)
-      .build()
-      .toJSON());
+    res.json(new CreateCollectionEntryDraftResponseDTO('Draft created', id).toJSON());
   }
 
   async get(req: Request, res: Response) {
@@ -50,20 +48,13 @@ export default class CollectionEntryDraftController extends Controller {
     const data = CreateUpdateCollectionEntryDraftDTO.fromJSON(req.body);
     await this.draftService.update(id, collectionId, data);
 
-    res.json(new SuccessDTOBuilder()
-      .withMessage('Draft edited')
-      .withId(id)
-      .build()
-      .toJSON());
+    res.json(new UpdateCollectionEntryDraftResponseDTO('Draft edited', id).toJSON());
   }
 
   async delete(req: Request, res: Response) {
     const { id } = req.params;
     await this.draftService.delete(id);
 
-    res.json(new SuccessDTOBuilder()
-      .withMessage('Draft deleted')
-      .build()
-      .toJSON());
+    res.json(new DeleteCollectionEntryDraftResponseDTO('Draft deleted').toJSON());
   }
 }

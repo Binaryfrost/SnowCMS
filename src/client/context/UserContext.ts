@@ -1,5 +1,5 @@
 import { createContext } from 'react';
-import type UserDTO from '../../lib/client/dto/user/UserDTO';
+import type UserDTO from '@binaryfrost/snowcms-client/dto/user/UserDTO';
 
 interface UserContextType {
   user: UserDTO

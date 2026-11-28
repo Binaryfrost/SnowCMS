@@ -3,7 +3,7 @@ import type { Input } from '../InputRegistry';
 import ExpressError from '../errors/base/ExpressError';
 import { useInputValidator, useSettingsHandler } from './hooks';
 import { serverInputFetch } from '../plugins/plugins';
-import type SafeUrlResultDTO from '../../lib/client/dto/security/SafeUrlResultDTO';
+import SafeUrlResultDTO from '../../lib/client/dto/security/SafeUrlResultDTO';
 import { UNSAFE_SOURCE_HEADER } from '../constants';
 
 interface RemoteDataSettings {
@@ -93,7 +93,7 @@ const input: Input<string, RemoteDataSettings> = {
         url: urlWithPlaceholdersReplaced
       })
     });
-    const safeUrlResult: SafeUrlResultDTO = await safeUrlResp.json();
+    const safeUrlResult = SafeUrlResultDTO.fromJSON(await safeUrlResp.json());
     if (!safeUrlResult.safe) {
       console.log(`RemoteDataInput request to ${safeUrlResult.hostname || 'unparseable URL'} for Collection Entry ${id}, Collection ${collectionId}, website ${websiteId} blocked by SSRF filter`);
       return null;

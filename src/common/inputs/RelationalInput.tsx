@@ -1,5 +1,7 @@
 import { useParams } from 'react-router-dom';
 import { Checkbox, Select, Text } from '@mantine/core';
+import CollectionListDTO from '../../lib/client/dto/collection/CollectionListDTO';
+import CollectionEntryListDTO from '../../lib/client/dto/collection/entry/CollectionEntryListDTO';
 import type { Input } from '../InputRegistry';
 import type CollectionDTO from '../../lib/client/dto/collection/CollectionDTO';
 import type CollectionEntryWithMetadataDTO from '../../lib/client/dto/collection/entry/CollectionEntryWithMetadataDTO';
@@ -39,6 +41,7 @@ const input: Input<string, RelationalInputSettings> = {
 
     return settings.collectionId ? (
       <DataGetter.AllPages<CollectionEntryWithMetadataDTO>
+        dto={CollectionEntryListDTO}
         skeletonComponent={<FormSkeleton inputs={1} withButton={false} />}
         listKey="entries"
         url={`/api/websites/${websiteId}/collections/${settings.collectionId}/entries`}>
@@ -73,7 +76,7 @@ const input: Input<string, RelationalInputSettings> = {
     const setSetting = useSettingsHandler(settings, onChange);
 
     return (
-      <DataGetter.AllPages<CollectionDTO> url={`/api/websites/${websiteId}/collections`}
+      <DataGetter.AllPages<CollectionDTO> dto={CollectionListDTO} url={`/api/websites/${websiteId}/collections`}
         listKey="collections"
         skeletonNum={1}>
         {(collections) => (

@@ -4,10 +4,10 @@ import { Box, Group, Progress, Stack, Text, Tooltip } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { useDisclosure } from '@mantine/hooks';
 import { IconUpload } from '@tabler/icons-react';
+import MediaConfigDTO from '@binaryfrost/snowcms-client/dto/media/MediaConfigDTO';
 import HeaderWithAddButton from '../../components/HeaderWithAddButton';
 import Page from '../../components/Page';
-import type MediaConfigDTO from '../../../lib/client/dto/media/MediaConfigDTO';
-import { get } from '../../util/api';
+import { getDTO } from '../../util/api';
 import GenericSkeleton from '../../components/GenericSkeleton';
 import { bytesToReadableUnits } from '../../util/media';
 import MediaGallery from '../../components/MediaGallery';
@@ -17,7 +17,7 @@ import SearchInput from '../../components/SearchInput';
 import MediaStorageUsage from '../../components/MediaStorageUsage';
 
 export async function getMediaConfig(websiteId: string): Promise<MediaConfigDTO> {
-  const resp = await get<MediaConfigDTO>(`/api/websites/${websiteId}/media/config`);
+  const resp = await getDTO(`/api/websites/${websiteId}/media/config`, MediaConfigDTO);
 
   if (resp.status !== 200) {
     notifications.show({

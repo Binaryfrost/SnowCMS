@@ -1,8 +1,7 @@
 import { type ReactNode, useEffect, useState, useRef } from 'react';
 import { Text } from '@mantine/core';
-import { get } from '../util/api';
+import { get, type DTOClass } from '../util/api';
 import GenericSkeleton, { type GenericSkeletonProps } from './GenericSkeleton';
-import type { PaginatedResponse } from '../../lib/client/types/PaginatedResponse';
 
 interface CommonProps extends GenericSkeletonProps {
   skeletonComponent?: ReactNode
@@ -12,24 +11,32 @@ interface CommonProps extends GenericSkeletonProps {
   query?: Record<string, string>
 }
 
+export interface DataSource {
+  url: string
+  dto?: DTOClass<any>
+  /** The property of a paginated list DTO that holds the list (used by AllPages) */
+  listKey?: string
+}
+
 interface MultipleDataGetterProps<T> extends CommonProps {
-  urls: string[]
+  sources: (DataSource | null)[]
   children: ({ data, setPage }: {
     data: T,
-    /** Pagination only applies to the first URL */
+    /** Pagination only applies to the first source */
     setPage: (page: number) => void
   }) => ReactNode
 }
 
 interface DataGetterProps<T> extends CommonProps {
   url: string
+  dto?: DTOClass<T>
   children: MultipleDataGetterProps<T>['children']
 }
 
 function DataGetter<T>(props: DataGetterProps<T>) {
-  const { url, children, ...other } = props;
+  const { url, dto, children, ...other } = props;
   return (
-    <DataGetter.Multiple<[T]> urls={[url]} {...other}>
+    <DataGetter.Multiple<[T]> sources={[{ url, dto }]} {...other}>
       {({ data, setPage }) => (
         children({
           data: data[0],
@@ -66,6 +73,10 @@ const stringifyParams = (params) => Object.entries(params)
   .filter(Boolean)
   .join('&');
 
+function parseResponse(body: any, dto?: DTOClass<any>) {
+  return dto ? dto.fromJSON(body) : body;
+}
+
 function MultipleDataGetter<T extends any[]>(props: MultipleDataGetterProps<T>) {
   const [data, setData] = useState<T>(null);
   const [loading, setLoading] = useState(true);
@@ -89,19 +100,19 @@ function MultipleDataGetter<T extends any[]>(props: MultipleDataGetterProps<T>) 
   };
 
   const stringifiedParams = stringifyParams(params);
+  const sources = props.sources.filter(Boolean);
 
   useEffect(() => {
     setLoading(true);
-    Promise.all(props.urls.map((url, i) => get<T>(
-      props.paginate && i === 0 ? `${url}?${stringifiedParams}` : url
+    Promise.all(sources.map((source, i) => get(
+      props.paginate && i === 0 ? `${source.url}?${stringifiedParams}` : source.url
     )))
       .then((resp) => {
         if (resp.some((r) => r.status >= 400)) {
           throw new Error(resp.filter((r) => r.status >= 400)[0].body.error);
         }
 
-        // @ts-ignore
-        setData(resp.map((r) => r.body));
+        setData(resp.map((r, i) => parseResponse(r.body, sources[i].dto)) as T);
       }).catch((err) => {
         setError(err.message || 'An error occurred');
       }).finally(() => {
@@ -123,6 +134,7 @@ function MultipleDataGetter<T extends any[]>(props: MultipleDataGetterProps<T>) 
 
 interface AllPagesDataGetterProps<T> extends CommonProps {
   url: string
+  dto: DTOClass<any>
   children: (data: T[]) => ReactNode
   paginate?: never
   listKey: string
@@ -133,7 +145,7 @@ function AllPagesDataGetter<T>(props: AllPagesDataGetterProps<T>) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  async function getPaginatedRecords(route: string, page: number): Promise<PaginatedResponse<T>> {
+  async function getPaginatedRecords(route: string, page: number) {
     const stringifiedParams = stringifyParams({
       page,
       sort: props.sort || 'asc',
@@ -142,18 +154,17 @@ function AllPagesDataGetter<T>(props: AllPagesDataGetterProps<T>) {
       ...(props.query || {})
     });
 
-    const resp = await get<PaginatedResponse<T>>(`${route}?${stringifiedParams}`);
+    const resp = await get(`${route}?${stringifiedParams}`);
     if (resp.status >= 400) {
       throw new Error(resp.body.error || 'An error occurred');
     }
 
-    return resp.body;
+    return props.dto.fromJSON(resp.body);
   }
 
   async function getAllPaginatedRecords(route: string): Promise<T[]> {
     const first = await getPaginatedRecords(route, 1);
-    type PagesType = PaginatedResponse<T>;
-    const pages: (PagesType | Promise<PagesType>)[] = [first];
+    const pages: ReturnType<typeof getPaginatedRecords>[] = [first];
 
     if (first._metadata.pages > 1) {
       for (let i = 2; i <= first._metadata.pages; i++) {

@@ -2,9 +2,11 @@ import type { Request, Response } from 'express';
 import ForbiddenError from '../../../../common/errors/base/ForbiddenError';
 import NotFoundError from '../../../../common/errors/base/NotFoundError';
 import UnauthorizedError from '../../../../common/errors/base/UnauthorizedError';
-import ApiKeySecretDTO from '../../../../lib/client/dto/user/api-key/ApiKeySecretDTO';
 import CreateUpdateApiKeyDTO from '../../../../lib/client/dto/user/api-key/CreateUpdateApiKeyDTO';
-import { SuccessDTOBuilder } from '../../../../lib/client/dto/SuccessDTO';
+import CreateApiKeyResponseDTO from '../../../../lib/client/dto/user/api-key/CreateApiKeyResponseDTO';
+import ResetApiKeyResponseDTO from '../../../../lib/client/dto/user/api-key/ResetApiKeyResponseDTO';
+import UpdateApiKeyResponseDTO from '../../../../lib/client/dto/user/api-key/UpdateApiKeyResponseDTO';
+import DeleteApiKeyResponseDTO from '../../../../lib/client/dto/user/api-key/DeleteApiKeyResponseDTO';
 import Controller from '../../Controller';
 import UserService from '../UserService';
 import ApiKeyService from './ApiKeyService';
@@ -36,7 +38,7 @@ export default class ApiKeyController extends Controller {
     const apiKey = CreateUpdateApiKeyDTO.fromJSON(req.body);
     const created = await this.apiKeyService.create(userId, accountUser, req.user, apiKey);
 
-    res.json(new ApiKeySecretDTO(created.id, created.key, 'Created API key').toJSON());
+    res.json(new CreateApiKeyResponseDTO('Created API key', created.id, created.key).toJSON());
   }
 
   async get(req: Request, res: Response) {
@@ -56,10 +58,7 @@ export default class ApiKeyController extends Controller {
     const apiKey = CreateUpdateApiKeyDTO.fromJSON(req.body);
     await this.apiKeyService.update(keyId, accountUser, req.user, apiKey);
 
-    res.json(new SuccessDTOBuilder()
-      .withMessage('Edited API key')
-      .build()
-      .toJSON());
+    res.json(new UpdateApiKeyResponseDTO('Edited API key').toJSON());
   }
 
   async reset(req: Request, res: Response) {
@@ -69,7 +68,7 @@ export default class ApiKeyController extends Controller {
 
     const key = await this.apiKeyService.resetApiKey(keyId);
 
-    res.json(new ApiKeySecretDTO(keyId, key, 'Reset API key').toJSON());
+    res.json(new ResetApiKeyResponseDTO('Reset API key', keyId, key).toJSON());
   }
 
   async delete(req: Request, res: Response) {
@@ -79,10 +78,7 @@ export default class ApiKeyController extends Controller {
 
     await this.apiKeyService.delete(keyId);
 
-    res.json(new SuccessDTOBuilder()
-      .withMessage('API key deleted')
-      .build()
-      .toJSON());
+    res.json(new DeleteApiKeyResponseDTO('API key deleted').toJSON());
   }
 
   private handleUserAccessControl(user, userId: string) {

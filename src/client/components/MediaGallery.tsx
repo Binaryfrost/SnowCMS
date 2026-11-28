@@ -1,10 +1,10 @@
+import MediaListDTO from '@binaryfrost/snowcms-client/dto/media/MediaListDTO';
 import { Group, Stack } from '@mantine/core';
-import type MediaWithUrlsDTO from '../../lib/client/dto/media/MediaWithUrlsDTO';
+import type MediaWithUrlsDTO from '@binaryfrost/snowcms-client/dto/media/MediaWithUrlsDTO';
 import DataGetter from './DataGetter';
 import GalleryFile from './GalleryFile';
 import FilePreview from './FilePreview';
 import { useIsMobile } from '../util/mobile';
-import type { PaginatedResponse } from '../../lib/client/types/PaginatedResponse';
 import Pagination from './Pagination';
 
 export interface MediaGalleryProps {
@@ -20,7 +20,7 @@ export default function MediaGallery({ websiteId, search, mimeTypes,
   const isMobile = useIsMobile();
 
   return (
-    <DataGetter<PaginatedResponse<MediaWithUrlsDTO>> url={`/api/websites/${websiteId}/media`}
+    <DataGetter<MediaListDTO> dto={MediaListDTO} url={`/api/websites/${websiteId}/media`}
       skeletonComponent={(
         <FilePreview.Skeleton horizontal skeletonNum={7} skeletonProps={{
           mx: isMobile && 'auto'

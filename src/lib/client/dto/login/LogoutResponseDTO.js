@@ -1,6 +1,6 @@
 import DTO from '../DTO.js';
 
-export default class LogoutDTO extends DTO {
+export default class LogoutResponseDTO extends DTO {
   #redirect;
 
   /**
@@ -16,11 +16,11 @@ export default class LogoutDTO extends DTO {
   }
 
   clone() {
-    return new LogoutDTO(this.redirect);
+    return new LogoutResponseDTO(this.redirect);
   }
 
   static fromJSON(json) {
-    return new LogoutDTO(json.redirect);
+    return new LogoutResponseDTO(json.redirect);
   }
 
   toJSON() {

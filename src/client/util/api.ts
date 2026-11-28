@@ -101,6 +101,91 @@ export async function del<T = any>(route: string) {
   });
 }
 
+export interface DTOClass<T> {
+  fromJSON(json: any): T
+}
+
+function errorResponse<T = any>(error: any): HttpResponse<T> {
+  return {
+    status: typeof error?.status === 'number' ? error.status : 400,
+    body: {
+      error: error?.message || 'An error occurred'
+    } as T & { error?: string }
+  };
+}
+
+/**
+ * Requests that build a request DTO and parse the response into a response DTO.
+ * Validation errors from request/response DTO construction are converted into a
+ * 400 response so callers can handle them uniformly.
+ * @param method
+ * @param route
+ * @param ResponseDTO
+ * @param makeBody
+ */
+async function requestDTO<T>(
+  method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
+  route: string,
+  ResponseDTO: DTOClass<T>,
+  makeBody?: () => { toJSON(): any }
+): Promise<HttpResponse<T>> {
+  try {
+    const data = makeBody ? makeBody().toJSON() : undefined;
+    let resp: HttpResponse<any>;
+
+    if (method === 'GET') {
+      resp = await get(route);
+    } else if (method === 'DELETE') {
+      resp = await del(route);
+    } else {
+      resp = await request<any>({ method, route, data });
+    }
+
+    if (resp.status >= 200 && resp.status < 300) {
+      return {
+        status: resp.status,
+        body: ResponseDTO.fromJSON(resp.body) as T & { error?: string }
+      };
+    }
+
+    return resp;
+  } catch (e) {
+    return errorResponse<T>(e);
+  }
+}
+
+export function getDTO<T>(route: string, ResponseDTO: DTOClass<T>) {
+  return requestDTO('GET', route, ResponseDTO);
+}
+
+export function postDTO<T>(
+  route: string,
+  ResponseDTO: DTOClass<T>,
+  makeBody?: () => { toJSON(): any }
+) {
+  return requestDTO('POST', route, ResponseDTO, makeBody);
+}
+
+export function putDTO<T>(
+  route: string,
+  ResponseDTO: DTOClass<T>,
+  makeBody?: () => { toJSON(): any }
+) {
+  return requestDTO('PUT', route, ResponseDTO, makeBody);
+}
+
+export function patchDTO<T>(
+  route: string,
+  ResponseDTO: DTOClass<T>,
+  makeBody?: () => { toJSON(): any }
+) {
+  return requestDTO('PATCH', route, ResponseDTO, makeBody);
+}
+
+export function deleteDTO<T>(route: string, ResponseDTO: DTOClass<T>) {
+  return requestDTO('DELETE', route, ResponseDTO);
+}
+
 export const S3_UPLOAD_ERRORS = Object.freeze({
   TIMED_OUT: 'Timed out',
   ERROR: 'An error occurred',

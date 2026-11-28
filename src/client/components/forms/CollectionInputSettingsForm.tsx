@@ -1,10 +1,10 @@
 import { ChangeEvent, useRef, useState } from 'react';
 import { Button, Checkbox, Group, Stack, TextInput } from '@mantine/core';
 import { type UseListStateHandlers } from '@mantine/hooks';
+import type CollectionInputDTO from '@binaryfrost/snowcms-client/dto/collection/input/CollectionInputDTO';
 import InputRegistry, {
   ValidateFunctionErrorObject, ValidatorFunction
 } from '../../../common/InputRegistry';
-import type CollectionInputDTO from '../../../lib/client/dto/collection/input/CollectionInputDTO';
 
 interface CollectionInputSettings {
   name: string

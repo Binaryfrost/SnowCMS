@@ -1,10 +1,10 @@
 import { ActionIcon, Box, Group, Paper, Text } from '@mantine/core';
 import { IconSettings, IconTrash } from '@tabler/icons-react';
-import type CollectionInputDTO from '../../lib/client/dto/collection/input/CollectionInputDTO';
+import type CollectionInputDTO from '@binaryfrost/snowcms-client/dto/collection/input/CollectionInputDTO';
+import type CollectionDTO from '@binaryfrost/snowcms-client/dto/collection/CollectionDTO';
+import type WebsiteDTO from '@binaryfrost/snowcms-client/dto/website/WebsiteDTO';
 import InputRegistry from '../../common/InputRegistry';
 import IconButton from './IconButton';
-import type CollectionDTO from '../../lib/client/dto/collection/CollectionDTO';
-import type WebsiteDTO from '../../lib/client/dto/website/WebsiteDTO';
 import { showDeleteModal } from '../util/modals';
 import useRefresh from '../util/refresh';
 import ShortUuid from './ShortUuid';

@@ -1,13 +1,14 @@
+import WebsiteListDTO from '@binaryfrost/snowcms-client/dto/website/WebsiteListDTO';
 import { useContext } from 'react';
 import { ActionFunctionArgs, Form } from 'react-router-dom';
 import { Anchor, Box, Button, Checkbox, MultiSelect, PasswordInput, Select, Stack, TextInput } from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { useDisclosure } from '@mantine/hooks';
-import type UserDTO from '../../../lib/client/dto/user/UserDTO';
+import type UserDTO from '@binaryfrost/snowcms-client/dto/user/UserDTO';
+import type WebsiteDTO from '@binaryfrost/snowcms-client/dto/website/WebsiteDTO';
 import { formDataToObject, onSubmit } from '../../util/form';
 import { ROLE_HIERARCHY } from '../../../common/users';
 import DataGetter from '../DataGetter';
-import type WebsiteDTO from '../../../lib/client/dto/website/WebsiteDTO';
 import { shortenUuid } from '../ShortUuid';
 import { UserContext } from '../../context/UserContext';
 
@@ -117,7 +118,7 @@ export default function AccountForm({ user }: Props) {
           {...form.getInputProps('active', { type: 'checkbox' })} key={form.key('active')} />
 
         {form.getValues().role !== 'ADMIN' && (
-          <DataGetter.AllPages<WebsiteDTO> url="/api/websites" listKey="websites" skeletonNum={1}>
+          <DataGetter.AllPages<WebsiteDTO> dto={WebsiteListDTO} url="/api/websites" listKey="websites" skeletonNum={1}>
             {(websites) => (
               <MultiSelect label="Websites" name="websites" data={websites.map((w) => ({
                 label: `${w.name} (${shortenUuid(w.id)})`,

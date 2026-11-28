@@ -1,19 +1,20 @@
+import UpdateUserDTO from '@binaryfrost/snowcms-client/dto/user/UpdateUserDTO';
+import UpdateUserResponseDTO from '@binaryfrost/snowcms-client/dto/user/UpdateUserResponseDTO';
+import ApiKeyListDTO from '@binaryfrost/snowcms-client/dto/user/api-key/ApiKeyListDTO';
 import { useEffect, useState } from 'react';
 import { type ActionFunctionArgs, useActionData, useParams, useLocation } from 'react-router-dom';
 import { Stack, Tabs, Text, Title, rem } from '@mantine/core';
 import { IconPlus, IconUser, IconUserCode } from '@tabler/icons-react';
+import UserDTO from '@binaryfrost/snowcms-client/dto/user/UserDTO';
 import Page from '../../components/Page';
 import DataGetter from '../../components/DataGetter';
-import type ApiKeyDTO from '../../../lib/client/dto/user/api-key/ApiKeyDTO';
-import type UserDTO from '../../../lib/client/dto/user/UserDTO';
 import FormSkeleton from '../../components/FormSkeleton';
 import AccountForm, { prepareRequest } from '../../components/forms/AccountForm';
-import { type HttpResponse, put } from '../../util/api';
+import { type HttpResponse, putDTO } from '../../util/api';
 import { handleFormResponseNotification } from '../../util/form';
 import HeaderWithAddButton from '../../components/HeaderWithAddButton';
 import ListEntry from '../../components/ListEntry';
 import useRefresh from '../../util/refresh';
-import type { PaginatedResponse } from '../../../lib/client/types/PaginatedResponse';
 import Pagination from '../../components/Pagination';
 
 export function Component() {
@@ -55,7 +56,7 @@ export function Component() {
         <Tabs.Panel value="account">
           <Title order={2}>Edit Account</Title>
 
-          <DataGetter<UserDTO> url={`/api/accounts/${accountId}`}
+          <DataGetter<UserDTO> dto={UserDTO} url={`/api/accounts/${accountId}`}
             skeletonComponent={<FormSkeleton />}>
             {({ data: user }) => (
               <AccountForm user={user} />
@@ -78,7 +79,7 @@ export function Component() {
             once after creating the API key.
           </Text>
 
-          <DataGetter<PaginatedResponse<ApiKeyDTO>> url={`/api/accounts/${accountId}/keys`}
+          <DataGetter<ApiKeyListDTO> dto={ApiKeyListDTO} url={`/api/accounts/${accountId}/keys`}
             paginate skeletonProps={{ h: 85 }} skeletonNum={3}>
             {({ data: keys, setPage }) => (
               keys._metadata.page === 1 && keys.apiKeys.length === 0 ? (
@@ -117,5 +118,13 @@ export function Component() {
 }
 
 export async function action(args: ActionFunctionArgs) {
-  return put(`/api/accounts/${args.params.accountId}`, await prepareRequest(args));
+  const data = await prepareRequest(args);
+
+  return putDTO(
+    `/api/accounts/${args.params.accountId}`,
+    UpdateUserResponseDTO,
+    () => new UpdateUserDTO(
+      data.email, data.role, data.password, data.active, data.websites
+    )
+  );
 }

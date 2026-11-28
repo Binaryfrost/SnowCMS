@@ -1,6 +1,7 @@
 import type { Request, Response } from 'express';
 import BadRequestError from '../../../common/errors/base/BadRequestError';
-import { SuccessDTOBuilder } from '../../../lib/client/dto/SuccessDTO';
+import RequestPasswordResetResponseDTO from '../../../lib/client/dto/login/RequestPasswordResetResponseDTO';
+import ResetPasswordResponseDTO from '../../../lib/client/dto/login/ResetPasswordResponseDTO';
 import Controller from '../Controller';
 import CsrfCookieService from '../cookie/CsrfCookieService';
 import SessionCookieService from '../cookie/SessionCookieService';
@@ -93,10 +94,7 @@ export default class LoginController extends Controller {
     const { password } = req.body;
     await this.passwordResetService.resetPassword(token, password);
 
-    res.json(new SuccessDTOBuilder()
-      .withMessage('Password reset')
-      .build()
-      .toJSON());
+    res.json(new ResetPasswordResponseDTO('Password reset').toJSON());
   }
 
   async requestPasswordReset(req: Request, res: Response) {
@@ -111,10 +109,7 @@ export default class LoginController extends Controller {
       req.headers['user-agent'] || ''
     );
 
-    res.json(new SuccessDTOBuilder()
-      .withMessage('A password link has been sent to the email, if the account exists')
-      .build()
-      .toJSON());
+    res.json(new RequestPasswordResetResponseDTO('A password link has been sent to the email, if the account exists').toJSON());
   }
 
   private async setSessionCookies(res: Response, token: string) {

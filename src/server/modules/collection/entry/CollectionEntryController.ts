@@ -1,7 +1,9 @@
 import type { Request, Response } from 'express';
 import { CollectionRequestContext } from '../../../../common/RequestContext';
 import CreateUpdateCollectionEntryDTO from '../../../../lib/client/dto/collection/entry/CreateUpdateCollectionEntryDTO';
-import { SuccessDTOBuilder } from '../../../../lib/client/dto/SuccessDTO';
+import CreateCollectionEntryResponseDTO from '../../../../lib/client/dto/collection/entry/CreateCollectionEntryResponseDTO';
+import UpdateCollectionEntryResponseDTO from '../../../../lib/client/dto/collection/entry/UpdateCollectionEntryResponseDTO';
+import DeleteCollectionEntryResponseDTO from '../../../../lib/client/dto/collection/entry/DeleteCollectionEntryResponseDTO';
 import Controller from '../../Controller';
 import CollectionEntryService from './CollectionEntryService';
 
@@ -63,11 +65,7 @@ export default class CollectionEntryController extends Controller {
       collectionId, websiteId, data, createdAt as string, context
     );
 
-    res.json(new SuccessDTOBuilder()
-      .withMessage('Collection Entry created')
-      .withId(id)
-      .build()
-      .toJSON());
+    res.json(new CreateCollectionEntryResponseDTO('Collection Entry created', id).toJSON());
   }
 
   async update(req: Request, res: Response) {
@@ -77,19 +75,13 @@ export default class CollectionEntryController extends Controller {
 
     await this.collectionEntryService.update(id, collectionId, websiteId, data, context);
 
-    res.json(new SuccessDTOBuilder()
-      .withMessage('Collection Entry edited')
-      .build()
-      .toJSON());
+    res.json(new UpdateCollectionEntryResponseDTO('Collection Entry edited').toJSON());
   }
 
   async delete(req: Request, res: Response) {
     const { websiteId, collectionId, id } = req.params;
     await this.collectionEntryService.delete(id, collectionId, websiteId);
 
-    res.json(new SuccessDTOBuilder()
-      .withMessage('Collection Entry deleted')
-      .build()
-      .toJSON());
+    res.json(new DeleteCollectionEntryResponseDTO('Collection Entry deleted').toJSON());
   }
 }

@@ -1,7 +1,8 @@
 import type { Request, Response } from 'express';
 import ConfirmMediaUploadDTO from '../../../lib/client/dto/media/ConfirmMediaUploadDTO';
 import UploadMediaDTO from '../../../lib/client/dto/media/UploadMediaDTO';
-import { SuccessDTOBuilder } from '../../../lib/client/dto/SuccessDTO';
+import ConfirmMediaUploadResponseDTO from '../../../lib/client/dto/media/ConfirmMediaUploadResponseDTO';
+import DeleteMediaResponseDTO from '../../../lib/client/dto/media/DeleteMediaResponseDTO';
 import Controller from '../Controller';
 import type { IMediaService } from './MediaService';
 
@@ -50,20 +51,13 @@ export default class MediaController extends Controller {
     const id = await this.mediaService.confirmUploadMedia(websiteId, confirm);
 
     const { name } = confirm.data.image;
-    res.json(new SuccessDTOBuilder()
-      .withMessage(`Uploaded file with name ${name}`)
-      .withId(id)
-      .build()
-      .toJSON());
+    res.json(new ConfirmMediaUploadResponseDTO(`Uploaded file with name ${name}`, id).toJSON());
   }
 
   async delete(req: Request, res: Response) {
     const { websiteId, id } = req.params;
     await this.mediaService.deleteMedia(websiteId, id);
 
-    res.json(new SuccessDTOBuilder()
-      .withMessage('File deleted')
-      .build()
-      .toJSON());
+    res.json(new DeleteMediaResponseDTO('File deleted').toJSON());
   }
 }

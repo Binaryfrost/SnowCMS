@@ -2,7 +2,10 @@ import type { Request, Response } from 'express';
 import { CollectionRequestContext } from '../../../../common/RequestContext';
 import BadRequestError from '../../../../common/errors/base/BadRequestError';
 import CreateUpdateCollectionInputDTO from '../../../../lib/client/dto/collection/input/CreateUpdateCollectionInputDTO';
-import { SuccessDTOBuilder } from '../../../../lib/client/dto/SuccessDTO';
+import CreateCollectionInputResponseDTO from '../../../../lib/client/dto/collection/input/CreateCollectionInputResponseDTO';
+import UpdateCollectionInputResponseDTO from '../../../../lib/client/dto/collection/input/UpdateCollectionInputResponseDTO';
+import ReorderCollectionInputResponseDTO from '../../../../lib/client/dto/collection/input/ReorderCollectionInputResponseDTO';
+import DeleteCollectionInputResponseDTO from '../../../../lib/client/dto/collection/input/DeleteCollectionInputResponseDTO';
 import Controller from '../../Controller';
 import CollectionInputService from './CollectionInputService';
 
@@ -26,11 +29,7 @@ export default class CollectionInputController extends Controller {
 
     const id = await this.collectionInputService.create(collectionId, input, websiteId, context);
 
-    res.json(new SuccessDTOBuilder()
-      .withMessage('Collection Input created')
-      .withId(id)
-      .build()
-      .toJSON());
+    res.json(new CreateCollectionInputResponseDTO('Collection Input created', id).toJSON());
   }
 
   async update(req: Request, res: Response) {
@@ -40,10 +39,7 @@ export default class CollectionInputController extends Controller {
 
     await this.collectionInputService.update(id, collectionId, input, websiteId, context);
 
-    res.json(new SuccessDTOBuilder()
-      .withMessage('Collection Input edited')
-      .build()
-      .toJSON());
+    res.json(new UpdateCollectionInputResponseDTO('Collection Input edited').toJSON());
   }
 
   async reorder(req: Request, res: Response) {
@@ -56,19 +52,13 @@ export default class CollectionInputController extends Controller {
 
     await this.collectionInputService.reorder(id, collectionId, order);
 
-    res.json(new SuccessDTOBuilder()
-      .withMessage(`Moved input to position ${order}`)
-      .build()
-      .toJSON());
+    res.json(new ReorderCollectionInputResponseDTO(`Moved input to position ${order}`).toJSON());
   }
 
   async delete(req: Request, res: Response) {
     const { websiteId, collectionId, id } = req.params;
     await this.collectionInputService.delete(id, collectionId, websiteId);
 
-    res.json(new SuccessDTOBuilder()
-      .withMessage('Collection Input deleted')
-      .build()
-      .toJSON());
+    res.json(new DeleteCollectionInputResponseDTO('Collection Input deleted').toJSON());
   }
 }

@@ -6,7 +6,7 @@ import {
 import { modals } from '@mantine/modals';
 import { IconPhoto, IconPhotoOff } from '@tabler/icons-react';
 import { type Input } from '../InputRegistry';
-import type MediaWithUrlsDTO from '../../lib/client/dto/media/MediaWithUrlsDTO';
+import MediaWithUrlsDTO from '../../lib/client/dto/media/MediaWithUrlsDTO';
 import { SELECT_MEDIA_MODAL_ID, showSelectMediaModal } from '../../client/util/modals';
 import FilePreview from '../../client/components/FilePreview';
 import { get } from '../../client/util/api';
@@ -47,13 +47,17 @@ const input: Input<string, MediaInputSettings> = {
 
     useEffect(() => {
       if (value) {
-        get<MediaWithUrlsDTO>(`/api/websites/${websiteId}/media/${value}`).then((resp) => {
+        get(`/api/websites/${websiteId}/media/${value}`).then((resp) => {
           if (resp.status !== 200) {
             setMediaError(resp.body.error || 'An error occurred');
             return;
           }
 
-          setMedia(resp.body);
+          try {
+            setMedia(MediaWithUrlsDTO.fromJSON(resp.body));
+          } catch (e) {
+            setMediaError(e.message);
+          }
         });
       }
     }, []);
@@ -159,7 +163,7 @@ const input: Input<string, MediaInputSettings> = {
 
     if (resp.status !== 200) return;
 
-    const media: MediaWithUrlsDTO = await resp.json();
+    const media = MediaWithUrlsDTO.fromJSON(await resp.json());
 
     if (!settings.mimeTypes.some((type) => mimeTypeMatch(media.fileType, type))) {
       throw new ExpressError('Media Input image is an invalid type');
@@ -190,7 +194,7 @@ const input: Input<string, MediaInputSettings> = {
 
     if (resp.status !== 200) return null;
 
-    const media: MediaWithUrlsDTO = await resp.json();
+    const media = MediaWithUrlsDTO.fromJSON(await resp.json());
     return media.url;
   }
 };

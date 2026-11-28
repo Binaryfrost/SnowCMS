@@ -2,15 +2,19 @@ import { Anchor, Button, Divider, Flex, Paper, PasswordInput, Stack, Text, TextI
 import { Link } from 'react-router-dom';
 import { useField, useForm } from '@mantine/form';
 import { useState } from 'react';
-import type LoginConfigDTO from '../../lib/client/dto/login/LoginConfigDTO';
+import LoginConfigDTO from '@binaryfrost/snowcms-client/dto/login/LoginConfigDTO';
+import PasswordResetRequestDTO from '@binaryfrost/snowcms-client/dto/login/PasswordResetRequestDTO';
+import ResetPasswordRequestDTO from '@binaryfrost/snowcms-client/dto/login/ResetPasswordRequestDTO';
+import RequestPasswordResetResponseDTO from '@binaryfrost/snowcms-client/dto/login/RequestPasswordResetResponseDTO';
+import ResetPasswordResponseDTO from '@binaryfrost/snowcms-client/dto/login/ResetPasswordResponseDTO';
 import DataGetter from '../components/DataGetter';
 import FormSkeleton from '../components/FormSkeleton';
 import Page from '../components/Page';
 import Logo from '../components/Logo';
-import { post } from '../util/api';
+import { postDTO } from '../util/api';
 
 function InitPasswordResetForm() {
-  const [response, setResponse] = useState(false);
+  const [response, setResponse] = useState<string>(null);
   const [submitting, setSubmitting] = useState(false);
   const field = useField({
     initialValue: '',
@@ -25,9 +29,11 @@ function InitPasswordResetForm() {
 
     setSubmitting(true);
 
-    const resp = await post('/api/login/password-reset', {
-      email: field.getValue()
-    });
+    const resp = await postDTO(
+      '/api/login/password-reset',
+      RequestPasswordResetResponseDTO,
+      () => new PasswordResetRequestDTO(field.getValue())
+    );
 
     if (resp.status !== 200) {
       setResponse(resp.body.error || 'An error occurred, please try again later');
@@ -75,9 +81,11 @@ function ResetPasswordForm({ token }: { token? : string }) {
     }
 
     setSubmitting(true);
-    const resp = await post(`/api/login/password-reset/${token}`, {
-      password: form.getValues().password
-    });
+    const resp = await postDTO(
+      `/api/login/password-reset/${token}`,
+      ResetPasswordResponseDTO,
+      () => new ResetPasswordRequestDTO(form.getValues().password)
+    );
 
     if (resp.status !== 200) {
       setResponse(resp.body.error || 'An error occurred, please try again later');
@@ -134,7 +142,7 @@ export function Component() {
             <Logo noLink mx="auto" />
             <Title ta="center">Reset Password</Title>
 
-            <DataGetter<LoginConfigDTO> url="/api/login/config"
+            <DataGetter<LoginConfigDTO> dto={LoginConfigDTO} url="/api/login/config"
               skeletonComponent={<FormSkeleton inputs={1} />}>
               {({ data: config }) => (
                 <>
