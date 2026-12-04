@@ -1,12 +1,10 @@
 import type { Request, Response } from 'express';
+import CreateUpdateApiKeyDTO from '@binaryfrost/snowcms-client/dto/user/api-key/CreateUpdateApiKeyDTO';
+import UpdateApiKeyResponseDTO from '@binaryfrost/snowcms-client/dto/user/api-key/UpdateApiKeyResponseDTO';
+import DeleteApiKeyResponseDTO from '@binaryfrost/snowcms-client/dto/user/api-key/DeleteApiKeyResponseDTO';
 import ForbiddenError from '../../../../common/errors/base/ForbiddenError';
 import NotFoundError from '../../../../common/errors/base/NotFoundError';
 import UnauthorizedError from '../../../../common/errors/base/UnauthorizedError';
-import CreateUpdateApiKeyDTO from '../../../../lib/client/dto/user/api-key/CreateUpdateApiKeyDTO';
-import CreateApiKeyResponseDTO from '../../../../lib/client/dto/user/api-key/CreateApiKeyResponseDTO';
-import ResetApiKeyResponseDTO from '../../../../lib/client/dto/user/api-key/ResetApiKeyResponseDTO';
-import UpdateApiKeyResponseDTO from '../../../../lib/client/dto/user/api-key/UpdateApiKeyResponseDTO';
-import DeleteApiKeyResponseDTO from '../../../../lib/client/dto/user/api-key/DeleteApiKeyResponseDTO';
 import Controller from '../../Controller';
 import UserService from '../UserService';
 import ApiKeyService from './ApiKeyService';
@@ -38,7 +36,7 @@ export default class ApiKeyController extends Controller {
     const apiKey = CreateUpdateApiKeyDTO.fromJSON(req.body);
     const created = await this.apiKeyService.create(userId, accountUser, req.user, apiKey);
 
-    res.json(new CreateApiKeyResponseDTO('Created API key', created.id, created.key).toJSON());
+    res.json(created.toJSON());
   }
 
   async get(req: Request, res: Response) {
@@ -66,9 +64,9 @@ export default class ApiKeyController extends Controller {
     this.handleUserAccessControl(req.user, userId);
     await this.ensureUserExists(userId);
 
-    const key = await this.apiKeyService.resetApiKey(keyId);
+    const reset = await this.apiKeyService.resetApiKey(keyId);
 
-    res.json(new ResetApiKeyResponseDTO('Reset API key', keyId, key).toJSON());
+    res.json(reset.toJSON());
   }
 
   async delete(req: Request, res: Response) {

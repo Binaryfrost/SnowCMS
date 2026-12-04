@@ -1,4 +1,5 @@
-export default class TimezonesResponseDTO {
+import DTO from '../DTO';
+export default class TimezonesResponseDTO extends DTO {
   get timezones(): string[];
 
   constructor(timezones: string[]);

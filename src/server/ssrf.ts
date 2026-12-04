@@ -36,9 +36,11 @@ let ssrfFilterEnabled = false;
 const unsafeIpFunctionRegistry: UnsafeIpFunction[] = [];
 
 export async function isSafeUrl(url: string): Promise<SafeUrlResult> {
-  if (!ssrfFilterEnabled) return {
-    safe: true
-  };
+  if (!ssrfFilterEnabled) {
+    return {
+      safe: true
+    };
+  }
 
   try {
     const { hostname } = new URL(url);
@@ -46,7 +48,7 @@ export async function isSafeUrl(url: string): Promise<SafeUrlResult> {
     return {
       safe,
       hostname
-    }
+    };
   } catch (_) {
     return {
       safe: false
@@ -93,7 +95,7 @@ export function addToUnsafeIpList(...unsafeIps: UnsafeIp[]) {
       ipBlocklist.addAddress(ip, family);
       console.log(`Added ${family} address ${ip} to SSRF filter`);
     } else {
-      ipBlocklist.addSubnet(ip, unsafeIp.prefix, family)
+      ipBlocklist.addSubnet(ip, unsafeIp.prefix, family);
       console.log(`Added ${family} subnet ${ip}/${unsafeIp.prefix} to SSRF filter`);
     }
   }
@@ -138,7 +140,7 @@ async function test() {
         test,
         safe,
         hostname
-      }
+      };
     })
   );
 
@@ -149,10 +151,10 @@ async function test() {
         test,
         safe,
         hostname
-      }
+      };
     })
   );
-  
+
   const succeedTestPassed = succeedTestResults.every((result) => result.safe);
   const failTestPassed = failTestResults.every((result) => !result.safe);
 

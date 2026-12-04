@@ -28,9 +28,6 @@
     "./dto/*": {
       "types": "./dto/*.d.ts",
       "default": "./dto/*.js"
-    },
-    "./types/*": {
-      "types": "./types/*.d.ts"
     }
   }
 }

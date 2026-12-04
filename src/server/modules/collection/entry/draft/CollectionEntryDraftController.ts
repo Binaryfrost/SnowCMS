@@ -1,8 +1,8 @@
 import type { Request, Response } from 'express';
-import CreateUpdateCollectionEntryDraftDTO from '../../../../../lib/client/dto/collection/entry/draft/CreateUpdateCollectionEntryDraftDTO';
-import CreateCollectionEntryDraftResponseDTO from '../../../../../lib/client/dto/collection/entry/draft/CreateCollectionEntryDraftResponseDTO';
-import UpdateCollectionEntryDraftResponseDTO from '../../../../../lib/client/dto/collection/entry/draft/UpdateCollectionEntryDraftResponseDTO';
-import DeleteCollectionEntryDraftResponseDTO from '../../../../../lib/client/dto/collection/entry/draft/DeleteCollectionEntryDraftResponseDTO';
+import CreateUpdateCollectionEntryDraftDTO from '@binaryfrost/snowcms-client/dto/collection/entry/draft/CreateUpdateCollectionEntryDraftDTO';
+import CreateCollectionEntryDraftResponseDTO from '@binaryfrost/snowcms-client/dto/collection/entry/draft/CreateCollectionEntryDraftResponseDTO';
+import UpdateCollectionEntryDraftResponseDTO from '@binaryfrost/snowcms-client/dto/collection/entry/draft/UpdateCollectionEntryDraftResponseDTO';
+import DeleteCollectionEntryDraftResponseDTO from '@binaryfrost/snowcms-client/dto/collection/entry/draft/DeleteCollectionEntryDraftResponseDTO';
 import Controller from '../../../Controller';
 import CollectionEntryDraftService from './CollectionEntryDraftService';
 

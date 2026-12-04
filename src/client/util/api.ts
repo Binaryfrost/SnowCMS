@@ -1,4 +1,5 @@
 import Cookies from 'js-cookie';
+import type DTO from '@binaryfrost/snowcms-client/dto/DTO';
 import { CSRF_COOKIE, CSRF_HEADER, CSRF_METHODS } from '../../common/constants';
 
 interface RequestBase {
@@ -101,7 +102,7 @@ export async function del<T = any>(route: string) {
   });
 }
 
-export interface DTOClass<T> {
+export interface DTOClass<T extends DTO = DTO> {
   fromJSON(json: any): T
 }
 
@@ -123,11 +124,11 @@ function errorResponse<T = any>(error: any): HttpResponse<T> {
  * @param ResponseDTO
  * @param makeBody
  */
-async function requestDTO<T>(
+async function requestDTO<T extends DTO>(
   method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
   route: string,
   ResponseDTO: DTOClass<T>,
-  makeBody?: () => { toJSON(): any }
+  makeBody?: () => DTO
 ): Promise<HttpResponse<T>> {
   try {
     const data = makeBody ? makeBody().toJSON() : undefined;
@@ -154,35 +155,35 @@ async function requestDTO<T>(
   }
 }
 
-export function getDTO<T>(route: string, ResponseDTO: DTOClass<T>) {
+export function getDTO<T extends DTO>(route: string, ResponseDTO: DTOClass<T>) {
   return requestDTO('GET', route, ResponseDTO);
 }
 
-export function postDTO<T>(
+export function postDTO<T extends DTO>(
   route: string,
   ResponseDTO: DTOClass<T>,
-  makeBody?: () => { toJSON(): any }
+  makeBody?: () => DTO
 ) {
   return requestDTO('POST', route, ResponseDTO, makeBody);
 }
 
-export function putDTO<T>(
+export function putDTO<T extends DTO>(
   route: string,
   ResponseDTO: DTOClass<T>,
-  makeBody?: () => { toJSON(): any }
+  makeBody?: () => DTO
 ) {
   return requestDTO('PUT', route, ResponseDTO, makeBody);
 }
 
-export function patchDTO<T>(
+export function patchDTO<T extends DTO>(
   route: string,
   ResponseDTO: DTOClass<T>,
-  makeBody?: () => { toJSON(): any }
+  makeBody?: () => DTO
 ) {
   return requestDTO('PATCH', route, ResponseDTO, makeBody);
 }
 
-export function deleteDTO<T>(route: string, ResponseDTO: DTOClass<T>) {
+export function deleteDTO<T extends DTO>(route: string, ResponseDTO: DTOClass<T>) {
   return requestDTO('DELETE', route, ResponseDTO);
 }
 

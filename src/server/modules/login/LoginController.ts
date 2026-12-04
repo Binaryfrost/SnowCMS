@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express';
+import RequestPasswordResetResponseDTO from '@binaryfrost/snowcms-client/dto/login/RequestPasswordResetResponseDTO';
+import ResetPasswordResponseDTO from '@binaryfrost/snowcms-client/dto/login/ResetPasswordResponseDTO';
 import BadRequestError from '../../../common/errors/base/BadRequestError';
-import RequestPasswordResetResponseDTO from '../../../lib/client/dto/login/RequestPasswordResetResponseDTO';
-import ResetPasswordResponseDTO from '../../../lib/client/dto/login/ResetPasswordResponseDTO';
 import Controller from '../Controller';
 import CsrfCookieService from '../cookie/CsrfCookieService';
 import SessionCookieService from '../cookie/SessionCookieService';

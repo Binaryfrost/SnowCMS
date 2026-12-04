@@ -1,6 +1,6 @@
 import type { Request, Response } from 'express';
+import SafeUrlResultDTO from '@binaryfrost/snowcms-client/dto/security/SafeUrlResultDTO';
 import BadRequestError from '../../../common/errors/base/BadRequestError';
-import SafeUrlResultDTO from '../../../lib/client/dto/security/SafeUrlResultDTO';
 import Controller from '../Controller';
 import SecurityService from '../common/SecurityService';
 

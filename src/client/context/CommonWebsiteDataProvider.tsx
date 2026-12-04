@@ -1,4 +1,5 @@
 import { type ReactNode, useState } from 'react';
+import type DTO from '@binaryfrost/snowcms-client/dto/DTO';
 import { get, type DTOClass } from '../util/api';
 
 export interface CommonWebsiteDataContext<T> {
@@ -8,7 +9,7 @@ export interface CommonWebsiteDataContext<T> {
   refresh: (websiteId: string, page?: number) => void
 }
 
-interface Props<T> {
+interface Props<T extends DTO> {
   defaultData: T
   url: string
   dto?: DTOClass<T>
@@ -17,7 +18,7 @@ interface Props<T> {
   children: ReactNode
 }
 
-export default function CommonWebsiteDataProvider<T>({ defaultData, url, dto, context, children,
+export default function CommonWebsiteDataProvider<T extends DTO>({ defaultData, url, dto, context, children,
   paginate }: Props<T>) {
   const [data, setData] = useState<T>(defaultData);
   const [loading, setLoading] = useState(true);

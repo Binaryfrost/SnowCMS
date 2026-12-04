@@ -1,6 +1,6 @@
+import LoginConfigDTO, { SsoLoginConfigDTO } from '@binaryfrost/snowcms-client/dto/login/LoginConfigDTO';
+import LogoutResponseDTO from '@binaryfrost/snowcms-client/dto/login/LogoutResponseDTO';
 import BadRequestError from '../../../common/errors/base/BadRequestError';
-import LoginConfigDTO, { SsoLoginConfigDTO } from '../../../lib/client/dto/login/LoginConfigDTO';
-import LogoutResponseDTO from '../../../lib/client/dto/login/LogoutResponseDTO';
 import Service from '../Service';
 import EmailService from '../email/EmailService';
 import SessionService from '../session/SessionService';

@@ -1,8 +1,8 @@
+import CollectionDTO from '@binaryfrost/snowcms-client/dto/collection/CollectionDTO';
+import CollectionListDTO from '@binaryfrost/snowcms-client/dto/collection/CollectionListDTO';
+import CreateCollectionDTO from '@binaryfrost/snowcms-client/dto/collection/CreateCollectionDTO';
+import UpdateCollectionDTO from '@binaryfrost/snowcms-client/dto/collection/UpdateCollectionDTO';
 import NotFoundError from '../../../common/errors/base/NotFoundError';
-import CollectionDTO from '../../../lib/client/dto/collection/CollectionDTO';
-import CollectionListDTO from '../../../lib/client/dto/collection/CollectionListDTO';
-import CreateCollectionDTO from '../../../lib/client/dto/collection/CreateCollectionDTO';
-import UpdateCollectionDTO from '../../../lib/client/dto/collection/UpdateCollectionDTO';
 import PaginatedQuery, { PaginatedQueryOpts } from '../../database/PaginatedQuery';
 import Service from '../Service';
 import CollectionModel from './CollectionModel';

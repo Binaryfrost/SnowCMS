@@ -1,4 +1,5 @@
-export default class LoginRequestDTO {
+import DTO from '../DTO';
+export default class LoginRequestDTO extends DTO {
   get email(): string;
   set email(value: string);
   get password(): string;

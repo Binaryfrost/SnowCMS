@@ -1,4 +1,5 @@
-export default class CreateCollectionDTO {
+import DTO from '../DTO';
+export default class CreateCollectionDTO extends DTO {
   name: string;
   callHook: boolean;
 

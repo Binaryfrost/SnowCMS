@@ -1,4 +1,4 @@
-import ReadOnlyDTO from '../../lib/client/dto/ReadOnlyDTO';
+import ReadOnlyDTO from '@binaryfrost/snowcms-client/dto/ReadOnlyDTO';
 import {
   callHook as callHookRegistry,
   callHttpHook as callHttpHookRegistry,

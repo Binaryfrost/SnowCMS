@@ -1,6 +1,7 @@
+import DTO from '../DTO';
 import type { S3PreSignedUrl, UploadMediaImage } from './Media';
 
-export default class UploadMediaResponseDTO {
+export default class UploadMediaResponseDTO extends DTO {
   readonly id: string;
   readonly image: UploadMediaImage;
   readonly thumbnail: S3PreSignedUrl | null;

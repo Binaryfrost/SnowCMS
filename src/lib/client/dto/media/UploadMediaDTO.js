@@ -18,8 +18,6 @@ export default class UploadMediaDTO extends DTO {
     this.#size = this.validator(size, 'size').required().number().getValue();
     this.#type = this.validator(type, 'type').required().string().getValue();
     this.#thumbnail = this.validator(thumbnail, 'thumbnail').object().of({
-      name: (v, n) => this.validator(v, n)
-        .required().string(),
       size: (v, n) => this.validator(v, n)
         .required().number(),
       type: (v, n) => this.validator(v, n)

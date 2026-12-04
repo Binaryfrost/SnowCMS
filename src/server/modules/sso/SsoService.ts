@@ -1,8 +1,8 @@
 import { randomBytes } from 'crypto';
 import * as oidcClient from 'openid-client';
+import CreateUserDTO from '@binaryfrost/snowcms-client/dto/user/CreateUserDTO';
 import BadRequestError from '../../../common/errors/base/BadRequestError';
 import UnauthorizedError from '../../../common/errors/base/UnauthorizedError';
-import CreateUserDTO from '../../../lib/client/dto/user/CreateUserDTO';
 import SsoConfigProvider from '../config/SsoConfigProvider';
 import Service from '../Service';
 import UserService from '../user/UserService';

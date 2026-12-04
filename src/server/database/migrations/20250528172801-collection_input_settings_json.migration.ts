@@ -18,7 +18,7 @@ const migration: Migration = {
       });
     });
   },
-  
+
   async rollback() {
     await db().transaction(async (trx) => {
       await trx.schema.alterTable(TABLE, (table) => {

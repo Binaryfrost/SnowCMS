@@ -1,4 +1,5 @@
-export default class CreateUpdateWebsiteDTO {
+import DTO from '../DTO';
+export default class CreateUpdateWebsiteDTO extends DTO {
   name: string;
   hook: string | null;
 

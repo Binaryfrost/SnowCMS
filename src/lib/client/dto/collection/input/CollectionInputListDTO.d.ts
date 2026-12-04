@@ -1,6 +1,7 @@
+import DTO from '../../DTO';
 import type CollectionInputDTO from './CollectionInputDTO';
 
-export default class CollectionInputListDTO {
+export default class CollectionInputListDTO extends DTO {
   readonly inputs: CollectionInputDTO[];
 
   constructor(inputs: CollectionInputDTO[]);

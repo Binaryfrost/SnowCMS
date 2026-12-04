@@ -1,4 +1,5 @@
-export default class LogoutResponseDTO {
+import DTO from '../DTO';
+export default class LogoutResponseDTO extends DTO {
   get redirect(): string;
 
   constructor(redirect: string);

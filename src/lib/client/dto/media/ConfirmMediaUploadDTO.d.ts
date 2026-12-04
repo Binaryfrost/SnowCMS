@@ -1,6 +1,7 @@
+import DTO from '../DTO';
 import type { FileUploadConfirmationData } from './Media';
 
-export default class ConfirmMediaUploadDTO {
+export default class ConfirmMediaUploadDTO extends DTO {
   readonly id: string;
   readonly data: FileUploadConfirmationData;
   readonly hmac: string;

@@ -1,6 +1,7 @@
+import PaginatedDTO from '../PaginatedDTO';
 import type CollectionDTO from './CollectionDTO';
 
-export default class CollectionListDTO {
+export default class CollectionListDTO extends PaginatedDTO {
   readonly _metadata: {
     page: number
     pages: number

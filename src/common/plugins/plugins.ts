@@ -1,7 +1,7 @@
 import type { Request } from 'express';
+import { PaginatedQueryClient } from '@binaryfrost/snowcms-client';
 import type { PluginConfig } from '../../config';
 import Logger from '../Logger';
-import { PaginatedQueryClient } from '../../lib/client/PaginatedQueryClient';
 import RequestContext, { CollectionRequestContext, WebsiteRequestContext } from '../RequestContext';
 
 export type PluginTypes = 'inputs' | 'hooks' | 'routes';

@@ -1,9 +1,9 @@
 import { Box, Checkbox, Code, List, Text, TextInput } from '@mantine/core';
+import SafeUrlResultDTO from '@binaryfrost/snowcms-client/dto/security/SafeUrlResultDTO';
 import type { Input } from '../InputRegistry';
 import ExpressError from '../errors/base/ExpressError';
 import { useInputValidator, useSettingsHandler } from './hooks';
 import { serverInputFetch } from '../plugins/plugins';
-import SafeUrlResultDTO from '../../lib/client/dto/security/SafeUrlResultDTO';
 import { UNSAFE_SOURCE_HEADER } from '../constants';
 
 interface RemoteDataSettings {

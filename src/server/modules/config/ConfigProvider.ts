@@ -1,4 +1,4 @@
-import DTOValidator from '../../../lib/client/dto/validator/DTOValidator';
+import DTOValidator from '@binaryfrost/snowcms-client/dto/validator/DTOValidator';
 import MvcObject from '../MvcObject';
 
 export default class ConfigProvider extends MvcObject {

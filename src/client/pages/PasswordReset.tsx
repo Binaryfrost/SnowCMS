@@ -1,7 +1,7 @@
 import { Anchor, Button, Divider, Flex, Paper, PasswordInput, Stack, Text, TextInput, Title } from '@mantine/core';
 import { Link } from 'react-router-dom';
 import { useField, useForm } from '@mantine/form';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import LoginConfigDTO from '@binaryfrost/snowcms-client/dto/login/LoginConfigDTO';
 import PasswordResetRequestDTO from '@binaryfrost/snowcms-client/dto/login/PasswordResetRequestDTO';
 import ResetPasswordRequestDTO from '@binaryfrost/snowcms-client/dto/login/ResetPasswordRequestDTO';
@@ -11,7 +11,7 @@ import DataGetter from '../components/DataGetter';
 import FormSkeleton from '../components/FormSkeleton';
 import Page from '../components/Page';
 import Logo from '../components/Logo';
-import { postDTO } from '../util/api';
+import { get, postDTO } from '../util/api';
 
 function InitPasswordResetForm() {
   const [response, setResponse] = useState<string>(null);
@@ -63,6 +63,7 @@ function InitPasswordResetForm() {
 function ResetPasswordForm({ token }: { token? : string }) {
   const [response, setResponse] = useState(null);
   const [submitting, setSubmitting] = useState(false);
+  const [tokenValid, setTokenValid] = useState<boolean>(null);
   const form = useForm({
     initialValues: {
       password: '',
@@ -99,25 +100,32 @@ function ResetPasswordForm({ token }: { token? : string }) {
     if (e.key === 'Enter') submit();
   }
 
+  useEffect(() => {
+    get(`/api/login/password-reset/${token}`).then((resp) => {
+      setTokenValid(resp.status < 400);
+    });
+  }, [token]);
+
+  if (tokenValid === null) return <FormSkeleton inputs={2} />;
+
+  if (!tokenValid) {
+    return <Text c="red">This password reset link is invalid or has expired.</Text>;
+  }
+
   return !response ? (
-    <DataGetter<LoginConfigDTO> url={`/api/login/password-reset/${token}`}
-      skeletonComponent={<FormSkeleton inputs={2} />}>
-      {() => (
-        <>
-          <PasswordInput
-            label="Password"
-            onKeyUp={handleEnter}
-            {...form.getInputProps('password')}
-            required />
-          <PasswordInput
-            label="Confirm Password"
-            onKeyUp={handleEnter}
-            {...form.getInputProps('confirmPassword')}
-            required />
-          <Button onClick={submit} loading={submitting}>Reset Password</Button>
-        </>
-      )}
-    </DataGetter>
+    <>
+      <PasswordInput
+        label="Password"
+        onKeyUp={handleEnter}
+        {...form.getInputProps('password')}
+        required />
+      <PasswordInput
+        label="Confirm Password"
+        onKeyUp={handleEnter}
+        {...form.getInputProps('confirmPassword')}
+        required />
+      <Button onClick={submit} loading={submitting}>Reset Password</Button>
+    </>
   ) : (
     <Text>{response}</Text>
   );

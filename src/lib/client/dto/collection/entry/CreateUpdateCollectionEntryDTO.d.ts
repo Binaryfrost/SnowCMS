@@ -1,4 +1,5 @@
-export default class CreateUpdateCollectionEntryDTO {
+import DTO from '../../DTO';
+export default class CreateUpdateCollectionEntryDTO extends DTO {
   data: Record<string, string>;
 
   constructor(data: Record<string, string>);

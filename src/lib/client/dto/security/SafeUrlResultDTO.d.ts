@@ -1,4 +1,5 @@
-export default class SafeUrlResultDTO {
+import DTO from '../DTO';
+export default class SafeUrlResultDTO extends DTO {
   readonly safe: boolean;
   readonly hostname: string | null;
 

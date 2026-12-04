@@ -1,10 +1,10 @@
 import type { Request, Response } from 'express';
+import CreateCollectionDTO from '@binaryfrost/snowcms-client/dto/collection/CreateCollectionDTO';
+import UpdateCollectionDTO from '@binaryfrost/snowcms-client/dto/collection/UpdateCollectionDTO';
+import CreateCollectionResponseDTO from '@binaryfrost/snowcms-client/dto/collection/CreateCollectionResponseDTO';
+import UpdateCollectionResponseDTO from '@binaryfrost/snowcms-client/dto/collection/UpdateCollectionResponseDTO';
+import DeleteCollectionResponseDTO from '@binaryfrost/snowcms-client/dto/collection/DeleteCollectionResponseDTO';
 import NotFoundError from '../../../common/errors/base/NotFoundError';
-import CreateCollectionDTO from '../../../lib/client/dto/collection/CreateCollectionDTO';
-import UpdateCollectionDTO from '../../../lib/client/dto/collection/UpdateCollectionDTO';
-import CreateCollectionResponseDTO from '../../../lib/client/dto/collection/CreateCollectionResponseDTO';
-import UpdateCollectionResponseDTO from '../../../lib/client/dto/collection/UpdateCollectionResponseDTO';
-import DeleteCollectionResponseDTO from '../../../lib/client/dto/collection/DeleteCollectionResponseDTO';
 import Controller from '../Controller';
 import CollectionService from './CollectionService';
 

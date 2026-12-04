@@ -1,4 +1,5 @@
-export default class MediaCreateDTO {
+import DTO from '../DTO';
+export default class MediaCreateDTO extends DTO {
   get id(): string;
   get websiteId(): string;
   get origFileName(): string;

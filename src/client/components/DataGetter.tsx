@@ -1,5 +1,7 @@
 import { type ReactNode, useEffect, useState, useRef } from 'react';
 import { Text } from '@mantine/core';
+import type DTO from '@binaryfrost/snowcms-client/dto/DTO';
+import type PaginatedDTO from '@binaryfrost/snowcms-client/dto/PaginatedDTO';
 import { get, type DTOClass } from '../util/api';
 import GenericSkeleton, { type GenericSkeletonProps } from './GenericSkeleton';
 
@@ -11,15 +13,23 @@ interface CommonProps extends GenericSkeletonProps {
   query?: Record<string, string>
 }
 
-export interface DataSource {
+interface BaseDataSource {
   url: string
-  dto?: DTOClass<any>
-  /** The property of a paginated list DTO that holds the list (used by AllPages) */
-  listKey?: string
 }
 
+export interface NonPaginatedDataSource extends BaseDataSource {
+  dto: DTOClass<DTO>
+}
+
+export interface PaginatedDataSource extends BaseDataSource {
+  dto: DTOClass<PaginatedDTO>
+  listKey: string
+}
+
+export type DataSource = NonPaginatedDataSource | PaginatedDataSource;
+
 interface MultipleDataGetterProps<T> extends CommonProps {
-  sources: (DataSource | null)[]
+  sources: (NonPaginatedDataSource | null)[]
   children: ({ data, setPage }: {
     data: T,
     /** Pagination only applies to the first source */
@@ -27,13 +37,13 @@ interface MultipleDataGetterProps<T> extends CommonProps {
   }) => ReactNode
 }
 
-interface DataGetterProps<T> extends CommonProps {
+interface DataGetterProps<T extends DTO> extends CommonProps {
   url: string
-  dto?: DTOClass<T>
+  dto: DTOClass<T>
   children: MultipleDataGetterProps<T>['children']
 }
 
-function DataGetter<T>(props: DataGetterProps<T>) {
+function DataGetter<T extends DTO>(props: DataGetterProps<T>) {
   const { url, dto, children, ...other } = props;
   return (
     <DataGetter.Multiple<[T]> sources={[{ url, dto }]} {...other}>
@@ -132,12 +142,9 @@ function MultipleDataGetter<T extends any[]>(props: MultipleDataGetterProps<T>) 
   );
 }
 
-interface AllPagesDataGetterProps<T> extends CommonProps {
-  url: string
-  dto: DTOClass<any>
+interface AllPagesDataGetterProps<T> extends CommonProps, PaginatedDataSource {
   children: (data: T[]) => ReactNode
   paginate?: never
-  listKey: string
 }
 
 function AllPagesDataGetter<T>(props: AllPagesDataGetterProps<T>) {
@@ -164,7 +171,7 @@ function AllPagesDataGetter<T>(props: AllPagesDataGetterProps<T>) {
 
   async function getAllPaginatedRecords(route: string): Promise<T[]> {
     const first = await getPaginatedRecords(route, 1);
-    const pages: ReturnType<typeof getPaginatedRecords>[] = [first];
+    const pages: ReturnType<typeof getPaginatedRecords>[] = [Promise.resolve(first)];
 
     if (first._metadata.pages > 1) {
       for (let i = 2; i <= first._metadata.pages; i++) {
@@ -172,7 +179,7 @@ function AllPagesDataGetter<T>(props: AllPagesDataGetterProps<T>) {
       }
     }
 
-    return (await Promise.all(pages)).flatMap((e) => e[props.listKey]);
+    return (await Promise.all(pages)).flatMap((e) => (e as any)[props.listKey]);
   }
 
   useEffect(() => {

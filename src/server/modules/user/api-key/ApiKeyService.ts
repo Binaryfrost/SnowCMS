@@ -1,15 +1,16 @@
 /* eslint-disable prefer-destructuring */
 import { timingSafeEqual } from 'crypto';
-import InvalidApiKeyFormatError from '../../../../common/errors/InvalidApiKeyFormatError';
-import BadRequestError from '../../../../common/errors/base/BadRequestError';
-import ForbiddenError from '../../../../common/errors/base/ForbiddenError';
-import NotFoundError from '../../../../common/errors/base/NotFoundError';
+import UserDTO from '@binaryfrost/snowcms-client/dto/user/UserDTO';
+import ApiKeyDTO from '@binaryfrost/snowcms-client/dto/user/api-key/ApiKeyDTO';
+import ApiKeyListDTO from '@binaryfrost/snowcms-client/dto/user/api-key/ApiKeyListDTO';
+import CreateApiKeyResponseDTO from '@binaryfrost/snowcms-client/dto/user/api-key/CreateApiKeyResponseDTO';
+import ResetApiKeyResponseDTO from '@binaryfrost/snowcms-client/dto/user/api-key/ResetApiKeyResponseDTO';
+import CreateUpdateApiKeyDTO from '@binaryfrost/snowcms-client/dto/user/api-key/CreateUpdateApiKeyDTO';
 import { ROLE_HIERARCHY } from '../../../../common/users';
-import UserDTO from '../../../../lib/client/dto/user/UserDTO';
-import ApiKeyDTO from '../../../../lib/client/dto/user/api-key/ApiKeyDTO';
-import ApiKeyListDTO from '../../../../lib/client/dto/user/api-key/ApiKeyListDTO';
-import ApiKeySecretDTO from '../../../../lib/client/dto/user/api-key/ApiKeySecretDTO';
-import CreateUpdateApiKeyDTO from '../../../../lib/client/dto/user/api-key/CreateUpdateApiKeyDTO';
+import NotFoundError from '../../../../common/errors/base/NotFoundError';
+import ForbiddenError from '../../../../common/errors/base/ForbiddenError';
+import BadRequestError from '../../../../common/errors/base/BadRequestError';
+import InvalidApiKeyFormatError from '../../../../common/errors/InvalidApiKeyFormatError';
 import PaginatedQuery, { PaginatedQueryOpts } from '../../../database/PaginatedQuery';
 import Service from '../../Service';
 import { Role } from '../UserRepository';
@@ -171,7 +172,7 @@ export default class ApiKeyService extends Service {
     );
     await this.apiKeyRepo.create(model);
     await this.changeApiKeyWebsites(apiKeyId, apiKey.websites);
-    return new ApiKeySecretDTO(apiKeyId, key);
+    return new CreateApiKeyResponseDTO('Created API key', apiKeyId, key);
   }
 
   async update(
@@ -208,8 +209,8 @@ export default class ApiKeyService extends Service {
     if (!apiKey) throw new NotFoundError('API key does not exist');
 
     const newKey = ApiKeyModel.generateKey();
-    this.apiKeyRepo.updateKey(id, newKey);
-    return newKey;
+    await this.apiKeyRepo.updateKey(id, newKey);
+    return new ResetApiKeyResponseDTO('Reset API key', id, newKey);
   }
 
   async delete(id: string) {

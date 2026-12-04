@@ -1,11 +1,11 @@
 import type { Request, Response } from 'express';
-import { CollectionRequestContext } from '../../../../common/RequestContext';
+import CreateUpdateCollectionInputDTO from '@binaryfrost/snowcms-client/dto/collection/input/CreateUpdateCollectionInputDTO';
+import CreateCollectionInputResponseDTO from '@binaryfrost/snowcms-client/dto/collection/input/CreateCollectionInputResponseDTO';
+import UpdateCollectionInputResponseDTO from '@binaryfrost/snowcms-client/dto/collection/input/UpdateCollectionInputResponseDTO';
+import ReorderCollectionInputResponseDTO from '@binaryfrost/snowcms-client/dto/collection/input/ReorderCollectionInputResponseDTO';
+import DeleteCollectionInputResponseDTO from '@binaryfrost/snowcms-client/dto/collection/input/DeleteCollectionInputResponseDTO';
 import BadRequestError from '../../../../common/errors/base/BadRequestError';
-import CreateUpdateCollectionInputDTO from '../../../../lib/client/dto/collection/input/CreateUpdateCollectionInputDTO';
-import CreateCollectionInputResponseDTO from '../../../../lib/client/dto/collection/input/CreateCollectionInputResponseDTO';
-import UpdateCollectionInputResponseDTO from '../../../../lib/client/dto/collection/input/UpdateCollectionInputResponseDTO';
-import ReorderCollectionInputResponseDTO from '../../../../lib/client/dto/collection/input/ReorderCollectionInputResponseDTO';
-import DeleteCollectionInputResponseDTO from '../../../../lib/client/dto/collection/input/DeleteCollectionInputResponseDTO';
+import { CollectionRequestContext } from '../../../../common/RequestContext';
 import Controller from '../../Controller';
 import CollectionInputService from './CollectionInputService';
 

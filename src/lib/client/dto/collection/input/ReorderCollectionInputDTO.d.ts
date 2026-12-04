@@ -1,4 +1,5 @@
-export default class ReorderCollectionInputDTO {
+import DTO from '../../DTO';
+export default class ReorderCollectionInputDTO extends DTO {
   get order(): number;
   set order(value: number);
 

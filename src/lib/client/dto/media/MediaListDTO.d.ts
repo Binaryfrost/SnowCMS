@@ -1,6 +1,7 @@
+import PaginatedDTO from '../PaginatedDTO';
 import MediaWithUrlsDTO from './MediaWithUrlsDTO';
 
-export default class MediaListDTO {
+export default class MediaListDTO extends PaginatedDTO {
   readonly _metadata: {
     page: number
     pages: number

@@ -1,4 +1,5 @@
-export default class MediaConfigDTO {
+import DTO from '../DTO';
+export default class MediaConfigDTO extends DTO {
   readonly maxSize: number;
   readonly maxStorage: number;
   readonly usedStorage: number;

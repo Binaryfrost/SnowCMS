@@ -1,4 +1,5 @@
-export default class CollectionDTO {
+import DTO from '../DTO';
+export default class CollectionDTO extends DTO {
   get id(): string;
   get websiteId(): string;
   get name(): string;

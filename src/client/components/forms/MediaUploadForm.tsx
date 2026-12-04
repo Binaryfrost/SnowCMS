@@ -91,21 +91,14 @@ export default function MediaUploadForm({
               const thumbnail = generateThumbnailFor.includes(fileType as any) &&
                 await generateThumbnail(file);
 
-              const metadata = {
-                name: file.name,
-                size: file.size,
-                type: fileType,
-                thumbnail: thumbnail && {
-                  size: thumbnail.size,
-                  type: 'image/png'
-                }
-              };
-
               const resp = await postDTO(
                 `/api/websites/${websiteId}/media/upload`,
                 UploadMediaResponseDTO,
                 () => new UploadMediaDTO(
-                  metadata.name, metadata.size, metadata.type, metadata.thumbnail || null
+                  file.name,
+                  file.size,
+                  fileType,
+                  thumbnail ? { size: thumbnail.size, type: 'image/png' } : null
                 )
               );
 

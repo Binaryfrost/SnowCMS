@@ -12,6 +12,6 @@ export default class CreateResponseDTO extends SuccessResponseDTO {
   constructor(message, id) {
     super(message, id);
     // Create-like responses always return an ID
-    this.validator(id, 'id').required().string().getValue();
+    this.validator(id, 'id').required().string();
   }
 }

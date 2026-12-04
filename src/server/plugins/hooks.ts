@@ -1,15 +1,15 @@
-import ExpressError from '../../common/errors/base/ExpressError';
-import { UNSAFE_SOURCE_HEADER } from '../../common/constants';
-import { loadPlugins } from '../../common/plugins/plugins';
+import WebsiteDTO from '@binaryfrost/snowcms-client/dto/website/WebsiteDTO';
+import CollectionDTO from '@binaryfrost/snowcms-client/dto/collection/CollectionDTO';
+import CollectionInputDTO from '@binaryfrost/snowcms-client/dto/collection/input/CollectionInputDTO';
+import CollectionEntryWithDataDTO from '@binaryfrost/snowcms-client/dto/collection/entry/CollectionEntryWithDataDTO';
+import CollectionEntryDraftDTO from '@binaryfrost/snowcms-client/dto/collection/entry/draft/CollectionEntryDraftDTO';
+import MediaDTO from '@binaryfrost/snowcms-client/dto/media/MediaDTO';
+import MediaCreateDTO from '@binaryfrost/snowcms-client/dto/media/MediaCreateDTO';
+import MediaWithUrlsDTO from '@binaryfrost/snowcms-client/dto/media/MediaWithUrlsDTO';
 import { PluginConfig } from '../../config';
-import WebsiteDTO from '../../lib/client/dto/website/WebsiteDTO';
-import CollectionDTO from '../../lib/client/dto/collection/CollectionDTO';
-import CollectionInputDTO from '../../lib/client/dto/collection/input/CollectionInputDTO';
-import CollectionEntryWithDataDTO from '../../lib/client/dto/collection/entry/CollectionEntryWithDataDTO';
-import CollectionEntryDraftDTO from '../../lib/client/dto/collection/entry/draft/CollectionEntryDraftDTO';
-import MediaDTO from '../../lib/client/dto/media/MediaDTO';
-import MediaCreateDTO from '../../lib/client/dto/media/MediaCreateDTO';
-import MediaWithUrlsDTO from '../../lib/client/dto/media/MediaWithUrlsDTO';
+import { loadPlugins } from '../../common/plugins/plugins';
+import { UNSAFE_SOURCE_HEADER } from '../../common/constants';
+import ExpressError from '../../common/errors/base/ExpressError';
 import { isSafeUrl } from '../ssrf';
 
 interface ServerStartHook {

@@ -1,4 +1,5 @@
-export default class CollectionEntryDTO {
+import DTO from '../../DTO';
+export default class CollectionEntryDTO extends DTO {
   readonly id: string;
   readonly collectionId: string;
   readonly createdAt: number;

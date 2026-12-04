@@ -1,9 +1,9 @@
 import type { Request, Response } from 'express';
+import CreateUpdateCollectionEntryDTO from '@binaryfrost/snowcms-client/dto/collection/entry/CreateUpdateCollectionEntryDTO';
+import CreateCollectionEntryResponseDTO from '@binaryfrost/snowcms-client/dto/collection/entry/CreateCollectionEntryResponseDTO';
+import UpdateCollectionEntryResponseDTO from '@binaryfrost/snowcms-client/dto/collection/entry/UpdateCollectionEntryResponseDTO';
+import DeleteCollectionEntryResponseDTO from '@binaryfrost/snowcms-client/dto/collection/entry/DeleteCollectionEntryResponseDTO';
 import { CollectionRequestContext } from '../../../../common/RequestContext';
-import CreateUpdateCollectionEntryDTO from '../../../../lib/client/dto/collection/entry/CreateUpdateCollectionEntryDTO';
-import CreateCollectionEntryResponseDTO from '../../../../lib/client/dto/collection/entry/CreateCollectionEntryResponseDTO';
-import UpdateCollectionEntryResponseDTO from '../../../../lib/client/dto/collection/entry/UpdateCollectionEntryResponseDTO';
-import DeleteCollectionEntryResponseDTO from '../../../../lib/client/dto/collection/entry/DeleteCollectionEntryResponseDTO';
 import Controller from '../../Controller';
 import CollectionEntryService from './CollectionEntryService';
 

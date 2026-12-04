@@ -1,4 +1,4 @@
-import type UserDTO from './lib/client/dto/user/UserDTO';
+import type UserDTO from '@binaryfrost/snowcms-client/dto/user/UserDTO';
 
 declare global {
   /* eslint-disable no-underscore-dangle */

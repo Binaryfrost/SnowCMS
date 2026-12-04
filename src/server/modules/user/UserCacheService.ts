@@ -1,4 +1,4 @@
-import UserDTO from '../../../lib/client/dto/user/UserDTO';
+import UserDTO from '@binaryfrost/snowcms-client/dto/user/UserDTO';
 import Service from '../Service';
 import RedisCacheService from '../common/RedisCacheService';
 

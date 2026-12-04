@@ -1,9 +1,9 @@
 import type { Request, Response } from 'express';
+import CreateUpdateWebsiteDTO from '@binaryfrost/snowcms-client/dto/website/CreateUpdateWebsiteDTO';
+import CreateWebsiteResponseDTO from '@binaryfrost/snowcms-client/dto/website/CreateWebsiteResponseDTO';
+import UpdateWebsiteResponseDTO from '@binaryfrost/snowcms-client/dto/website/UpdateWebsiteResponseDTO';
+import DeleteWebsiteResponseDTO from '@binaryfrost/snowcms-client/dto/website/DeleteWebsiteResponseDTO';
 import NotFoundError from '../../../common/errors/base/NotFoundError';
-import CreateUpdateWebsiteDTO from '../../../lib/client/dto/website/CreateUpdateWebsiteDTO';
-import CreateWebsiteResponseDTO from '../../../lib/client/dto/website/CreateWebsiteResponseDTO';
-import UpdateWebsiteResponseDTO from '../../../lib/client/dto/website/UpdateWebsiteResponseDTO';
-import DeleteWebsiteResponseDTO from '../../../lib/client/dto/website/DeleteWebsiteResponseDTO';
 import Controller from '../Controller';
 import WebsiteService from './WebsiteService';
 

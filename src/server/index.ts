@@ -1,4 +1,4 @@
-import initSentry from './sentry'
+import initSentry from './sentry';
 import type { NormalizedConfig } from '../config';
 import setup from '../common/setup';
 import { verifyNodeVersion } from '../util';

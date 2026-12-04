@@ -1,6 +1,7 @@
+import PaginatedDTO from '../../PaginatedDTO';
 import type ApiKeyDTO from './ApiKeyDTO';
 
-export default class ApiKeyListDTO {
+export default class ApiKeyListDTO extends PaginatedDTO {
   readonly _metadata: {
     page: number
     pages: number

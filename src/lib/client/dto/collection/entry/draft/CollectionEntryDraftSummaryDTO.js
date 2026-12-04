@@ -6,6 +6,8 @@ export default class CollectionEntryDraftSummaryDTO extends DTO {
   #collectionId;
   #createdAt;
   #updatedAt;
+  // Title is optional: it can be missing right after a Collection is created,
+  // before a title input has been chosen.
   #title;
 
   /**

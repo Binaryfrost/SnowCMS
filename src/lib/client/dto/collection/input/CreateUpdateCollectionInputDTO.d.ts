@@ -1,6 +1,7 @@
+import DTO from '../../DTO';
 import type CollectionInputDTO from './CollectionInputDTO';
 
-export default class CreateUpdateCollectionInputDTO {
+export default class CreateUpdateCollectionInputDTO extends DTO {
   name: string;
   description: string | null;
   fieldName: string;

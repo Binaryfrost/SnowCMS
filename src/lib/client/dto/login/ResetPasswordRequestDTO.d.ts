@@ -1,4 +1,5 @@
-export default class ResetPasswordRequestDTO {
+import DTO from '../DTO';
+export default class ResetPasswordRequestDTO extends DTO {
   get password(): string;
   set password(value: string);
 

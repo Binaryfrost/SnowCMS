@@ -1,4 +1,5 @@
-export default class WebsiteDTO {
+import DTO from '../DTO';
+export default class WebsiteDTO extends DTO {
   get id(): string;
   get name(): string;
   set name(value: string);

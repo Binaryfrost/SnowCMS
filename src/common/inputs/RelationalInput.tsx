@@ -1,10 +1,10 @@
 import { useParams } from 'react-router-dom';
 import { Checkbox, Select, Text } from '@mantine/core';
-import CollectionListDTO from '../../lib/client/dto/collection/CollectionListDTO';
-import CollectionEntryListDTO from '../../lib/client/dto/collection/entry/CollectionEntryListDTO';
+import CollectionListDTO from '@binaryfrost/snowcms-client/dto/collection/CollectionListDTO';
+import CollectionEntryListDTO from '@binaryfrost/snowcms-client/dto/collection/entry/CollectionEntryListDTO';
+import type CollectionDTO from '@binaryfrost/snowcms-client/dto/collection/CollectionDTO';
+import type CollectionEntryWithMetadataDTO from '@binaryfrost/snowcms-client/dto/collection/entry/CollectionEntryWithMetadataDTO';
 import type { Input } from '../InputRegistry';
-import type CollectionDTO from '../../lib/client/dto/collection/CollectionDTO';
-import type CollectionEntryWithMetadataDTO from '../../lib/client/dto/collection/entry/CollectionEntryWithMetadataDTO';
 import DataGetter from '../../client/components/DataGetter';
 import { shortenUuid } from '../../client/components/ShortUuid';
 import FormSkeleton from '../../client/components/FormSkeleton';

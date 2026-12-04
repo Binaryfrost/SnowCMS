@@ -1,4 +1,8 @@
 import { compare } from 'bcrypt';
+import UserDTO from '@binaryfrost/snowcms-client/dto/user/UserDTO';
+import UserListDTO from '@binaryfrost/snowcms-client/dto/user/UserListDTO';
+import CreateUserDTO from '@binaryfrost/snowcms-client/dto/user/CreateUserDTO';
+import UpdateUserDTO from '@binaryfrost/snowcms-client/dto/user/UpdateUserDTO';
 import InvalidCredentialsError from '../../../common/errors/InvalidCredentialsError';
 import BadRequestError from '../../../common/errors/base/BadRequestError';
 import NotFoundError from '../../../common/errors/base/NotFoundError';
@@ -8,10 +12,6 @@ import UserCacheService from './UserCacheService';
 import UserModel from './UserModel';
 import UserRepository, { Role } from './UserRepository';
 import PaginatedQuery, { PaginatedQueryOpts } from '../../database/PaginatedQuery';
-import UserDTO from '../../../lib/client/dto/user/UserDTO';
-import UserListDTO from '../../../lib/client/dto/user/UserListDTO';
-import CreateUserDTO from '../../../lib/client/dto/user/CreateUserDTO';
-import UpdateUserDTO from '../../../lib/client/dto/user/UpdateUserDTO';
 
 export default class UserService extends Service {
   private userRepo: UserRepository;

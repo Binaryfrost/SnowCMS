@@ -1,15 +1,6 @@
-import CreateResponseDTO from '../../CreateResponseDTO';
+import ApiKeySecretDTO from './ApiKeySecretDTO';
 
-export default class ResetApiKeyResponseDTO extends CreateResponseDTO {
-  get key(): string;
-
-  constructor(message: string, id: string, key: string);
-
+export default class ResetApiKeyResponseDTO extends ApiKeySecretDTO {
   static fromJSON(json: any): ResetApiKeyResponseDTO;
   clone(): ResetApiKeyResponseDTO;
-  toJSON(): {
-    message: string
-    id?: string
-    key: string
-  };
 }

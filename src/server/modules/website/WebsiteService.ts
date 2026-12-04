@@ -1,8 +1,8 @@
+import CreateUpdateWebsiteDTO from '@binaryfrost/snowcms-client/dto/website/CreateUpdateWebsiteDTO';
+import UserDTO from '@binaryfrost/snowcms-client/dto/user/UserDTO';
+import WebsiteDTO from '@binaryfrost/snowcms-client/dto/website/WebsiteDTO';
+import WebsiteListDTO from '@binaryfrost/snowcms-client/dto/website/WebsiteListDTO';
 import NotFoundError from '../../../common/errors/base/NotFoundError';
-import CreateUpdateWebsiteDTO from '../../../lib/client/dto/website/CreateUpdateWebsiteDTO';
-import UserDTO from '../../../lib/client/dto/user/UserDTO';
-import WebsiteDTO from '../../../lib/client/dto/website/WebsiteDTO';
-import WebsiteListDTO from '../../../lib/client/dto/website/WebsiteListDTO';
 import PaginatedQuery, { PaginatedQueryOpts } from '../../database/PaginatedQuery';
 import Service from '../Service';
 import type { IMediaService } from '../media/MediaService';

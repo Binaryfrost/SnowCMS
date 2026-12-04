@@ -1,13 +1,13 @@
 import { v7 as uuid } from 'uuid';
+import CollectionDTO from '@binaryfrost/snowcms-client/dto/collection/CollectionDTO';
+import CollectionInputDTO from '@binaryfrost/snowcms-client/dto/collection/input/CollectionInputDTO';
+import CollectionInputListDTO from '@binaryfrost/snowcms-client/dto/collection/input/CollectionInputListDTO';
+import CreateUpdateCollectionInputDTO from '@binaryfrost/snowcms-client/dto/collection/input/CreateUpdateCollectionInputDTO';
 import ForbiddenError from '../../../../common/errors/base/ForbiddenError';
 import NotFoundError from '../../../../common/errors/base/NotFoundError';
 import InputRegistry from '../../../../common/InputRegistry';
 import { CollectionRequestContext } from '../../../../common/RequestContext';
 import { WebsiteHookCallReasons, WebsiteHookCallTargets } from '../../../plugins/hooks';
-import CollectionDTO from '../../../../lib/client/dto/collection/CollectionDTO';
-import CollectionInputDTO from '../../../../lib/client/dto/collection/input/CollectionInputDTO';
-import CollectionInputListDTO from '../../../../lib/client/dto/collection/input/CollectionInputListDTO';
-import CreateUpdateCollectionInputDTO from '../../../../lib/client/dto/collection/input/CreateUpdateCollectionInputDTO';
 import DatabaseTransactionService from '../../common/DatabaseTransactionService';
 import Service from '../../Service';
 import WebsiteService from '../../website/WebsiteService';

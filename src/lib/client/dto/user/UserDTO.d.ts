@@ -1,6 +1,7 @@
+import DTO from '../DTO';
 export type UserRole = 'VIEWER' | 'USER' | 'SUPERUSER' | 'ADMIN';
 
-export default class UserDTO {
+export default class UserDTO extends DTO {
   readonly id: string;
   readonly email: string;
   readonly role: UserRole;

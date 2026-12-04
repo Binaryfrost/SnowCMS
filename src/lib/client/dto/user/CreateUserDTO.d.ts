@@ -1,6 +1,7 @@
+import DTO from '../DTO';
 import type UserDTO from './UserDTO';
 
-export default class CreateUserDTO {
+export default class CreateUserDTO extends DTO {
   email: string;
   role: UserDTO['role'];
   password: string;

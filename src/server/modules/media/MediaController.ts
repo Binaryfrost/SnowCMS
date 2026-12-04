@@ -1,8 +1,8 @@
 import type { Request, Response } from 'express';
-import ConfirmMediaUploadDTO from '../../../lib/client/dto/media/ConfirmMediaUploadDTO';
-import UploadMediaDTO from '../../../lib/client/dto/media/UploadMediaDTO';
-import ConfirmMediaUploadResponseDTO from '../../../lib/client/dto/media/ConfirmMediaUploadResponseDTO';
-import DeleteMediaResponseDTO from '../../../lib/client/dto/media/DeleteMediaResponseDTO';
+import ConfirmMediaUploadDTO from '@binaryfrost/snowcms-client/dto/media/ConfirmMediaUploadDTO';
+import UploadMediaDTO from '@binaryfrost/snowcms-client/dto/media/UploadMediaDTO';
+import ConfirmMediaUploadResponseDTO from '@binaryfrost/snowcms-client/dto/media/ConfirmMediaUploadResponseDTO';
+import DeleteMediaResponseDTO from '@binaryfrost/snowcms-client/dto/media/DeleteMediaResponseDTO';
 import Controller from '../Controller';
 import type { IMediaService } from './MediaService';
 

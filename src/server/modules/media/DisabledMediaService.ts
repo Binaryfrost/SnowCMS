@@ -1,8 +1,8 @@
+import MediaConfigDTO from '@binaryfrost/snowcms-client/dto/media/MediaConfigDTO';
+import MediaListDTO from '@binaryfrost/snowcms-client/dto/media/MediaListDTO';
+import MediaWithUrlsDTO from '@binaryfrost/snowcms-client/dto/media/MediaWithUrlsDTO';
+import UploadMediaResponseDTO from '@binaryfrost/snowcms-client/dto/media/UploadMediaResponseDTO';
 import NotImplementedError from '../../../common/errors/base/NotImplementedError';
-import MediaConfigDTO from '../../../lib/client/dto/media/MediaConfigDTO';
-import MediaListDTO from '../../../lib/client/dto/media/MediaListDTO';
-import MediaWithUrlsDTO from '../../../lib/client/dto/media/MediaWithUrlsDTO';
-import UploadMediaResponseDTO from '../../../lib/client/dto/media/UploadMediaResponseDTO';
 import Service from '../Service';
 import type { IMediaService } from './MediaService';
 

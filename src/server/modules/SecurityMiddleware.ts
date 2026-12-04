@@ -1,4 +1,5 @@
 import type { NextFunction, Request, Response } from 'express';
+import UserDTO from '@binaryfrost/snowcms-client/dto/user/UserDTO';
 import Middleware from './Middleware';
 import { Role } from './user/UserRepository';
 import UserService from './user/UserService';
@@ -10,7 +11,6 @@ import { CSRF_HEADER } from '../../common/constants';
 import NoCsrfTokenError from '../../common/errors/NoCsrfTokenError';
 import NoCsrfCookieError from '../../common/errors/NoCsrfCookieError';
 import InvalidCsrfTokenError from '../../common/errors/InvalidCsrfTokenError';
-import UserDTO from '../../lib/client/dto/user/UserDTO';
 import CsrfCookieService from './cookie/CsrfCookieService';
 import SessionCookieService from './cookie/SessionCookieService';
 import ApiKeyService from './user/api-key/ApiKeyService';

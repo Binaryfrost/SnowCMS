@@ -1,4 +1,5 @@
-export class SsoLoginConfigDTO {
+import DTO from '../DTO';
+export class SsoLoginConfigDTO extends DTO {
   readonly enabled: boolean;
   readonly forced: boolean;
   readonly text: string;
@@ -14,7 +15,7 @@ export class SsoLoginConfigDTO {
   };
 }
 
-export default class LoginConfigDTO {
+export default class LoginConfigDTO extends DTO {
   readonly sso: SsoLoginConfigDTO | null;
   readonly smtp: boolean;
 

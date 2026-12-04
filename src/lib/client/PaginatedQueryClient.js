@@ -54,7 +54,7 @@ export class PaginatedQueryClient {
       ...query
     };
 
-    /** @type {import('./types/PaginatedResponse').PaginatedResponse} */
+    /** @type {import('./dto/PaginatedDTO').default} */
     const resp = await this.#client.fetchFromCms(`${this.#route}?${stringifyParams(params)}`);
 
     this.#opts.page = resp._metadata.page;

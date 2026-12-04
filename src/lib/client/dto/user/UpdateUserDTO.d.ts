@@ -1,6 +1,7 @@
+import DTO from '../DTO';
 import type UserDTO from './UserDTO';
 
-export default class UpdateUserDTO {
+export default class UpdateUserDTO extends DTO {
   email: string;
   role: UserDTO['role'];
   password: string | null;

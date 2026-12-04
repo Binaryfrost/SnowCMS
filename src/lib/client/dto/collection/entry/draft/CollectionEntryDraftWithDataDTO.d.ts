@@ -1,6 +1,7 @@
+import DTO from '../../../DTO';
 import CollectionEntryInputDTO from '../CollectionEntryInputDTO';
 
-export default class CollectionEntryDraftWithDataDTO {
+export default class CollectionEntryDraftWithDataDTO extends DTO {
   readonly id: string;
   readonly entryId: string | null;
   readonly collectionId: string;

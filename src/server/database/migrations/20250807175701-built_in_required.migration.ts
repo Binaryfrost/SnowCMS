@@ -36,7 +36,7 @@ const migration: Migration = {
       }
     });
   },
-  
+
   async rollback() {
     await db().schema.alterTable(TABLE, (table) => {
       table.dropColumn(COLUMN);

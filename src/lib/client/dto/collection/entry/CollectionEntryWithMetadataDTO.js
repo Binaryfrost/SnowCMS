@@ -1,6 +1,8 @@
 import CollectionEntryDTO from './CollectionEntryDTO.js';
 
 export default class CollectionEntryWithMetadataDTO extends CollectionEntryDTO {
+  // Title is optional: it can be missing right after a Collection is created,
+  // before a title input has been chosen.
   #title;
   #slug;
 

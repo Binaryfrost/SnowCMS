@@ -1,5 +1,5 @@
 import type { Request, Response } from 'express';
-import TimezonesResponseDTO from '../../../lib/client/dto/config/TimezonesResponseDTO';
+import TimezonesResponseDTO from '@binaryfrost/snowcms-client/dto/config/TimezonesResponseDTO';
 import Controller from '../Controller';
 import TimeService from '../common/TimeService';
 

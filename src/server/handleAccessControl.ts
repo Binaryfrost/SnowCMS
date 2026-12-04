@@ -1,4 +1,4 @@
-import type UserDTO from '../lib/client/dto/user/UserDTO';
+import type UserDTO from '@binaryfrost/snowcms-client/dto/user/UserDTO';
 import { hasAccess, type Role } from '../common/users';
 import ExpressError from '../common/errors/base/ExpressError';
 

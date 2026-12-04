@@ -1,15 +1,15 @@
-export default class ApiKeySecretDTO {
-  readonly id: string;
-  readonly key: string;
-  readonly message: string | null;
+import CreateResponseDTO from '../../CreateResponseDTO';
 
-  constructor(id: string, key: string, message?: string | null);
+export default class ApiKeySecretDTO extends CreateResponseDTO {
+  get key(): string;
+
+  constructor(message: string, id: string, key: string);
 
   static fromJSON(json: any): ApiKeySecretDTO;
   clone(): ApiKeySecretDTO;
   toJSON(): {
-    id: string
+    message: string
+    id?: string
     key: string
-    message: string | null
   };
 }

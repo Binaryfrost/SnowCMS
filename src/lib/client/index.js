@@ -24,3 +24,4 @@ export default class SnowCMSClient extends BaseClient {
 }
 
 export * from './dto/index.js';
+export { PaginatedQueryClient } from './PaginatedQueryClient.js';

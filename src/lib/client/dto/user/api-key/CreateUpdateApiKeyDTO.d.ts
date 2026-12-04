@@ -1,6 +1,7 @@
+import DTO from '../../DTO';
 import type UserDTO from '../UserDTO';
 
-export default class CreateUpdateApiKeyDTO {
+export default class CreateUpdateApiKeyDTO extends DTO {
   name: string;
   role: UserDTO['role'];
   active: boolean;

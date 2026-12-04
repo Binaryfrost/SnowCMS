@@ -5,8 +5,8 @@ import {
 } from '@mantine/core';
 import { modals } from '@mantine/modals';
 import { IconPhoto, IconPhotoOff } from '@tabler/icons-react';
+import MediaWithUrlsDTO from '@binaryfrost/snowcms-client/dto/media/MediaWithUrlsDTO';
 import { type Input } from '../InputRegistry';
-import MediaWithUrlsDTO from '../../lib/client/dto/media/MediaWithUrlsDTO';
 import { SELECT_MEDIA_MODAL_ID, showSelectMediaModal } from '../../client/util/modals';
 import FilePreview from '../../client/components/FilePreview';
 import { get } from '../../client/util/api';

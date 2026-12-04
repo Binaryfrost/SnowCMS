@@ -25,22 +25,21 @@ export function getAuthToken(req: Request) {
     if (!authorization.includes(':')) {
       return null;
     }
-  
+
     const authHeaderParts = authorization.split(' ');
     if (authHeaderParts.length < 2 || authHeaderParts[0] !== 'Bearer') {
       return null;
     }
-  
-    return authHeaderParts[1];
-  } else {
-    try {
-      const cookie = SessionCookie.get(req);
-      if (!cookie) return null;
 
-      return cookie.getData();
-    } catch(_) {
-      return null;
-    }
+    return authHeaderParts[1];
+  }
+  try {
+    const cookie = SessionCookie.get(req);
+    if (!cookie) return null;
+
+    return cookie.getData();
+  } catch (_) {
+    return null;
   }
 
   return null;
@@ -148,15 +147,15 @@ export function getTimezones() {
   if (timezones) return timezones;
 
   const ALL_TIMEZONES = Object.keys(getAllTimezones())
-    .filter(e => e === 'Etc/UTC' || (e.includes('/') && !e.startsWith('Etc/')));
+    .filter((e) => e === 'Etc/UTC' || (e.includes('/') && !e.startsWith('Etc/')));
 
   timezones = ALL_TIMEZONES
-    .filter(e => {
+    .filter((e) => {
       if (IANAZone.isValidZone(e)) {
         return true;
       }
 
-      console.warn(`Unsupported timezone: ${e}`);  
+      console.warn(`Unsupported timezone: ${e}`);
     });
 
   console.log(`Loaded ${timezones.length}/${ALL_TIMEZONES.length} timezones`);

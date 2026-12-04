@@ -1,7 +1,6 @@
 import { timingSafeEqual } from 'crypto';
 import { db } from './db';
 import { redis } from './redis';
-import type { Role } from '../../common/users';
 import ExpressError from '../../common/errors/base/ExpressError';
 import type { UsersTable, UserWebsitesTable } from '../modules/user/UserRepository';
 import type { ApiKeysTable, ApiKeyWebsitesTable } from '../modules/user/api-key/ApiKeyRepository';
@@ -9,23 +8,9 @@ import type { WebsitesTable } from '../modules/website/WebsiteRepository';
 import type { CollectionsTable } from '../modules/collection/CollectionRepository';
 import type { CollectionInputTable } from '../modules/collection/input/CollectionInputRepository';
 
-export interface UserWithWebsites {
-  id: string
-  email: string
-  role: Role
-  active: boolean
-  websites: string[]
-}
+export type UserWithWebsites = Omit<UsersTable, 'password'> & { websites: string[] };
 
-export interface ApiKeyWithWebsites {
-  id: string
-  key: string
-  userId: string
-  name: string
-  role: Role
-  active: boolean
-  websites: string[]
-}
+export type ApiKeyWithWebsites = ApiKeysTable & { websites: string[] };
 
 export interface Session {
   user: string
