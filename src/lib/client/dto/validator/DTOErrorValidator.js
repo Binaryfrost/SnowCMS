@@ -9,7 +9,7 @@ export default class DTOErrorValidator extends DTOTypedValidator {
    * @param {string} type
    */
   constructor(validator, type) {
-    super(validator);
+    super(validator, true);
     this.#type = type;
 
     this.validate();
@@ -17,7 +17,7 @@ export default class DTOErrorValidator extends DTOTypedValidator {
 
   validate() {
     // We need to skip the superclass' validation so we can initialize this value first
-    if (!this.#type) return;
+    if (!(#type in this) || !this.#type) return;
     throw ValidationError.withType(this.getName(), this.#type);
   }
 }

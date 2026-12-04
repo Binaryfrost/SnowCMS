@@ -6,13 +6,18 @@ export default class DTOTypedValidator {
   #value;
   #name;
 
-  /** @param {import('./DTOValidator').default} validator */
-  constructor(validator) {
+  /**
+   * @param {import('./DTOValidator').default} validator
+   * @param {boolean} skipValidation Whether to skip validation. The subclass must implement validation if true. Defaults to false.
+   */
+  constructor(validator, skipValidation = false) {
     this.#required = validator.isRequired();
     this.#value = validator.getValue();
     this.#name = validator.getName();
 
-    this.validate();
+    if (!skipValidation) {
+      this.validate();
+    }
   }
 
   getName() {

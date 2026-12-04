@@ -13,7 +13,7 @@ export default class DTOEnumValidator extends DTOTypedValidator {
    * @param {string} name
    */
   constructor(validator, enumObj, name) {
-    super(validator);
+    super(validator, true);
     this.#enum = enumObj;
     this.#name = name;
 
@@ -22,7 +22,7 @@ export default class DTOEnumValidator extends DTOTypedValidator {
 
   validate() {
     // We need to skip the superclass' validation so we can initialize these values first
-    if (!this.#enum) return;
+    if (!(#enum in this) || !this.#enum) return;
     if (this.isNullAndNotRequired()) return;
     if (!(this.getValue() in this.#enum)) {
       throw ValidationError.withType(`enum ${this.#name}`);

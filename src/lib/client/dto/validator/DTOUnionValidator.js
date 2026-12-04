@@ -9,30 +9,20 @@ export default class DTOUnionValidator extends DTOTypedValidator {
    * @param {import('utility-types').Primitive[]} consts
    */
   constructor(validator, consts) {
-    super(validator);
+    super(validator, true);
     this.#consts = consts;
-    // The superclass' validate() skips validation before #consts is set, so
-    // run it again now that the allowed values are available.
+    // We skip the superclass' validate() call to set #consts, so run it again now that it's set
     this.validate();
   }
 
   validate() {
-    let consts;
-    try {
-      consts = this.#consts;
-    } catch {
-      // #consts has not been initialized yet (called from the super constructor)
-      return;
-    }
-
-    if (!consts) return;
+    // We need to skip the superclass' validation so we can initialize this value first
+    if (!(#consts in this) || !this.#consts) return;
     if (this.isNullAndNotRequired()) return;
 
     const value = this.getValue();
-    if (!consts.includes(value)) {
-      throw ValidationError.withMessage(
-        `${this.getName()} must be one of ${consts.join(' | ')}`
-      );
+    if (!this.#consts.includes(value)) {
+      throw ValidationError.withType(`union ${this.#consts.join(' | ')}`);
     }
   }
 }
