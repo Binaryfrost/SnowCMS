@@ -45,7 +45,7 @@ export default class CookieService extends Service {
     const raw = req.cookies[name];
     if (!raw) return null;
 
-    if (!this.isEncrypted(raw)) return raw;
+    if (!this.encryption.isEncrypted(raw)) return raw;
 
     try {
       return await this.getDecryptedValue(raw);
@@ -63,23 +63,8 @@ export default class CookieService extends Service {
     };
   }
 
-  isEncrypted(data: string) {
-    try {
-      const decoded: EncryptedData = JSON.parse(
-        Buffer.from(data, 'base64').toString()
-      );
-      const keys: (keyof EncryptedData)[] = ['enc', 'hmac', 'iv'];
-      if (!keys.every((key) => key in decoded && typeof decoded[key] === 'string')) {
-        return false;
-      }
-      return true;
-    } catch {
-      return false;
-    }
-  }
-
   async getDecryptedValue(data: string) {
-    if (!this.isEncrypted(data)) return data;
+    if (!this.encryption.isEncrypted(data)) return data;
     return this.encryption.decrypt(JSON.parse(data));
   }
 }

@@ -40,6 +40,21 @@ export default class EncryptionService extends Service {
       .toString('base64');
   }
 
+  isEncrypted(data: string) {
+    try {
+      const decoded: EncryptedData = JSON.parse(
+        Buffer.from(data, 'base64').toString()
+      );
+      const keys: (keyof EncryptedData)[] = ['enc', 'hmac', 'iv'];
+      if (!keys.every((key) => key in decoded && typeof decoded[key] === 'string')) {
+        return false;
+      }
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   async decrypt(encrypted: EncryptedData) {
     const { iv, enc, hmac: h } = encrypted;
 
