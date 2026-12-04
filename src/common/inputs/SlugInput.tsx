@@ -3,17 +3,18 @@ import {
   ActionIcon, Code, Input as MantineInput, NumberInput, Select, Stack, TextInput, Tooltip
 } from '@mantine/core';
 import slug from 'slug';
-import { type Input } from '../InputRegistry';
-import ExpressError from '../ExpressError';
-import { serverInputFetch } from '../plugins/plugins';
-import { CollectionInput } from '../types/CollectionInputs';
 import { IconRefresh } from '@tabler/icons-react';
+import { useLocation } from 'react-router-dom';
+import { DateTime } from 'luxon';
+import TimezonesResponseDTO from '@binaryfrost/snowcms-client/dto/config/TimezonesResponseDTO';
+import CollectionInputListDTO from '@binaryfrost/snowcms-client/dto/collection/input/CollectionInputListDTO';
+import { type Input } from '../InputRegistry';
+import ExpressError from '../errors/base/ExpressError';
+import { serverInputFetch } from '../plugins/plugins';
 import IconButton from '../../client/components/IconButton';
 import { useInputValidator, useSettingsHandler } from './hooks';
-import { useLocation } from 'react-router-dom';
 import DataGetter from '../../client/components/DataGetter';
 import FormSkeleton from '../../client/components/FormSkeleton';
-import { DateTime } from 'luxon';
 
 interface SlugInputSettings {
   fieldName: string
@@ -170,10 +171,10 @@ const input: Input<string, SlugInputSettings> = {
           )}
           value={settings.before} onChange={(e) => setSetting('before', e.target.value)} />
 
-        <DataGetter<string[]> url="/api/config/timezones"
+        <DataGetter<TimezonesResponseDTO> dto={TimezonesResponseDTO} url="/api/config/timezones"
           skeletonComponent={<FormSkeleton inputs={1} withButton={false} />}>
           {({ data }) => (
-            <Select label="Timezone" description="Placeholder value timezone" data={data}
+            <Select label="Timezone" description="Placeholder value timezone" data={data.timezones}
               value={settings.timezone} onChange={(v) => setSetting('timezone', v)}
               searchable required />
           )}
@@ -205,14 +206,14 @@ const input: Input<string, SlugInputSettings> = {
 
     const resp = await serverInputFetch(
       req,
-      (params) => `/api/websites/${params.websiteId}/collections/${params.collectionId}/inputs`
+      `/api/websites/${req.params.websiteId}/collections/${req.params.collectionId}/inputs`
     );
 
     if (resp.status !== 200) {
       throw new ExpressError('Failed to validate settings', 500);
     }
 
-    const collectionInputs: CollectionInput[] = await resp.json();
+    const collectionInputs = CollectionInputListDTO.fromJSON(await resp.json()).inputs;
     if (collectionInputs.filter((i) => i.fieldName === settings.fieldName).length === 0) {
       throw new ExpressError('No Input with that field name exist in this Collection');
     }

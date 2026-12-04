@@ -1,8 +1,10 @@
+import CreateUpdateApiKeyDTO from '@binaryfrost/snowcms-client/dto/user/api-key/CreateUpdateApiKeyDTO';
+import CreateApiKeyResponseDTO from '@binaryfrost/snowcms-client/dto/user/api-key/CreateApiKeyResponseDTO';
 import { type ActionFunctionArgs } from 'react-router-dom';
 import { Title } from '@mantine/core';
 import Page from '../../../components/Page';
 import ApiKeyForm, { prepareRequest } from '../../../components/forms/ApiKeyForm';
-import { post } from '../../../util/api';
+import { postDTO } from '../../../util/api';
 
 export function Component() {
   return (
@@ -14,5 +16,11 @@ export function Component() {
 }
 
 export async function action(args: ActionFunctionArgs) {
-  return post(`/api/accounts/${args.params.accountId}/keys`, await prepareRequest(args));
+  const data = await prepareRequest(args);
+
+  return postDTO(
+    `/api/accounts/${args.params.accountId}/keys`,
+    CreateApiKeyResponseDTO,
+    () => new CreateUpdateApiKeyDTO(data.name, data.role, data.active, data.websites)
+  );
 }

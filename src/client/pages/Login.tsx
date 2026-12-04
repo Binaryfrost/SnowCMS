@@ -4,10 +4,11 @@ import { Anchor, Box, Button, Divider, Flex, Group, Loader, Paper, PasswordInput
 import { UseFormReturnType, useForm } from '@mantine/form';
 import { nprogress } from '@mantine/nprogress';
 import { ModalsProvider, openModal } from '@mantine/modals';
+import LoginConfigDTO from '@binaryfrost/snowcms-client/dto/login/LoginConfigDTO';
+import LoginRequestDTO from '@binaryfrost/snowcms-client/dto/login/LoginRequestDTO';
 import Logo from '../components/Logo';
 import Page from '../components/Page';
 import DataGetter from '../components/DataGetter';
-import { LoginConfig } from '../../common/types/User';
 import FormSkeleton from '../components/FormSkeleton';
 import { formDataToObject, onSubmit } from '../util/form';
 import { HttpResponse, get, post } from '../util/api';
@@ -15,7 +16,7 @@ import DarkModeToggle from '../components/DarkModeToggle';
 import Hidden from '../components/Hidden';
 
 interface LoginFormProps {
-  config: LoginConfig
+  config: LoginConfigDTO
   form: UseFormReturnType<{
     email: string
     password: string
@@ -47,7 +48,7 @@ function LoginForm({ config, form, submitting } : LoginFormProps) {
 
         <Anchor
           component={config.smtp ? Link : 'span'}
-          to={'/login/password-reset'}
+          to="/login/password-reset"
           onClick={!config.smtp ? () => openModal({
             title: 'Forgot password',
             children: 'If you have forgotten your password, contact the administrator of this SnowCMS instance.',
@@ -156,7 +157,7 @@ export function Component() {
                   </Stack>
                 )}
 
-                <DataGetter<LoginConfig> url="/api/login/config"
+                <DataGetter<LoginConfigDTO> dto={LoginConfigDTO} url="/api/login/config"
                   skeletonComponent={<FormSkeleton inputs={2} />}>
                   {(config) => (
                     <LoginForm config={config.data} form={form} submitting={submitting} />
@@ -172,5 +173,14 @@ export function Component() {
 }
 
 export async function action({ request }: ActionFunctionArgs) {
-  return post('/api/login', await formDataToObject(request));
+  try {
+    const data = await formDataToObject(request);
+    const dto = new LoginRequestDTO(data.email, data.password);
+    return await post('/api/login', dto.toJSON());
+  } catch (e) {
+    return {
+      status: typeof e?.status === 'number' ? e.status : 400,
+      body: { error: e?.message || 'An error occurred' }
+    };
+  }
 }

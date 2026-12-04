@@ -1,12 +1,14 @@
+import CreateUpdateWebsiteDTO from '@binaryfrost/snowcms-client/dto/website/CreateUpdateWebsiteDTO';
+import UpdateWebsiteResponseDTO from '@binaryfrost/snowcms-client/dto/website/UpdateWebsiteResponseDTO';
 import { Title } from '@mantine/core';
 import { useActionData, useNavigate, useParams, type ActionFunctionArgs } from 'react-router-dom';
 import { useEffect } from 'react';
+import WebsiteDTO from '@binaryfrost/snowcms-client/dto/website/WebsiteDTO';
 import Page from '../../components/Page';
 import WebsiteForm, { prepareRequest } from '../../components/forms/WebsiteForm';
-import { type HttpResponse, put } from '../../util/api';
+import { type HttpResponse, putDTO } from '../../util/api';
 import { handleFormResponseNotification } from '../../util/form';
 import DataGetter from '../../components/DataGetter';
-import { type Website } from '../../../common/types/Website';
 import FormSkeleton from '../../components/FormSkeleton';
 
 export function Component() {
@@ -27,7 +29,7 @@ export function Component() {
   return (
     <Page title="Edit Website">
       <Title>Edit Website</Title>
-      <DataGetter<Website> url={`/api/websites/${websiteId}`}
+      <DataGetter<WebsiteDTO> dto={WebsiteDTO} url={`/api/websites/${websiteId}`}
         skeletonComponent={<FormSkeleton inputs={2} />}>
         {({ data: website }) => (
           <WebsiteForm website={website} />
@@ -38,5 +40,11 @@ export function Component() {
 }
 
 export async function action(args: ActionFunctionArgs) {
-  return put(`/api/websites/${args.params.websiteId}`, await prepareRequest(args));
+  const data = await prepareRequest(args);
+
+  return putDTO(
+    `/api/websites/${args.params.websiteId}`,
+    UpdateWebsiteResponseDTO,
+    () => new CreateUpdateWebsiteDTO(data.name, data.hook)
+  );
 }

@@ -1,20 +1,24 @@
 import { Anchor, Button, Divider, Flex, Paper, PasswordInput, Stack, Text, TextInput, Title } from '@mantine/core';
-import { LoginConfig } from '../../common/types/User';
+import { Link } from 'react-router-dom';
+import { useField, useForm } from '@mantine/form';
+import { useEffect, useState } from 'react';
+import LoginConfigDTO from '@binaryfrost/snowcms-client/dto/login/LoginConfigDTO';
+import PasswordResetRequestDTO from '@binaryfrost/snowcms-client/dto/login/PasswordResetRequestDTO';
+import ResetPasswordRequestDTO from '@binaryfrost/snowcms-client/dto/login/ResetPasswordRequestDTO';
+import RequestPasswordResetResponseDTO from '@binaryfrost/snowcms-client/dto/login/RequestPasswordResetResponseDTO';
+import ResetPasswordResponseDTO from '@binaryfrost/snowcms-client/dto/login/ResetPasswordResponseDTO';
 import DataGetter from '../components/DataGetter';
 import FormSkeleton from '../components/FormSkeleton';
-import { Link } from 'react-router-dom';
 import Page from '../components/Page';
 import Logo from '../components/Logo';
-import { useField, useForm } from '@mantine/form';
-import { post } from '../util/api';
-import { useState } from 'react';
+import { get, postDTO } from '../util/api';
 
 function InitPasswordResetForm() {
-  const [response, setResponse] = useState(false);
+  const [response, setResponse] = useState<string>(null);
   const [submitting, setSubmitting] = useState(false);
   const field = useField({
     initialValue: '',
-    validate: (value) => !value || !value.includes('@') ? 'Invalid email address' : null,
+    validate: (value) => (!value || !value.includes('@') ? 'Invalid email address' : null),
     validateOnChange: true
   });
 
@@ -25,9 +29,11 @@ function InitPasswordResetForm() {
 
     setSubmitting(true);
 
-    const resp = await post('/api/login/password-reset', {
-      email: field.getValue()
-    });
+    const resp = await postDTO(
+      '/api/login/password-reset',
+      RequestPasswordResetResponseDTO,
+      () => new PasswordResetRequestDTO(field.getValue())
+    );
 
     if (resp.status !== 200) {
       setResponse(resp.body.error || 'An error occurred, please try again later');
@@ -51,20 +57,21 @@ function InitPasswordResetForm() {
     </>
   ) : (
     <Text>{response}</Text>
-  )
+  );
 }
 
 function ResetPasswordForm({ token }: { token? : string }) {
   const [response, setResponse] = useState(null);
   const [submitting, setSubmitting] = useState(false);
+  const [tokenValid, setTokenValid] = useState<boolean>(null);
   const form = useForm({
     initialValues: {
       password: '',
       confirmPassword: ''
     },
     validate: {
-      password: (value) => !value ? 'Password is required' : null,
-      confirmPassword: (value, values) => value != values.password ? 'Passwords must match' : null
+      password: (value) => (!value ? 'Password is required' : null),
+      confirmPassword: (value, values) => (value != values.password ? 'Passwords must match' : null)
     },
     validateInputOnChange: true
   });
@@ -75,9 +82,11 @@ function ResetPasswordForm({ token }: { token? : string }) {
     }
 
     setSubmitting(true);
-    const resp = await post(`/api/login/password-reset/${token}`, {
-      password: form.getValues().password
-    });
+    const resp = await postDTO(
+      `/api/login/password-reset/${token}`,
+      ResetPasswordResponseDTO,
+      () => new ResetPasswordRequestDTO(form.getValues().password)
+    );
 
     if (resp.status !== 200) {
       setResponse(resp.body.error || 'An error occurred, please try again later');
@@ -91,35 +100,42 @@ function ResetPasswordForm({ token }: { token? : string }) {
     if (e.key === 'Enter') submit();
   }
 
+  useEffect(() => {
+    get(`/api/login/password-reset/${token}`).then((resp) => {
+      setTokenValid(resp.status < 400);
+    });
+  }, [token]);
+
+  if (tokenValid === null) return <FormSkeleton inputs={2} />;
+
+  if (!tokenValid) {
+    return <Text c="red">This password reset link is invalid or has expired.</Text>;
+  }
+
   return !response ? (
-    <DataGetter<LoginConfig> url={`/api/login/password-reset/${token}`}
-      skeletonComponent={<FormSkeleton inputs={2} />}>
-      {() => (
-        <>
-          <PasswordInput
-            label="Password"
-            onKeyUp={handleEnter}
-            {...form.getInputProps('password')}
-            required />
-          <PasswordInput
-            label="Confirm Password"
-            onKeyUp={handleEnter}
-            {...form.getInputProps('confirmPassword')}
-            required />
-          <Button onClick={submit} loading={submitting}>Reset Password</Button>
-        </>
-      )}
-    </DataGetter>
+    <>
+      <PasswordInput
+        label="Password"
+        onKeyUp={handleEnter}
+        {...form.getInputProps('password')}
+        required />
+      <PasswordInput
+        label="Confirm Password"
+        onKeyUp={handleEnter}
+        {...form.getInputProps('confirmPassword')}
+        required />
+      <Button onClick={submit} loading={submitting}>Reset Password</Button>
+    </>
   ) : (
     <Text>{response}</Text>
-  )
+  );
 }
 
 function RenderForm({ token }: { token? : string }) {
   return token ? <ResetPasswordForm token={token} /> : <InitPasswordResetForm />;
 }
 
-function isEnabled(config: LoginConfig) {
+function isEnabled(config: LoginConfigDTO) {
   return config.smtp && !config.sso?.forced;
 }
 
@@ -134,7 +150,7 @@ export function Component() {
             <Logo noLink mx="auto" />
             <Title ta="center">Reset Password</Title>
 
-            <DataGetter<LoginConfig> url="/api/login/config"
+            <DataGetter<LoginConfigDTO> dto={LoginConfigDTO} url="/api/login/config"
               skeletonComponent={<FormSkeleton inputs={1} />}>
               {({ data: config }) => (
                 <>

@@ -1,9 +1,11 @@
+import CreateUserDTO from '@binaryfrost/snowcms-client/dto/user/CreateUserDTO';
+import CreateUserResponseDTO from '@binaryfrost/snowcms-client/dto/user/CreateUserResponseDTO';
 import { useEffect } from 'react';
 import { useActionData, useNavigate, type ActionFunctionArgs } from 'react-router-dom';
 import { Title } from '@mantine/core';
 import Page from '../../components/Page';
 import AccountForm, { prepareRequest } from '../../components/forms/AccountForm';
-import { HttpResponse, post } from '../../util/api';
+import { HttpResponse, postDTO } from '../../util/api';
 import { handleFormResponseNotification } from '../../util/form';
 
 export function Component() {
@@ -29,5 +31,13 @@ export function Component() {
 }
 
 export async function action(args: ActionFunctionArgs) {
-  return post('/api/accounts', await prepareRequest(args));
+  const data = await prepareRequest(args);
+
+  return postDTO(
+    '/api/accounts',
+    CreateUserResponseDTO,
+    () => new CreateUserDTO(
+      data.email, data.role, data.password, data.active, data.websites
+    )
+  );
 }
