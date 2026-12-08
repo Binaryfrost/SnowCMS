@@ -4,16 +4,39 @@ import CreateCollectionDTO from '@binaryfrost/snowcms-client/dto/collection/Crea
 import UpdateCollectionDTO from '@binaryfrost/snowcms-client/dto/collection/UpdateCollectionDTO';
 import NotFoundError from '../../../common/errors/base/NotFoundError';
 import PaginatedQuery, { PaginatedQueryOpts } from '../../database/PaginatedQuery';
+import DatabaseTransactionService from '../common/DatabaseTransactionService';
 import Service from '../Service';
 import CollectionModel from './CollectionModel';
 import CollectionRepository from './CollectionRepository';
+import CollectionInputRepository from './input/CollectionInputRepository';
+import CollectionEntryRepository from './entry/CollectionEntryRepository';
+import CollectionEntryDraftRepository from './entry/draft/CollectionEntryDraftRepository';
 
 export default class CollectionService extends Service {
   private collectionRepo: CollectionRepository;
+  private collectionInputRepo: CollectionInputRepository;
+  private collectionEntryRepo: CollectionEntryRepository;
+  private collectionEntryDraftRepo: CollectionEntryDraftRepository;
+  private transactionService: DatabaseTransactionService;
 
-  constructor(collectionRepo: CollectionRepository) {
+  /*
+   * The Input, Entry, and Entry Draft repositories are used to delete a
+   * Collection's related data atomically. They are external repositories, but
+   * importing them here is required to keep the cascade in one transaction.
+   */
+  constructor(
+    collectionRepo: CollectionRepository,
+    collectionInputRepo: CollectionInputRepository,
+    collectionEntryRepo: CollectionEntryRepository,
+    collectionEntryDraftRepo: CollectionEntryDraftRepository,
+    transactionService: DatabaseTransactionService
+  ) {
     super();
     this.collectionRepo = collectionRepo;
+    this.collectionInputRepo = collectionInputRepo;
+    this.collectionEntryRepo = collectionEntryRepo;
+    this.collectionEntryDraftRepo = collectionEntryDraftRepo;
+    this.transactionService = transactionService;
   }
 
   async getAllCollections(
@@ -106,7 +129,20 @@ export default class CollectionService extends Service {
 
     const dto = this.adaptCollection(collection);
     await this.callHook('beforeCollectionDeleteHook', { collection: dto });
-    await this.collectionRepo.delete(id);
+
+    await this.transactionService.run(async (trx) => {
+      const collectionRepo = this.collectionRepo.withTransaction(trx);
+      const collectionInputRepo = this.collectionInputRepo.withTransaction(trx);
+      const collectionEntryRepo = this.collectionEntryRepo.withTransaction(trx);
+      const collectionEntryDraftRepo = this.collectionEntryDraftRepo.withTransaction(trx);
+
+      await collectionEntryDraftRepo.deleteAllForCollection(id);
+      await collectionEntryRepo.deleteAllForCollection(id);
+      await collectionRepo.clearInputReferences(id);
+      await collectionInputRepo.deleteAllForCollection(id);
+      await collectionRepo.delete(id);
+    });
+
     await this.callHook('afterCollectionDeleteHook', { collection: dto });
   }
 }

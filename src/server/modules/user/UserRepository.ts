@@ -113,32 +113,17 @@ export default class UserRepository extends Repository {
       throw new NotFoundError('User not found');
     }
 
-    await this.db.transaction(async (trx) => {
-      await trx<UserWebsitesTable>('user_websites')
-        .where({
-          userId: id
-        })
-        .delete();
+    await this.db<UserWebsitesTable>('user_websites')
+      .where({
+        userId: id
+      })
+      .delete();
 
-      await trx('apikey_websites')
-        .innerJoin('apikeys', 'apikeys.id', 'apikey_websites.apikeyId')
-        .where({
-          userId: id
-        })
-        .delete();
-
-      await trx('apikeys')
-        .where({
-          userId: id
-        })
-        .delete();
-
-      await trx<UsersTable>(this.table)
-        .where({
-          id
-        })
-        .delete();
-    });
+    await this.db<UsersTable>(this.table)
+      .where({
+        id
+      })
+      .delete();
   }
 
   async removeWebsiteAccess(websiteId: string) {

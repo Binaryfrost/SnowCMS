@@ -4,37 +4,16 @@ import Service from '../Service';
 import { UnsafeIpFunction } from '../../ssrf';
 import { lookup } from '../../dns';
 
-const DEFAULT_BLOCKLIST = [{
-  type: 'cidr',
-  ip: '127.0.0.0',
-  prefix: 8,
-  family: 'ipv4'
-}, {
-  type: 'ip',
-  ip: '0.0.0.0',
-  family: 'ipv4'
-}, {
-  type: 'ip',
-  ip: '::',
-  family: 'ipv6'
-}, {
-  type: 'ip',
-  ip: '::1',
-  family: 'ipv6'
-}];
-
 export default class SecurityService extends Service {
-  private securityConfigProvider: SecurityConfigProvider | null;
+  private securityConfigProvider: SecurityConfigProvider;
   private ipBlocklist = new BlockList();
   private unsafeIpFunctions: UnsafeIpFunction[] = [];
 
-  constructor(securityConfigProvider: SecurityConfigProvider | null) {
+  constructor(securityConfigProvider: SecurityConfigProvider) {
     super();
     this.securityConfigProvider = securityConfigProvider;
 
-    const ssrfIps = securityConfigProvider?.getSsrfIps() || DEFAULT_BLOCKLIST;
-
-    ssrfIps.forEach((ip) => {
+    securityConfigProvider.getSsrfIps().forEach((ip) => {
       if (typeof ip === 'function') {
         this.unsafeIpFunctions.push(ip);
       } else if (ip.type === 'ip') {
@@ -46,7 +25,7 @@ export default class SecurityService extends Service {
   }
 
   async shouldBlockUrl(url: string) {
-    if (this.securityConfigProvider && !this.securityConfigProvider.isSsrfEnabled()) {
+    if (!this.securityConfigProvider.isSsrfEnabled()) {
       return {
         safe: true
       };

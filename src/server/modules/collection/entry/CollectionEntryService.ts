@@ -11,11 +11,13 @@ import InputRegistry from '../../../../common/InputRegistry';
 import NotFoundError from '../../../../common/errors/base/NotFoundError';
 import BadRequestError from '../../../../common/errors/base/BadRequestError';
 import TimeService from '../../common/TimeService';
+import DatabaseTransactionService from '../../common/DatabaseTransactionService';
 import Service from '../../Service';
 import WebsiteService from '../../website/WebsiteService';
 import CollectionService from '../CollectionService';
 import CollectionEntryModel, { CollectionEntryInputModel } from './CollectionEntryModel';
 import CollectionEntryRepository from './CollectionEntryRepository';
+import CollectionEntryDraftRepository from './draft/CollectionEntryDraftRepository';
 import CollectionInputService from '../input/CollectionInputService';
 
 interface PreparedData {
@@ -29,13 +31,22 @@ export default class CollectionEntryService extends Service {
   private collectionInputService: CollectionInputService;
   private websiteService: WebsiteService;
   private time: TimeService;
+  private collectionEntryDraftRepo: CollectionEntryDraftRepository;
+  private transactionService: DatabaseTransactionService;
 
+  /*
+   * The Entry Draft repository is used to delete an Entry's drafts atomically
+   * with the Entry. It is an external repository, but importing it here keeps
+   * the cascade in one transaction.
+   */
   constructor(
     collectionEntryRepo: CollectionEntryRepository,
     collectionService: CollectionService,
     collectionInputService: CollectionInputService,
     websiteService: WebsiteService,
-    time: TimeService
+    time: TimeService,
+    collectionEntryDraftRepo: CollectionEntryDraftRepository,
+    transactionService: DatabaseTransactionService
   ) {
     super();
     this.collectionEntryRepo = collectionEntryRepo;
@@ -43,6 +54,8 @@ export default class CollectionEntryService extends Service {
     this.collectionInputService = collectionInputService;
     this.websiteService = websiteService;
     this.time = time;
+    this.collectionEntryDraftRepo = collectionEntryDraftRepo;
+    this.transactionService = transactionService;
   }
 
   async getAllEntries(
@@ -383,7 +396,15 @@ export default class CollectionEntryService extends Service {
     const payload = this.adaptWithData(existing, inputs);
 
     await this.callHook('beforeCollectionEntryDeleteHook', { collectionEntry: payload });
-    await this.collectionEntryRepo.delete(entryId);
+
+    await this.transactionService.run(async (trx) => {
+      const collectionEntryRepo = this.collectionEntryRepo.withTransaction(trx);
+      const collectionEntryDraftRepo = this.collectionEntryDraftRepo.withTransaction(trx);
+
+      await collectionEntryDraftRepo.deleteByEntryId(entryId);
+      await collectionEntryRepo.delete(entryId);
+    });
+
     await this.callHook('afterCollectionEntryDeleteHook', { collectionEntry: payload });
 
     await this.callHttpHookForEntry(

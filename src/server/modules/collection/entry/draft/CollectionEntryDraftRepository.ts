@@ -137,6 +137,22 @@ export default class CollectionEntryDraftRepository extends Repository {
       .delete();
   }
 
+  async deleteByEntryId(entryId: string) {
+    await this.db<CollectionEntryDraftTable>(this.table)
+      .where({
+        entryId
+      })
+      .delete();
+  }
+
+  async deleteAllForCollection(collectionId: string) {
+    await this.db<CollectionEntryDraftTable>(this.table)
+      .where({
+        collectionId
+      })
+      .delete();
+  }
+
   async entryExists(entryId: string) {
     const row = await this.db<CollectionEntryDraftTable>('collection_entries')
       .select('id')

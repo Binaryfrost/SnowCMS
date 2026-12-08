@@ -11,16 +11,32 @@ import Service from '../Service';
 import UserCacheService from './UserCacheService';
 import UserModel from './UserModel';
 import UserRepository, { Role } from './UserRepository';
+import ApiKeyRepository from './api-key/ApiKeyRepository';
+import DatabaseTransactionService from '../common/DatabaseTransactionService';
 import PaginatedQuery, { PaginatedQueryOpts } from '../../database/PaginatedQuery';
 
 export default class UserService extends Service {
   private userRepo: UserRepository;
   private userCacheService: UserCacheService;
+  private apiKeyRepo: ApiKeyRepository;
+  private transactionService: DatabaseTransactionService;
 
-  constructor(userRepo: UserRepository, userCacheService: UserCacheService) {
+  /*
+   * The API Key repository is used to delete a user's API keys atomically with
+   * the user. It is an external repository, but importing it here keeps the
+   * cascade in one transaction.
+   */
+  constructor(
+    userRepo: UserRepository,
+    userCacheService: UserCacheService,
+    apiKeyRepo: ApiKeyRepository,
+    transactionService: DatabaseTransactionService
+  ) {
     super();
     this.userRepo = userRepo;
     this.userCacheService = userCacheService;
+    this.apiKeyRepo = apiKeyRepo;
+    this.transactionService = transactionService;
   }
 
   async getAllUsers(opts?: PaginatedQueryOpts) {
@@ -167,7 +183,14 @@ export default class UserService extends Service {
   }
 
   async delete(id: string) {
-    await this.userRepo.delete(id);
+    await this.transactionService.run(async (trx) => {
+      const userRepo = this.userRepo.withTransaction(trx);
+      const apiKeyRepo = this.apiKeyRepo.withTransaction(trx);
+
+      await apiKeyRepo.deleteAllForUser(id);
+      await userRepo.delete(id);
+    });
+
     await this.userCacheService.invalidateCachedUser(id);
   }
 

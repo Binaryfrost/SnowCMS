@@ -198,6 +198,21 @@ export default class CollectionInputRepository extends Repository {
    * @param id Input ID
    * @param collectionId Collection ID
    */
+  async deleteAllForCollection(collectionId: string) {
+    await this.db('collection_entry_inputs')
+      .innerJoin('collection_inputs', 'collection_inputs.id', 'collection_entry_inputs.inputId')
+      .where({
+        collectionId
+      })
+      .delete();
+
+    await this.db<CollectionInputTable>(this.table)
+      .where({
+        collectionId
+      })
+      .delete();
+  }
+
   async delete(id: string, collectionId: string) {
     const input = await this.getCollectionInput(id);
 

@@ -190,6 +190,21 @@ export default class ApiKeyRepository extends Repository {
     });
   }
 
+  async deleteAllForUser(userId: string) {
+    await this.db('apikey_websites')
+      .innerJoin('apikeys', 'apikeys.id', 'apikey_websites.apikeyId')
+      .where({
+        userId
+      })
+      .delete();
+
+    await this.db<ApiKeysTable>(this.table)
+      .where({
+        userId
+      })
+      .delete();
+  }
+
   async removeWebsiteAccess(websiteId: string) {
     await this.db<ApiKeyWebsitesTable>(this.apiKeyWebsitesTableName)
       .where({

@@ -1,9 +1,9 @@
-import { type NormalizedConfig } from '../../config';
+import { type Config } from '../../config';
 import { init as initSsrf, addToUnsafeIpList } from '../ssrf';
 
-let cmsConfig: NormalizedConfig;
+let cmsConfig: Config;
 
-export function initConfig(config: NormalizedConfig) {
+export function initConfig(config: Config) {
   cmsConfig = config;
 
   const ssrfEnabled = config.security?.ssrf?.enabled ?? true;
@@ -13,7 +13,7 @@ export function initConfig(config: NormalizedConfig) {
   }
 }
 
-export function getConfig(): NormalizedConfig {
+export function getConfig(): Config {
   if (!cmsConfig) {
     throw new Error(
       'Config has not yet been initialized. ' +

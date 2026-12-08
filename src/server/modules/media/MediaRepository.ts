@@ -138,34 +138,6 @@ export default class MediaRepository extends Repository {
     return parseInt(result.sum, 10) || 0;
   }
 
-  async getMediaForWebsite(websiteId: string): Promise<MediaModel[]> {
-    const results = await this.db<MediaTable>(this.table)
-      .select(
-        'id',
-        'websiteId',
-        'origFileName',
-        'fileName',
-        'fileSize',
-        'fileType',
-        'thumbName',
-        'timestamp'
-      )
-      .where({
-        websiteId
-      });
-
-    return results.map((row) => new MediaModel(
-      row.id,
-      row.websiteId,
-      row.origFileName,
-      row.fileName,
-      row.fileSize,
-      row.fileType,
-      row.timestamp,
-      row.thumbName
-    ));
-  }
-
   async deleteAllMediaForWebsite(websiteId: string) {
     await this.db<MediaTable>(this.table)
       .where({

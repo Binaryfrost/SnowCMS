@@ -51,7 +51,7 @@ export default class LoginService extends Service {
     );
   }
 
-  async logout(token: string) {
+  async logout(token?: string) {
     let redirect = '/login';
 
     if (token) {

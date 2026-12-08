@@ -1,4 +1,3 @@
-import type { DeepRequired } from 'utility-types';
 import type { RedisClientOptions } from 'redis';
 import type SMTPConnection from 'nodemailer/lib/smtp-connection';
 import type { Plugin } from './common/plugins/plugins';
@@ -110,24 +109,7 @@ export interface PluginConfig<T> {
   plugins: Plugin<T>[]
 }
 
-// TODO: Move defaults to ConfigProvider
-type DeepRequiredExcept<T, K extends keyof T> = DeepRequired<Omit<T, K>> & Pick<T, K>
-export type NormalizedConfig = DeepRequiredExcept<Config, 'sso' | 'redis' | 'media' | 'smtp' | 'security'>
-
-export const defineConfig = (config: Config): NormalizedConfig => ({
-  ...config,
-  port: config.port || 3080,
-  media: config.media ? {
-    ...config.media,
-    maxSize: config.media.maxSize || 52428800,
-    maxStorage: config.media.maxStorage || 5368709120
-  } : null,
-  database: {
-    ...config.database,
-    port: config.database.port || 3306
-  },
-  trustProxy: config.trustProxy || false
-});
+export const defineConfig = (config: Config): Config => config;
 
 // To provide types in config file
 export const defineInputPluginConfig = (config: PluginConfig<Input<any>>) => config;

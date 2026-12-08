@@ -1,7 +1,7 @@
 import express from 'express';
 import type { ServeStaticOptions } from 'serve-static';
 import cookieParser from 'cookie-parser';
-import { type NormalizedConfig } from '../config';
+import { type Config } from '../config';
 import { callHook } from './plugins/hooks';
 import devServer from './dev-server';
 import { getManifest } from './manifest';
@@ -12,29 +12,35 @@ import { asyncRouteFix } from './util';
 import ExpressError from '../common/errors/base/ExpressError';
 import { loadPlugins } from './plugins/plugins';
 import { initExpressSentry } from './sentry';
-import { UNSAFE_SOURCE_HEADER, CSRF_METHODS } from '../common/constants';
+import { UNSAFE_SOURCE_HEADER } from '../common/constants';
 
 import { router as pluginRouter } from './plugins/routes';
 import appRouter from './modules/router';
 import { getContainer } from './modules/container';
+import AppConfigProvider from './modules/config/AppConfigProvider';
 
-export async function start(config: NormalizedConfig) {
+export async function start(config: Config) {
   initConfig(config);
 
-  loadPlugins();
+  const appConfig = new AppConfigProvider(config);
+  const port = appConfig.getPort();
 
   console.log('Connecting to database');
-  await initDb();
+  await initDb(appConfig.getDatabase());
 
   console.log('Connecting to Redis');
   await initRedis();
 
-  const { services, middleware } = getContainer();
+  const { services } = getContainer(appConfig);
   await services.email.initialize();
+
+  // Load plugins after the container is ready so route plugins can use the
+  // security middleware via the route() helper.
+  loadPlugins();
 
   const app = express();
 
-  app.set('trust proxy', config.trustProxy);
+  app.set('trust proxy', appConfig.getTrustProxy());
 
   app.use((req, res, next) => {
     res.header('X-Robots-Tag', 'noindex');
@@ -68,22 +74,12 @@ export async function start(config: NormalizedConfig) {
 
   app.use('/', appRouter()._getRouter());
 
-  // Plugin routes
-  app.use('/c', asyncRouteFix(async (req, res, next) => {
-    await middleware.security.authenticate(req, res, next);
-  }));
-  app.use('/c', asyncRouteFix(async (req, res, next) => {
-    if (!CSRF_METHODS.includes(req.method)) {
-      next();
-      return;
-    }
-
-    await middleware.security.csrf(req, res, next);
-  }));
-  app.use('/c', pluginRouter);
+  // Plugin routes. Plugins are responsible for wiring authentication,
+  // authorization, and CSRF to their own routes.
+  app.use('/c', pluginRouter._getRouter());
 
   if (!__SNOWCMS_IS_PRODUCTION__) {
-    devServer(config.port + 1);
+    devServer(port + 1);
   }
 
   app.use('/api/', (req, res) => {
@@ -133,7 +129,7 @@ export async function start(config: NormalizedConfig) {
                 addEventListener('beforeunload', () => unloading = true);
 
                 const host = \`\${location.protocol === 'http:' ? 'ws' : 'wss'}` +
-                  `://\${location.hostname}:${config.port + 1}/dev\`;
+                  `://\${location.hostname}:${port + 1}/dev\`;
                 const ws = new WebSocket(host);
                 ws.addEventListener('close', () => {
                   if (unloading) return;
@@ -163,12 +159,12 @@ export async function start(config: NormalizedConfig) {
     res.status(err.status || 500).json(errorResp);
   });
 
-  app.listen(config.port, () => {
+  app.listen(port, () => {
     console.log(`${__SNOWCMS_IS_PRODUCTION__ ? 'Listening' :
-      'Dev server listening'} on port ${config.port}`);
+      'Dev server listening'} on port ${port}`);
 
     callHook('serverStart', {
-      port: config.port
+      port
     });
   });
 }

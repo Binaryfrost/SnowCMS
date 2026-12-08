@@ -1,9 +1,12 @@
+import type { Request } from 'express';
 import UserDTO from '@binaryfrost/snowcms-client/dto/user/UserDTO';
 import { secureRandom } from '../../util';
 import Service from '../Service';
 import RedisCacheService from '../common/RedisCacheService';
 import UserCacheService from '../user/UserCacheService';
 import UserService from '../user/UserService';
+import SessionCookieService from '../cookie/SessionCookieService';
+import { getAuthToken as getAuthTokenFromRequest } from './SessionUtils';
 
 export interface SessionData {
   user: string
@@ -14,14 +17,24 @@ export default class SessionService extends Service {
   private userService: UserService;
   private userCacheService: UserCacheService;
   private redisService: RedisCacheService;
+  private sessionCookieService: SessionCookieService;
 
   constructor(
-    userService: UserService, userCacheService: UserCacheService, redisService: RedisCacheService
+    userService: UserService,
+    userCacheService: UserCacheService,
+    redisService: RedisCacheService,
+    sessionCookieService: SessionCookieService
   ) {
     super();
     this.userService = userService;
     this.userCacheService = userCacheService;
     this.redisService = redisService;
+    this.sessionCookieService = sessionCookieService;
+  }
+
+  async getAuthToken(req: Request) {
+    const cookieToken = await this.sessionCookieService.get(req);
+    return getAuthTokenFromRequest(req, cookieToken);
   }
 
   async getSession(token: string): Promise<SessionData | null> {

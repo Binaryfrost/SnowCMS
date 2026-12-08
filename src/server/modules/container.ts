@@ -51,10 +51,8 @@ import ConfigController from './config/ConfigController';
 import SecurityController from './security/SecurityController';
 import AssetController from './asset/AssetController';
 
-function createProviders() {
-  const _config = getConfig();
-
-  const config = new AppConfigProvider(_config);
+function createProviders(appConfig?: AppConfigProvider) {
+  const config = appConfig ?? new AppConfigProvider(getConfig());
 
   return {
     config
@@ -106,9 +104,24 @@ function createServices(repositories: Repositories, providers: Providers) {
 
   const transaction = new DatabaseTransactionService(db());
 
-  const user = new UserService(repositories.user, userCache);
+  const sessionCookie = new SessionCookieService(encrypt, providers.config);
+  const csrfCookie = new CsrfCookieService(encrypt, providers.config);
+  const ssoCookie = new SsoCookieService(encrypt, providers.config);
+
+  const user = new UserService(
+    repositories.user,
+    userCache,
+    repositories.apiKey,
+    transaction
+  );
   const apiKey = new ApiKeyService(repositories.apiKey);
-  const collection = new CollectionService(repositories.collection);
+  const collection = new CollectionService(
+    repositories.collection,
+    repositories.collectionInput,
+    repositories.collectionEntry,
+    repositories.collectionEntryDraft,
+    transaction
+  );
 
   const mediaConfigProvider = providers.config.getMedia();
   const s3 = mediaConfigProvider ?
@@ -133,7 +146,9 @@ function createServices(repositories: Repositories, providers: Providers) {
     collection,
     collectionInput,
     website,
-    time
+    time,
+    repositories.collectionEntryDraft,
+    transaction
   );
 
   const collectionEntryDraft = new CollectionEntryDraftService(
@@ -143,11 +158,7 @@ function createServices(repositories: Repositories, providers: Providers) {
     time
   );
 
-  const session = new SessionService(user, userCache, redisCache);
-
-  const sessionCookie = new SessionCookieService(encrypt, providers.config);
-  const csrfCookie = new CsrfCookieService(encrypt, providers.config);
-  const ssoCookie = new SsoCookieService(encrypt, providers.config);
+  const session = new SessionService(user, userCache, redisCache, sessionCookie);
 
   const email = new EmailService(providers.config.getSmtp());
   const sso = new SsoService(providers.config.getSso(), user);
@@ -198,6 +209,7 @@ function createControllers(services: Services) {
   const login = new LoginController(
     services.login,
     services.passwordReset,
+    services.session,
     services.sessionCookie,
     services.ssoCookie,
     services.csrfCookie
@@ -248,9 +260,9 @@ interface Container {
 }
 
 let container: Container;
-export function getContainer() {
+export function getContainer(appConfig?: AppConfigProvider) {
   if (!container) {
-    const providers = createProviders();
+    const providers = createProviders(appConfig);
     const repositories = createRepositories();
     const services = createServices(repositories, providers);
     const controllers = createControllers(services);

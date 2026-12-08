@@ -40,7 +40,7 @@ export default class SecurityMiddleware extends Middleware {
   }
 
   async authenticate(req: Request, res: Response, next: NextFunction) {
-    const token = await this.sessionCookieService.getAuthToken(req);
+    const token = await this.sessionService.getAuthToken(req);
     if (!token) {
       next();
       return;

@@ -1,12 +1,18 @@
 import type { Request } from 'express';
-import { SessionCookie } from '../../cookie';
 
-interface AuthToken {
+export interface AuthToken {
   type: 'cookie' | 'apikey'
   token: string
 }
 
-export function getAuthToken(req: Request): AuthToken {
+/**
+ * Resolves the authentication token for a request. The Authorization header is
+ * handled here; the session cookie value must be read by a cookie-aware caller
+ * (see SessionService) and passed in.
+ * @param req Express request
+ * @param cookieToken The session cookie value, if one exists
+ */
+export function getAuthToken(req: Request, cookieToken?: string | null): AuthToken | null {
   const authorization = req.header('authorization');
   if (authorization) {
     const authHeaderParts = authorization.split(' ');
@@ -20,10 +26,9 @@ export function getAuthToken(req: Request): AuthToken {
     };
   }
 
-  const cookie = SessionCookie.get(req);
-  if (!cookie) return null;
+  if (!cookieToken) return null;
   return {
     type: 'cookie',
-    token: cookie.getData()
+    token: cookieToken
   };
 }

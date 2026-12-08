@@ -8,10 +8,12 @@ import SessionCookieService from '../cookie/SessionCookieService';
 import SsoCookieService from '../cookie/SsoCookieService';
 import LoginService from './LoginService';
 import PasswordResetService from './PasswordResetService';
+import SessionService from '../session/SessionService';
 
 export default class LoginController extends Controller {
   private loginService: LoginService;
   private passwordResetService: PasswordResetService;
+  private sessionService: SessionService;
   private sessionCookieService: SessionCookieService;
   private ssoCookieService: SsoCookieService;
   private csrfCookieService: CsrfCookieService;
@@ -19,6 +21,7 @@ export default class LoginController extends Controller {
   constructor(
     loginService: LoginService,
     passwordResetService: PasswordResetService,
+    sessionService: SessionService,
     sessionCookieService: SessionCookieService,
     ssoCookieService: SsoCookieService,
     csrfCookieService: CsrfCookieService
@@ -26,6 +29,7 @@ export default class LoginController extends Controller {
     super();
     this.loginService = loginService;
     this.passwordResetService = passwordResetService;
+    this.sessionService = sessionService;
     this.sessionCookieService = sessionCookieService;
     this.ssoCookieService = ssoCookieService;
     this.csrfCookieService = csrfCookieService;
@@ -44,8 +48,8 @@ export default class LoginController extends Controller {
   }
 
   async logout(req: Request, res: Response) {
-    const authToken = await this.sessionCookieService.getAuthToken(req);
-    const dto = await this.loginService.logout(authToken?.token || null);
+    const authToken = await this.sessionService.getAuthToken(req);
+    const dto = await this.loginService.logout(authToken?.token);
 
     this.sessionCookieService.clear(res);
     this.csrfCookieService.clear(res);

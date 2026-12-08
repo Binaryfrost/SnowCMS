@@ -1,19 +1,17 @@
 import knex, { type Knex } from 'knex';
 import init from './init';
-import { getConfig } from '../config/config';
+import type DatabaseConfigProvider from '../modules/config/DatabaseConfigProvider';
 
 let k: Knex;
-export default async function initDb() {
-  const config = getConfig();
-
+export default async function initDb(config: DatabaseConfigProvider) {
   k = knex({
     client: 'mysql2',
     connection: {
-      host: config.database.host,
-      port: config.database.port,
-      user: config.database.username,
-      password: config.database.password,
-      database: config.database.database,
+      host: config.getHost(),
+      port: config.getPort(),
+      user: config.getUsername(),
+      password: config.getPassword(),
+      database: config.getDatabase(),
       enableKeepAlive: true
     }
   });

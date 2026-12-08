@@ -70,31 +70,30 @@ export default class PasswordResetService extends Service {
     }
 
     const user = await this.userService.getActiveUserIfExists(email);
+    if (!user) return;
 
-    if (user) {
-      const token = randomBytes(32).toString('base64url');
-      await this.redisService.setCache(this.getKey(token), user.id, 15 * 60);
+    const token = randomBytes(32).toString('base64url');
+    await this.redisService.setCache(this.getKey(token), user.id, 15 * 60);
 
-      const { browser, os } = this.parseUserAgent(reqUserAgent);
-      const { text, html } = await renderEmailTemplate<PasswordResetTemplate>('password-reset', {
-        email,
-        instance_url: this.config.getInstanceUrl(),
-        ip_address: ip.replace(/^::ffff:/, ''),
-        browser,
-        os,
-        reset_link: new URL(
-          `/login/password-reset#${token}`,
-          this.config.getInstanceUrl()
-        ).href
-      });
+    const { browser, os } = this.parseUserAgent(reqUserAgent);
+    const { text, html } = await renderEmailTemplate<PasswordResetTemplate>('password-reset', {
+      email,
+      instance_url: this.config.getInstanceUrl(),
+      ip_address: ip.replace(/^::ffff:/, ''),
+      browser,
+      os,
+      reset_link: new URL(
+        `/login/password-reset#${token}`,
+        this.config.getInstanceUrl()
+      ).href
+    });
 
-      await this.emailService.send({
-        to: email,
-        subject: 'SnowCMS Password Reset',
-        html,
-        text
-      });
-    }
+    await this.emailService.send({
+      to: email,
+      subject: 'SnowCMS Password Reset',
+      html,
+      text
+    });
   }
 
   private getKey(token: string) {

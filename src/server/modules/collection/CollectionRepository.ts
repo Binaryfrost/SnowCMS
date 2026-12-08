@@ -116,51 +116,31 @@ export default class CollectionRepository extends Repository {
       });
   }
 
+  /**
+   * Unsets the title and slug so that Collection Inputs can be deleted without
+   * violating the collections -> collection_inputs foreign keys.
+   * @param collectionId Collection ID
+   */
+  async clearInputReferences(collectionId: string) {
+    await this.db<CollectionsTable>(this.table)
+      .update({
+        title: null,
+        slug: null
+      })
+      .where({
+        id: collectionId
+      });
+  }
+
   async delete(id: string) {
     if (!(await this.exists(id))) {
       throw new NotFoundError('Collection not found');
     }
 
-    await this.db.transaction(async (trx) => {
-      await trx<{ inputId: string }>('collection_entry_inputs')
-        .innerJoin('collection_inputs', 'collection_inputs.id', 'collection_entry_inputs.inputId')
-        .where({
-          collectionId: id
-        })
-        .delete();
-
-      await trx('collection_entries')
-        .where({
-          collectionId: id
-        })
-        .delete();
-
-      await trx('collection_entry_drafts')
-        .where({
-          collectionId: id
-        })
-        .delete();
-
-      await trx<CollectionsTable>(this.table)
-        .update({
-          title: null,
-          slug: null
-        })
-        .where({
-          id
-        });
-
-      await trx('collection_inputs')
-        .where({
-          collectionId: id
-        })
-        .delete();
-
-      await trx<CollectionsTable>(this.table)
-        .delete()
-        .where({
-          id
-        });
-    });
+    await this.db<CollectionsTable>(this.table)
+      .where({
+        id
+      })
+      .delete();
   }
 }

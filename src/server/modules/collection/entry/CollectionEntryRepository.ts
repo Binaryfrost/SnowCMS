@@ -178,24 +178,31 @@ export default class CollectionEntryRepository extends Repository {
       throw new NotFoundError('Collection Entry not found');
     }
 
-    await this.db.transaction(async (trx) => {
-      await trx<CollectionEntryInputTable>('collection_entry_inputs')
-        .where({
-          entryId: id
-        })
-        .delete();
+    await this.db<CollectionEntryInputTable>('collection_entry_inputs')
+      .where({
+        entryId: id
+      })
+      .delete();
 
-      await trx('collection_entry_drafts')
-        .where({
-          entryId: id
-        })
-        .delete();
+    await this.db<CollectionEntryTable>(this.table)
+      .where({
+        id
+      })
+      .delete();
+  }
 
-      await trx<CollectionEntryTable>(this.table)
-        .where({
-          id
-        })
-        .delete();
-    });
+  async deleteAllForCollection(collectionId: string) {
+    await this.db<CollectionEntryInputTable>('collection_entry_inputs')
+      .innerJoin('collection_entries', 'collection_entries.id', 'collection_entry_inputs.entryId')
+      .where({
+        collectionId
+      })
+      .delete();
+
+    await this.db<CollectionEntryTable>(this.table)
+      .where({
+        collectionId
+      })
+      .delete();
   }
 }

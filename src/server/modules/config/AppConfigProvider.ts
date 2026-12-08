@@ -18,7 +18,7 @@ export default class AppConfigProvider extends ConfigProvider {
   private database: DatabaseConfigProvider;
   private redis: RedisClientOptions;
   private smtp: SmtpConfigProvider | null;
-  private security: SecurityConfigProvider | null;
+  private security: SecurityConfigProvider;
   // Build constants
   private IS_PRODUCTION = __SNOWCMS_IS_PRODUCTION__;
   private CLIENT_PUBLIC_PATH = __SNOWCMS_CLIENT_PUBLIC_PATH__;
@@ -28,7 +28,7 @@ export default class AppConfigProvider extends ConfigProvider {
 
     this.port = this.validator(config.port, 'port').integer().getValue() || 3080;
     this.secret = this.validator(config.secret, 'secret').required().string().getValue();
-    this.trustProxy = config.trustProxy;
+    this.trustProxy = config.trustProxy ?? false;
     this.instanceUrl = this.validator(config.instanceRootUrl, 'instanceRootUrl').required()
       .string().getValue();
 
@@ -37,7 +37,7 @@ export default class AppConfigProvider extends ConfigProvider {
     this.database = new DatabaseConfigProvider(config.database);
     this.redis = config.redis;
     this.smtp = config.smtp ? new SmtpConfigProvider(config.smtp) : null;
-    this.security = config.security ? new SecurityConfigProvider(config.security) : null;
+    this.security = new SecurityConfigProvider(config.security);
   }
 
   getPort() {

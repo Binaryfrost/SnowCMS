@@ -30,10 +30,10 @@ export default class SecurityConfigProvider extends ConfigProvider {
    * (e.g. initConfig in config.ts) and pass IPs to this provider. Provider should be
    * used in SecurityService to keep business logic separate.
    */
-  constructor(config: SecurityConfig) {
+  constructor(config?: SecurityConfig) {
     super('security');
 
-    const ssrf = config.ssrf ? this.validator(config.ssrf, 'ssrf')
+    const ssrf = config?.ssrf ? this.validator(config.ssrf, 'ssrf')
       .object()
       .of({
         enabled: (value, name) => this.validator(value, name)
