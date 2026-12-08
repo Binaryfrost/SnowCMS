@@ -40,7 +40,7 @@ Inputs run both client-side and server-side code. Ensure you're familiar with wh
 
 This module holds the entrypoint for the main codebase (`@binaryfrost/snowcms`) as well as the client library (`@binaryfrost/snowcms-client`).
 
-Any methods or classes that are intended for public use in plugins must be exported from `@binaryfrost/snowcms`.
+Any methods or classes that are intended for public use in plugins must be exported from `@binaryfrost/snowcms` or `@binaryfrost/snowcms/server`. The former is used for common code (loaded on both the client and server, e.g. custom Inputs), while the latter is for server-side-only code.
 
 The client library must be dependency-less. It is intended for use by the frontend and external API clients (e.g. website developers pulling data from SnowCMS).
 
