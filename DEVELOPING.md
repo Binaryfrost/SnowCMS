@@ -85,9 +85,14 @@ To keep code clean, stable, and testable a few rules apply:
   - Models are a representation of the database
   - Controllers are responsible for the HTTP layer
   - Services contain business logic
+  - Services should only receive their direct repositories (e.g. UserService gets UserRepository, but never ApiKeyRepository)
+  - Repositories should never do database operations for a table they do not own. There are two exceptions:
+    - Collection Entry Inputs do not strictly belong to Collection Entries or Collection Inputs, so repositories of these two can handle Collection Entry Input database operations
+    - API Key Websites do not strictly belong to Users or API Keys, so work can be done in either repository, with preference to the API Key repository 
   - Middleware are reusable request handlers that handle common HTTP logic
   - DTOs are used for sharing data between Services, Controllers, and plugins
 - In the event that a feature requires violating the above rules (e.g. importing an external repository - one that isn't directly related to the service - into a service), a comment must be added justifying this choice
+- Never use `ON DELETE CASCADE`. While it may make the code cleaner, it also carries high risk of unintentionally deleting data, especially with Collections and Collection Inputs containing a circular reference (a requirement for the title and slug Input selection to work).
 
 ### Plugins
 
