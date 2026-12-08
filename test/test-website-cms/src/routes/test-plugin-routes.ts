@@ -1,9 +1,31 @@
 import type { Request, Response } from 'express';
 import { defineRoutePlugin } from '../../../../src/config';
 import { ExpressError } from '../../../../src/lib';
-import { Controller, db, route } from '../../../../src/lib/server';
+import { Controller, db, getContainer, route, Service } from '../../../../src/lib/server';
+import UserService from 'src/server/modules/user/UserService';
+import { PaginatedQueryOpts } from '@binaryfrost/snowcms-client/PaginatedQueryClient';
+
+class TestService extends Service {
+  private userService: UserService;
+
+  constructor(userService: UserService) {
+    super();
+    this.userService = userService;
+  }
+
+  getUsers(opts?: PaginatedQueryOpts) {
+    return this.userService.getAllUsers(opts);
+  }
+}
 
 class TestController extends Controller {
+  private testService: TestService;
+
+  constructor(testService: TestService) {
+    super();
+    this.testService = testService;
+  }
+
   customRoute(req: Request, res: Response) {
     console.log(req.user);
 
@@ -29,22 +51,24 @@ class TestController extends Controller {
   }
 
   async users(req: Request, res: Response) {
-    const users = await db()<{ id: string }>('users')
-      .select('id');
+    const opts = this.getPaginationOpts(req);
+    const dto = await this.testService.getUsers(opts);
 
     res.json({
       message: 'You can also access the database in routes',
-      users
+      users: dto.toJSON()
     });
   }
 }
-
-const controller = new TestController();
 
 export default defineRoutePlugin({
   name: 'test-plugin',
   plugin: ({ logger }) => (router) => {
     logger.log('Registering routes');
+
+    const { services } = getContainer();
+    const service = new TestService(services.user);
+    const controller = new TestController(service);
 
     router.registerRoute(route('GET', '/custom-route', controller, 'customRoute', {
       authorize: {
