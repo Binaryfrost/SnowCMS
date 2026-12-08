@@ -194,7 +194,7 @@ function createServices(repositories: Repositories, providers: Providers) {
     security
   };
 }
-type Services = ReturnType<typeof createServices>;
+export type Services = ReturnType<typeof createServices>;
 
 function createControllers(services: Services) {
   const healthcheck = new HealthcheckController();
@@ -251,7 +251,7 @@ function createMiddleware(services: Services) {
 }
 type Middleware = ReturnType<typeof createMiddleware>;
 
-interface Container {
+export interface Container {
   providers: Providers
   repositories: Repositories
   services: Services

@@ -2,9 +2,9 @@ import type { RedisClientOptions } from 'redis';
 import type SMTPConnection from 'nodemailer/lib/smtp-connection';
 import type { Plugin } from './common/plugins/plugins';
 import type { Role } from './common/users';
-import { Input } from './common/InputRegistry';
-import { Hooks } from './server/plugins/hooks';
-import { Route } from './server/plugins/routes';
+import type { Input } from './common/InputRegistry';
+import type { Hooks } from './server/plugins/hooks';
+import type { Route } from './server/plugins/routes';
 import type { UnsafeIp } from './server/ssrf';
 
 export interface SsoConfig {

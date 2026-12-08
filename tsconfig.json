@@ -8,6 +8,12 @@
     "moduleResolution": "node",
     "baseUrl": ".",
     "paths": {
+      "@binaryfrost/snowcms": [
+        "src/lib/index.ts"
+      ],
+      "@binaryfrost/snowcms/server": [
+        "src/lib/server.ts"
+      ],
       "@binaryfrost/snowcms-client": [
         "src/lib/client/index"
       ],
