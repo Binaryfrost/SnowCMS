@@ -378,10 +378,14 @@ export default class CollectionEntryService extends Service {
     req: CollectionRequestContext
   ) {
     const collection = await this.collectionService.getCollection(collectionId);
-    if (!collection) throw new NotFoundError('Collection not found');
+    if (!collection || collection.websiteId !== websiteId) {
+      throw new NotFoundError('Collection not found');
+    }
 
     const existing = await this.collectionEntryRepo.getEntry(entryId);
-    if (!existing) throw new NotFoundError('Collection Entry not found');
+    if (!existing || existing.getCollectionId() !== collectionId) {
+      throw new NotFoundError('Collection Entry not found');
+    }
 
     const { entry, inputs } = await this.prepareData(
       data.data, collectionId, entryId, undefined, req
