@@ -50,7 +50,7 @@ export default class UserService extends Service {
     const user = await this.userRepo.getUserById(id);
     if (!user) return null;
     const serviceUser = this.adaptUser(user, await this.userRepo.getUserWebsites(user.getId()));
-    this.userCacheService.setCachedUser(serviceUser);
+    await this.userCacheService.setCachedUser(serviceUser);
     return serviceUser;
   }
 

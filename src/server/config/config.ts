@@ -1,16 +1,9 @@
 import { type Config } from '../../config';
-import { init as initSsrf, addToUnsafeIpList } from '../ssrf';
 
 let cmsConfig: Config;
 
 export function initConfig(config: Config) {
   cmsConfig = config;
-
-  const ssrfEnabled = config.security?.ssrf?.enabled ?? true;
-  if (ssrfEnabled) {
-    initSsrf();
-    addToUnsafeIpList(...(config.security?.ssrf?.additional || []));
-  }
 }
 
 export function getConfig(): Config {

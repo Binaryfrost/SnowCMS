@@ -12,23 +12,27 @@ import CollectionService from '../../CollectionService';
 import CollectionInputService from '../../input/CollectionInputService';
 import CollectionEntryDraftModel from './CollectionEntryDraftModel';
 import CollectionEntryDraftRepository from './CollectionEntryDraftRepository';
+import CollectionEntryService from '../CollectionEntryService';
 
 export default class CollectionEntryDraftService extends Service {
   private draftRepo: CollectionEntryDraftRepository;
   private collectionService: CollectionService;
   private collectionInputService: CollectionInputService;
+  private collectionEntryService: CollectionEntryService;
   private time: TimeService;
 
   constructor(
     draftRepo: CollectionEntryDraftRepository,
     collectionService: CollectionService,
     collectionInputService: CollectionInputService,
+    collectionEntryService: CollectionEntryService,
     time: TimeService
   ) {
     super();
     this.draftRepo = draftRepo;
     this.collectionService = collectionService;
     this.collectionInputService = collectionInputService;
+    this.collectionEntryService = collectionEntryService;
     this.time = time;
   }
 
@@ -126,7 +130,7 @@ export default class CollectionEntryDraftService extends Service {
     await this.validateDataKeys(collectionId, data.data);
 
     if (existingEntryId) {
-      const entryExists = await this.draftRepo.entryExists(existingEntryId);
+      const entryExists = await this.collectionEntryService.entryExists(existingEntryId, collection.id, websiteId);
       if (!entryExists) {
         throw new NotFoundError('Collection Entry with that ID not found');
       }

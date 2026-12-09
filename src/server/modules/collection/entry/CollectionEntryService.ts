@@ -19,6 +19,7 @@ import CollectionEntryModel, { CollectionEntryInputModel } from './CollectionEnt
 import CollectionEntryRepository from './CollectionEntryRepository';
 import CollectionEntryDraftRepository from './draft/CollectionEntryDraftRepository';
 import CollectionInputService from '../input/CollectionInputService';
+import { SecurityService } from '@binaryfrost/snowcms/server';
 
 interface PreparedData {
   entry: CollectionEntryModel
@@ -33,6 +34,7 @@ export default class CollectionEntryService extends Service {
   private time: TimeService;
   private collectionEntryDraftRepo: CollectionEntryDraftRepository;
   private transactionService: DatabaseTransactionService;
+  private securityService: SecurityService;
 
   /*
    * The Entry Draft repository is used to delete an Entry's drafts atomically
@@ -46,7 +48,8 @@ export default class CollectionEntryService extends Service {
     websiteService: WebsiteService,
     time: TimeService,
     collectionEntryDraftRepo: CollectionEntryDraftRepository,
-    transactionService: DatabaseTransactionService
+    transactionService: DatabaseTransactionService,
+    securityService: SecurityService
   ) {
     super();
     this.collectionEntryRepo = collectionEntryRepo;
@@ -56,6 +59,7 @@ export default class CollectionEntryService extends Service {
     this.time = time;
     this.collectionEntryDraftRepo = collectionEntryDraftRepo;
     this.transactionService = transactionService;
+    this.securityService = securityService;
   }
 
   async getAllEntries(
@@ -85,6 +89,24 @@ export default class CollectionEntryService extends Service {
         entry.getSlug()
       ))
     );
+  }
+
+  async entryExists(
+    id: string,
+    collectionId: string,
+    websiteId: string,
+  ) {
+    const collection = await this.collectionService.getCollection(collectionId);
+    if (!collection || collection.websiteId !== websiteId) {
+      return false;
+    }
+
+    const entry = await this.collectionEntryRepo.getEntry(id);
+    if (!entry || entry.getCollectionId() !== collectionId) {
+      false;
+    }
+
+    return true;
   }
 
   async getEntry(
@@ -454,7 +476,7 @@ export default class CollectionEntryService extends Service {
     const collection = await this.collectionService.getCollection(collectionId);
     if (!website || !collection) return;
 
-    await this.callHttpHook(website, collection, {
+    await this.callHttpHook(this.securityService, website, collection, {
       reason,
       target: {
         id: entryId,

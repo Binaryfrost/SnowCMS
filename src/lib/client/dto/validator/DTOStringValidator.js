@@ -6,7 +6,7 @@ export default class DTOStringValidator extends DTOTypedValidator {
   validate() {
     if (this.isNullAndNotRequired()) return;
     if (typeof this.getValue() !== 'string') {
-      throw ValidationError.withType(this.getValue(), 'string');
+      throw ValidationError.withType(this.getName(), 'string');
     }
   }
 
@@ -31,7 +31,7 @@ export default class DTOStringValidator extends DTOTypedValidator {
   maxLength(length) {
     if (this.isNullAndNotRequired()) return this;
     if (this.getValue().length > length) {
-      throw ValidationError.withMessage(`${this.name} must be at most ${length} characters`);
+      throw ValidationError.withMessage(`${this.getName()} must be at most ${length} characters`);
     }
     return this;
   }

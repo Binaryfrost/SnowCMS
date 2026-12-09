@@ -10,6 +10,7 @@ import SsoCookieService from '../cookie/SsoCookieService';
 import LoginService from './LoginService';
 import PasswordResetService from './PasswordResetService';
 import SessionService from '../session/SessionService';
+import { ResetPasswordRequestDTO } from '@binaryfrost/snowcms-client';
 
 export default class LoginController extends Controller {
   private loginService: LoginService;
@@ -96,7 +97,7 @@ export default class LoginController extends Controller {
     }
 
     const { token } = req.params;
-    const { password } = req.body;
+    const { password } = ResetPasswordRequestDTO.fromJSON(req.body);
     await this.passwordResetService.resetPassword(token, password);
 
     res.json(new ResetPasswordResponseDTO('Password reset').toJSON());

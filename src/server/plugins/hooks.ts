@@ -10,7 +10,6 @@ import { PluginConfig } from '../../config';
 import { loadPlugins } from '../../common/plugins/plugins';
 import { UNSAFE_SOURCE_HEADER } from '../../common/constants';
 import ExpressError from '../../common/errors/base/ExpressError';
-import { isSafeUrl } from '../ssrf';
 
 interface ServerStartHook {
   port: number
@@ -32,7 +31,7 @@ export enum WebsiteHookCallReasons {
   COLLECTION_ENTRY_CREATED,
   COLLECTION_ENTRY_MODIFIED,
   COLLECTION_ENTRY_DELETED,
-  COLLETION_INPUT_MODIFIED,
+  COLLECTION_INPUT_MODIFIED,
   COLLECTION_INPUT_DELETED,
   COLLECTION_DELETED
 }
@@ -43,7 +42,7 @@ export enum WebsiteHookCallTargets {
   COLLECTION_INPUT
 }
 
-interface BeforeWebsiteHookCalledHook {
+export interface BeforeWebsiteHookCalledHook {
   reason: {
     target: {
       type: WebsiteHookCallTargets;
@@ -129,13 +128,6 @@ export async function callHttpHook(
   reason: BeforeWebsiteHookCalledHook['reason']
 ) {
   if (!website.hook || !collection.callHook) return;
-
-  const safeUrlResult = await isSafeUrl(website.hook);
-  if (!safeUrlResult.safe) {
-    // Only log the hostname as the rest of the URL could contain sensitive information
-    console.log(`Webhook request to ${safeUrlResult.hostname || 'unparseable URL'} for website ${website.id} blocked by SSRF filter`);
-    return;
-  }
 
   let cancelled = false;
 

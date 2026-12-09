@@ -152,15 +152,4 @@ export default class CollectionEntryDraftRepository extends Repository {
       })
       .delete();
   }
-
-  async entryExists(entryId: string) {
-    const row = await this.db<CollectionEntryDraftTable>('collection_entries')
-      .select('id')
-      .where({
-        id: entryId
-      })
-      .first();
-
-    return !!row;
-  }
 }

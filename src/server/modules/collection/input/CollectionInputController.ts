@@ -49,11 +49,12 @@ export default class CollectionInputController extends Controller {
     const { websiteId, collectionId, id } = req.params;
     const { order } = req.body;
 
-    if (Number.isNaN(parseInt(order, 10))) {
+    const orderNum = parseInt(order, 10);
+    if (Number.isNaN(orderNum)) {
       throw new BadRequestError('Order is required and must be a number');
     }
 
-    await this.collectionInputService.reorder(id, collectionId, websiteId, order);
+    await this.collectionInputService.reorder(id, collectionId, websiteId, orderNum);
 
     res.json(new ReorderCollectionInputResponseDTO(`Moved input to position ${order}`).toJSON());
   }

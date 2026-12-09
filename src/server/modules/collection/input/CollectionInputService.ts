@@ -15,6 +15,7 @@ import CollectionRepository from '../CollectionRepository';
 import CollectionService from '../CollectionService';
 import CollectionInputRepository from './CollectionInputRepository';
 import { CollectionInputModelWithoutOrder } from './CollectionInputModel';
+import { SecurityService } from '@binaryfrost/snowcms/server';
 
 export default class CollectionInputService extends Service {
   // Collection Repository is used to run removeInputReferences in a transaction with the
@@ -25,13 +26,15 @@ export default class CollectionInputService extends Service {
   private collectionInputRepo: CollectionInputRepository;
   private websiteService: WebsiteService;
   private transactionService: DatabaseTransactionService;
+  private securityService: SecurityService;
 
   constructor(
     collectionRepo: CollectionRepository,
     collectionService: CollectionService,
     collectionInputRepo: CollectionInputRepository,
     websiteService: WebsiteService,
-    transactionService: DatabaseTransactionService
+    transactionService: DatabaseTransactionService,
+    securityService: SecurityService
   ) {
     super();
     this.collectionRepo = collectionRepo;
@@ -39,6 +42,7 @@ export default class CollectionInputService extends Service {
     this.collectionInputRepo = collectionInputRepo;
     this.websiteService = websiteService;
     this.transactionService = transactionService;
+    this.securityService = securityService;
   }
 
   async getAllCollectionInputs(collectionId: string, websiteId?: string) {
@@ -201,8 +205,8 @@ export default class CollectionInputService extends Service {
 
     const website = await this.websiteService.getWebsite(websiteId);
     if (website) {
-      await this.callHttpHook(website, collection, {
-        reason: WebsiteHookCallReasons.COLLETION_INPUT_MODIFIED,
+      await this.callHttpHook(this.securityService, website, collection, {
+        reason: WebsiteHookCallReasons.COLLECTION_INPUT_MODIFIED,
         target: {
           id: dto.id,
           type: WebsiteHookCallTargets.COLLECTION_INPUT
@@ -255,7 +259,7 @@ export default class CollectionInputService extends Service {
 
     const website = await this.websiteService.getWebsite(websiteId);
     if (website) {
-      await this.callHttpHook(website, collection, {
+      await this.callHttpHook(this.securityService, website, collection, {
         reason: WebsiteHookCallReasons.COLLECTION_INPUT_DELETED,
         target: {
           id: inputId,
