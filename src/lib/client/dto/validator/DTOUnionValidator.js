@@ -22,7 +22,7 @@ export default class DTOUnionValidator extends DTOTypedValidator {
 
     const value = this.getValue();
     if (!this.#consts.includes(value)) {
-      throw ValidationError.withType(`union ${this.#consts.join(' | ')}`);
+      throw ValidationError.withType(this.getName(), `union ${this.#consts.join(' | ')}`);
     }
   }
 }

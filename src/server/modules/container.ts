@@ -110,6 +110,8 @@ function createServices(
   const csrfCookie = new CsrfCookieService(encrypt, providers.config);
   const ssoCookie = new SsoCookieService(encrypt, providers.config);
 
+  const security = new SecurityService(providers.config.getSecurity());
+
   const user = new UserService(
     repositories.user,
     userCache,
@@ -148,7 +150,8 @@ function createServices(
     collection,
     repositories.collectionInput,
     website,
-    transaction
+    transaction,
+    security
   );
 
   const collectionEntry = new CollectionEntryService(
@@ -158,13 +161,15 @@ function createServices(
     website,
     time,
     repositories.collectionEntryDraft,
-    transaction
+    transaction,
+    security
   );
 
   const collectionEntryDraft = new CollectionEntryDraftService(
     repositories.collectionEntryDraft,
     collection,
     collectionInput,
+    collectionEntry,
     time
   );
 
@@ -178,7 +183,6 @@ function createServices(
     user, redisCache, email, providers.config, sso, session
   );
   const asset = new AssetService(providers.config);
-  const security = new SecurityService(providers.config.getSecurity());
 
   return {
     encrypt,

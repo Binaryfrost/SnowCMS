@@ -103,7 +103,7 @@ export default class CollectionEntryService extends Service {
 
     const entry = await this.collectionEntryRepo.getEntry(id);
     if (!entry || entry.getCollectionId() !== collectionId) {
-      false;
+      return false;
     }
 
     return true;

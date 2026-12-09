@@ -10,7 +10,7 @@ import SsoCookieService from '../cookie/SsoCookieService';
 import LoginService from './LoginService';
 import PasswordResetService from './PasswordResetService';
 import SessionService from '../session/SessionService';
-import { ResetPasswordRequestDTO } from '@binaryfrost/snowcms-client';
+import { PasswordResetRequestDTO, ResetPasswordRequestDTO } from '@binaryfrost/snowcms-client';
 
 export default class LoginController extends Controller {
   private loginService: LoginService;
@@ -108,7 +108,7 @@ export default class LoginController extends Controller {
       throw new BadRequestError('Password resets are disabled');
     }
 
-    const { email } = req.body;
+    const { email } = PasswordResetRequestDTO.fromJSON(req.body);
     await this.passwordResetService.requestPasswordReset(
       email,
       req.ip || '',

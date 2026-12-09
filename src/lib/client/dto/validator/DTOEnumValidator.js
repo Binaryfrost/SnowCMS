@@ -25,7 +25,7 @@ export default class DTOEnumValidator extends DTOTypedValidator {
     if (!(#enum in this) || !this.#enum) return;
     if (this.isNullAndNotRequired()) return;
     if (!(this.getValue() in this.#enum)) {
-      throw ValidationError.withType(`enum ${this.#name}`);
+      throw ValidationError.withType(this.getName(), `enum ${this.#name}`);
     }
   }
 }
