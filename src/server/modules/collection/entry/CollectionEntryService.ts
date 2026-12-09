@@ -19,7 +19,7 @@ import CollectionEntryModel, { CollectionEntryInputModel } from './CollectionEnt
 import CollectionEntryRepository from './CollectionEntryRepository';
 import CollectionEntryDraftRepository from './draft/CollectionEntryDraftRepository';
 import CollectionInputService from '../input/CollectionInputService';
-import { SecurityService } from '@binaryfrost/snowcms/server';
+import SecurityService from '../../common/SecurityService';
 
 interface PreparedData {
   entry: CollectionEntryModel

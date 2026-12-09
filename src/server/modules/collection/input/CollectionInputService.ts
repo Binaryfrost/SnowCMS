@@ -15,7 +15,7 @@ import CollectionRepository from '../CollectionRepository';
 import CollectionService from '../CollectionService';
 import CollectionInputRepository from './CollectionInputRepository';
 import { CollectionInputModelWithoutOrder } from './CollectionInputModel';
-import { SecurityService } from '@binaryfrost/snowcms/server';
+import SecurityService from '../../common/SecurityService';
 
 export default class CollectionInputService extends Service {
   // Collection Repository is used to run removeInputReferences in a transaction with the
