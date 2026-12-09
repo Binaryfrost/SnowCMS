@@ -22,7 +22,7 @@ export default class CollectionEntryDraftListDTO extends PaginatedDTO {
     return new CollectionEntryDraftListDTO(
       this._metadata.page,
       this._metadata.pages,
-      this.drafts
+      this.drafts.map((draft) => draft.clone())
     );
   }
 

@@ -22,7 +22,7 @@ export default class CollectionEntryListDTO extends PaginatedDTO {
     return new CollectionEntryListDTO(
       this._metadata.page,
       this._metadata.pages,
-      this.entries
+      this.entries.map((entry) => entry.clone())
     );
   }
 

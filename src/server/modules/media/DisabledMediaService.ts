@@ -35,7 +35,7 @@ export default class DisabledMediaService extends Service implements IMediaServi
     throw this.error();
   }
 
-  async deleteAllMediaForWebsite(): Promise<void> {
+  async deleteAllMediaFilesForWebsite(): Promise<void> {
     throw this.error();
   }
 

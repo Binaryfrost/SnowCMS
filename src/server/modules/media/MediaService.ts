@@ -29,12 +29,12 @@ export interface IMediaService {
     mime?: string,
     opts?: PaginatedQueryOpts
   ): Promise<MediaListDTO>;
-  getMedia(id: string): Promise<MediaWithUrlsDTO>
+  getMedia(id: string, websiteId: string): Promise<MediaWithUrlsDTO>
   getMediaConfig(websiteId: string): Promise<MediaConfigDTO>
   uploadMedia(websiteId: string, upload: UploadMediaDTO): Promise<UploadMediaResponseDTO>
   confirmUploadMedia(websiteId: string, confirm: ConfirmMediaUploadDTO): Promise<string>
   deleteMedia(websiteId: string, id: string): Promise<void>
-  deleteAllMediaForWebsite(websiteId: string): Promise<void>
+  deleteAllMediaFilesForWebsite(websiteId: string): Promise<void>
 }
 
 export default class MediaService extends Service implements IMediaService {
@@ -73,9 +73,9 @@ export default class MediaService extends Service implements IMediaService {
     return this.adaptMedia(opts?.page || 1, media);
   }
 
-  async getMedia(id: string) {
+  async getMedia(id: string, websiteId: string) {
     const media = await this.mediaRepo.getMediaById(id);
-    if (!media) {
+    if (!media || media.getWebsiteId() !== websiteId) {
       throw new NotFoundError('Media not found');
     }
     return this.adaptMediumWithUrls(media);
@@ -274,7 +274,7 @@ export default class MediaService extends Service implements IMediaService {
 
   async deleteMedia(websiteId: string, id: string) {
     const media = await this.mediaRepo.getMediaById(id);
-    if (!media) {
+    if (!media || media.getWebsiteId() !== websiteId) {
       throw new NotFoundError('Media not found');
     }
 
@@ -294,8 +294,7 @@ export default class MediaService extends Service implements IMediaService {
     await this.callHook('afterMediaDeleteHook', { media: dto });
   }
 
-  async deleteAllMediaForWebsite(websiteId: string) {
+  async deleteAllMediaFilesForWebsite(websiteId: string) {
     await this.s3.deleteFolder(`media/${websiteId}/`);
-    await this.mediaRepo.deleteAllMediaForWebsite(websiteId);
   }
 }

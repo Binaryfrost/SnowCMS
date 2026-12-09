@@ -30,7 +30,7 @@ export default class MediaListDTO extends PaginatedDTO {
     return new MediaListDTO(
       this._metadata.page,
       this._metadata.pages,
-      this.media
+      this.media.map((medium) => medium.clone())
     );
   }
 

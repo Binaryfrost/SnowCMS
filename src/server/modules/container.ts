@@ -60,9 +60,7 @@ function createProviders(appConfig?: AppConfigProvider) {
 }
 type Providers = ReturnType<typeof createProviders>;
 
-function createRepositories() {
-  const database = db();
-
+function createRepositories(database: ReturnType<typeof db>) {
   const user = new UserRepository(database);
   const apiKey = new ApiKeyRepository(database);
   const website = new WebsiteRepository(database);
@@ -85,7 +83,11 @@ function createRepositories() {
 }
 type Repositories = ReturnType<typeof createRepositories>;
 
-function createServices(repositories: Repositories, providers: Providers) {
+function createServices(
+  repositories: Repositories,
+  providers: Providers,
+  database: ReturnType<typeof db>
+) {
   const cache = redis();
 
   /*
@@ -102,7 +104,7 @@ function createServices(repositories: Repositories, providers: Providers) {
   const redisCache = new RedisCacheService(cache);
   const userCache = new UserCacheService(redisCache);
 
-  const transaction = new DatabaseTransactionService(db());
+  const transaction = new DatabaseTransactionService(database);
 
   const sessionCookie = new SessionCookieService(encrypt, providers.config);
   const csrfCookie = new CsrfCookieService(encrypt, providers.config);
@@ -131,7 +133,15 @@ function createServices(repositories: Repositories, providers: Providers) {
     new MediaService(repositories.media, mediaConfigProvider, s3, encrypt, time) :
     new DisabledMediaService();
 
-  const website = new WebsiteService(repositories.website, user, collection, media, apiKey);
+  const website = new WebsiteService(
+    repositories.website,
+    collection,
+    media,
+    repositories.media,
+    repositories.user,
+    repositories.apiKey,
+    transaction
+  );
 
   const collectionInput = new CollectionInputService(
     repositories.collection,
@@ -164,7 +174,9 @@ function createServices(repositories: Repositories, providers: Providers) {
   const sso = new SsoService(providers.config.getSso(), user);
 
   const login = new LoginService(user, session, sso, email);
-  const passwordReset = new PasswordResetService(user, redisCache, email, providers.config, sso);
+  const passwordReset = new PasswordResetService(
+    user, redisCache, email, providers.config, sso, session
+  );
   const asset = new AssetService(providers.config);
   const security = new SecurityService(providers.config.getSecurity());
 
@@ -260,11 +272,13 @@ export interface Container {
 }
 
 let container: Container;
-export function getContainer(appConfig?: AppConfigProvider) {
+
+export function initContainer(appConfig: AppConfigProvider) {
   if (!container) {
+    const database = db();
     const providers = createProviders(appConfig);
-    const repositories = createRepositories();
-    const services = createServices(repositories, providers);
+    const repositories = createRepositories(database);
+    const services = createServices(repositories, providers, database);
     const controllers = createControllers(services);
     const middleware = createMiddleware(services);
 
@@ -275,6 +289,14 @@ export function getContainer(appConfig?: AppConfigProvider) {
       controllers,
       middleware
     };
+  }
+
+  return container;
+}
+
+export function getContainer() {
+  if (!container) {
+    return initContainer(new AppConfigProvider(getConfig()));
   }
 
   return container;

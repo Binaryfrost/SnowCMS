@@ -2,6 +2,7 @@ import CollectionDTO from '@binaryfrost/snowcms-client/dto/collection/Collection
 import CollectionListDTO from '@binaryfrost/snowcms-client/dto/collection/CollectionListDTO';
 import CreateCollectionDTO from '@binaryfrost/snowcms-client/dto/collection/CreateCollectionDTO';
 import UpdateCollectionDTO from '@binaryfrost/snowcms-client/dto/collection/UpdateCollectionDTO';
+import type { Knex } from 'knex';
 import NotFoundError from '../../../common/errors/base/NotFoundError';
 import PaginatedQuery, { PaginatedQueryOpts } from '../../database/PaginatedQuery';
 import DatabaseTransactionService from '../common/DatabaseTransactionService';
@@ -53,6 +54,14 @@ export default class CollectionService extends Service {
     return this.adaptCollection(collection);
   }
 
+  async getCollectionForWebsite(collectionId: string, websiteId: string) {
+    const collection = await this.collectionRepo.getCollection(collectionId);
+    if (!collection || collection.getWebsiteId() !== websiteId) {
+      throw new NotFoundError('Collection not found');
+    }
+    return this.adaptCollection(collection);
+  }
+
   private adaptCollection(collection: CollectionModel) {
     return new CollectionDTO(
       collection.getId(),
@@ -93,9 +102,11 @@ export default class CollectionService extends Service {
     return dto.id;
   }
 
-  async update(id: string, update: UpdateCollectionDTO) {
+  async update(id: string, update: UpdateCollectionDTO, websiteId?: string) {
     const collection = await this.collectionRepo.getCollection(id);
-    if (!collection) throw new NotFoundError('Collection not found');
+    if (!collection || (websiteId && collection.getWebsiteId() !== websiteId)) {
+      throw new NotFoundError('Collection not found');
+    }
     const dto = new CollectionDTO(
       collection.getId(),
       collection.getWebsiteId(),
@@ -123,25 +134,37 @@ export default class CollectionService extends Service {
     );
   }
 
-  async delete(id: string) {
-    const collection = await this.collectionRepo.getCollection(id);
-    if (!collection) throw new NotFoundError('Collection not found');
+  async delete(id: string, websiteId?: string) {
+    await this.transactionService.run((trx) => this.deleteInTransaction(trx, id, websiteId));
+  }
+
+  /**
+   * Deletes a Collection and its related data within an existing transaction.
+   * Intended for callers that delete multiple Collections atomically (e.g.
+   * WebsiteService.delete).
+   * @param trx Existing database transaction
+   * @param id Collection ID
+   * @param websiteId Expected owning website ID, if known
+   */
+  async deleteInTransaction(trx: Knex.Transaction, id: string, websiteId?: string) {
+    const collectionRepo = this.collectionRepo.withTransaction(trx);
+    const collection = await collectionRepo.getCollection(id);
+    if (!collection || (websiteId && collection.getWebsiteId() !== websiteId)) {
+      throw new NotFoundError('Collection not found');
+    }
 
     const dto = this.adaptCollection(collection);
     await this.callHook('beforeCollectionDeleteHook', { collection: dto });
 
-    await this.transactionService.run(async (trx) => {
-      const collectionRepo = this.collectionRepo.withTransaction(trx);
-      const collectionInputRepo = this.collectionInputRepo.withTransaction(trx);
-      const collectionEntryRepo = this.collectionEntryRepo.withTransaction(trx);
-      const collectionEntryDraftRepo = this.collectionEntryDraftRepo.withTransaction(trx);
+    const collectionInputRepo = this.collectionInputRepo.withTransaction(trx);
+    const collectionEntryRepo = this.collectionEntryRepo.withTransaction(trx);
+    const collectionEntryDraftRepo = this.collectionEntryDraftRepo.withTransaction(trx);
 
-      await collectionEntryDraftRepo.deleteAllForCollection(id);
-      await collectionEntryRepo.deleteAllForCollection(id);
-      await collectionRepo.clearInputReferences(id);
-      await collectionInputRepo.deleteAllForCollection(id);
-      await collectionRepo.delete(id);
-    });
+    await collectionEntryDraftRepo.deleteAllForCollection(id);
+    await collectionEntryRepo.deleteAllForCollection(id);
+    await collectionRepo.clearInputReferences(id);
+    await collectionInputRepo.deleteAllForCollection(id);
+    await collectionRepo.delete(id);
 
     await this.callHook('afterCollectionDeleteHook', { collection: dto });
   }

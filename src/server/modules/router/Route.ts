@@ -24,10 +24,8 @@ export default class Route<Path extends string> {
   }
 
   handler<C extends Controller>(controller: C, method: ControllerMethods<C>) {
-    const h = controller[method] as ControllerMethod;
-    this._handler = (req, res) => {
-      h.bind(controller)(req, res);
-    };
+    const h = (controller[method] as ControllerMethod).bind(controller);
+    this._handler = (req, res) => h(req, res);
     return this;
   }
 

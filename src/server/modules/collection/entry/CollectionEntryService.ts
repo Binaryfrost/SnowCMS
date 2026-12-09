@@ -60,11 +60,14 @@ export default class CollectionEntryService extends Service {
 
   async getAllEntries(
     collectionId: string,
+    websiteId: string,
     search?: string,
     opts?: { limit?: number, page?: number, sort?: 'asc' | 'desc' }
   ) {
     const collection = await this.collectionService.getCollection(collectionId);
-    if (!collection) throw new NotFoundError('Collection not found');
+    if (!collection || collection.websiteId !== websiteId) {
+      throw new NotFoundError('Collection not found');
+    }
 
     const query = await this.collectionEntryRepo.getAllEntries(collectionId, search, opts);
     const { pages } = await query.metadata();
@@ -84,9 +87,20 @@ export default class CollectionEntryService extends Service {
     );
   }
 
-  async getEntry(id: string, collectionId: string, req: CollectionRequestContext, render: boolean) {
+  async getEntry(
+    id: string,
+    collectionId: string,
+    websiteId: string,
+    req: CollectionRequestContext,
+    render: boolean
+  ) {
+    const collection = await this.collectionService.getCollection(collectionId);
+    if (!collection || collection.websiteId !== websiteId) {
+      throw new NotFoundError('Collection not found');
+    }
+
     const entry = await this.collectionEntryRepo.getEntry(id);
-    if (!entry) {
+    if (!entry || entry.getCollectionId() !== collectionId) {
       throw new NotFoundError('Collection Entry not found');
     }
 
@@ -108,12 +122,15 @@ export default class CollectionEntryService extends Service {
 
   async getEntryBySlug(
     collectionId: string,
+    websiteId: string,
     slug: string,
     req: CollectionRequestContext,
     render: boolean
   ) {
     const collection = await this.collectionService.getCollection(collectionId);
-    if (!collection) throw new NotFoundError('Collection not found');
+    if (!collection || collection.websiteId !== websiteId) {
+      throw new NotFoundError('Collection not found');
+    }
 
     if (!collection.slug) {
       throw new BadRequestError('Accessing entries using a slug is not configured for this Collection');
@@ -124,7 +141,7 @@ export default class CollectionEntryService extends Service {
       throw new NotFoundError('Collection Entry not found');
     }
 
-    return this.getEntry(entryId, collectionId, req, render);
+    return this.getEntry(entryId, collectionId, websiteId, req, render);
   }
 
   private async renderInputs(
@@ -325,7 +342,9 @@ export default class CollectionEntryService extends Service {
     req: CollectionRequestContext
   ) {
     const collection = await this.collectionService.getCollection(collectionId);
-    if (!collection) throw new NotFoundError('Collection not found');
+    if (!collection || collection.websiteId !== websiteId) {
+      throw new NotFoundError('Collection not found');
+    }
 
     const id = CollectionEntryModel.generateId();
     const { entry, inputs } = await this.prepareData(
@@ -387,10 +406,14 @@ export default class CollectionEntryService extends Service {
 
   async delete(entryId: string, collectionId: string, websiteId: string) {
     const collection = await this.collectionService.getCollection(collectionId);
-    if (!collection) throw new NotFoundError('Collection not found');
+    if (!collection || collection.websiteId !== websiteId) {
+      throw new NotFoundError('Collection not found');
+    }
 
     const existing = await this.collectionEntryRepo.getEntry(entryId);
-    if (!existing) throw new NotFoundError('Collection Entry not found');
+    if (!existing || existing.getCollectionId() !== collectionId) {
+      throw new NotFoundError('Collection Entry not found');
+    }
 
     const inputs = await this.collectionEntryRepo.getEntryInputs(entryId);
     const payload = this.adaptWithData(existing, inputs);

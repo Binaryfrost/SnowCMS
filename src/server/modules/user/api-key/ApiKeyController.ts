@@ -44,7 +44,7 @@ export default class ApiKeyController extends Controller {
     this.handleUserAccessControl(req.user, userId);
     await this.ensureUserExists(userId);
 
-    const apiKey = await this.apiKeyService.getApiKey(keyId);
+    const apiKey = await this.apiKeyService.getApiKeyForUser(userId, keyId);
     res.json(apiKey.toJSON());
   }
 
@@ -54,7 +54,7 @@ export default class ApiKeyController extends Controller {
     const accountUser = await this.ensureUserExists(userId);
 
     const apiKey = CreateUpdateApiKeyDTO.fromJSON(req.body);
-    await this.apiKeyService.update(keyId, accountUser, req.user, apiKey);
+    await this.apiKeyService.update(keyId, userId, accountUser, req.user, apiKey);
 
     res.json(new UpdateApiKeyResponseDTO('Edited API key').toJSON());
   }
@@ -64,7 +64,7 @@ export default class ApiKeyController extends Controller {
     this.handleUserAccessControl(req.user, userId);
     await this.ensureUserExists(userId);
 
-    const reset = await this.apiKeyService.resetApiKey(keyId);
+    const reset = await this.apiKeyService.resetApiKey(keyId, userId);
 
     res.json(reset.toJSON());
   }
@@ -74,7 +74,7 @@ export default class ApiKeyController extends Controller {
     this.handleUserAccessControl(req.user, userId);
     await this.ensureUserExists(userId);
 
-    await this.apiKeyService.delete(keyId);
+    await this.apiKeyService.delete(keyId, userId);
 
     res.json(new DeleteApiKeyResponseDTO('API key deleted').toJSON());
   }

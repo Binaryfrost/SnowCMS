@@ -18,7 +18,10 @@ export default class CollectionInputController extends Controller {
   }
 
   async getAll(req: Request, res: Response) {
-    const dto = await this.collectionInputService.getAllCollectionInputs(req.params.collectionId);
+    const dto = await this.collectionInputService.getAllCollectionInputs(
+      req.params.collectionId,
+      req.params.websiteId
+    );
     res.json(dto.toJSON());
   }
 
@@ -43,14 +46,14 @@ export default class CollectionInputController extends Controller {
   }
 
   async reorder(req: Request, res: Response) {
-    const { collectionId, id } = req.params;
+    const { websiteId, collectionId, id } = req.params;
     const { order } = req.body;
 
     if (Number.isNaN(parseInt(order, 10))) {
       throw new BadRequestError('Order is required and must be a number');
     }
 
-    await this.collectionInputService.reorder(id, collectionId, order);
+    await this.collectionInputService.reorder(id, collectionId, websiteId, order);
 
     res.json(new ReorderCollectionInputResponseDTO(`Moved input to position ${order}`).toJSON());
   }

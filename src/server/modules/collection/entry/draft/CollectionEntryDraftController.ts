@@ -20,6 +20,7 @@ export default class CollectionEntryDraftController extends Controller {
 
     const dto = await this.draftService.getAllDrafts(
       collectionId,
+      req.params.websiteId,
       search as string,
       entry as string,
       this.getPaginationOpts(req)
@@ -32,28 +33,30 @@ export default class CollectionEntryDraftController extends Controller {
     const { entry } = req.query;
     const data = CreateUpdateCollectionEntryDraftDTO.fromJSON(req.body);
 
-    const id = await this.draftService.create(collectionId, data, entry as string);
+    const id = await this.draftService.create(
+      collectionId, req.params.websiteId, data, entry as string
+    );
 
     res.json(new CreateCollectionEntryDraftResponseDTO('Draft created', id).toJSON());
   }
 
   async get(req: Request, res: Response) {
     const { collectionId, id } = req.params;
-    const dto = await this.draftService.getDraft(id, collectionId);
+    const dto = await this.draftService.getDraft(id, collectionId, req.params.websiteId);
     res.json(dto.toJSON());
   }
 
   async update(req: Request, res: Response) {
     const { collectionId, id } = req.params;
     const data = CreateUpdateCollectionEntryDraftDTO.fromJSON(req.body);
-    await this.draftService.update(id, collectionId, data);
+    await this.draftService.update(id, collectionId, req.params.websiteId, data);
 
     res.json(new UpdateCollectionEntryDraftResponseDTO('Draft edited', id).toJSON());
   }
 
   async delete(req: Request, res: Response) {
-    const { id } = req.params;
-    await this.draftService.delete(id);
+    const { websiteId, collectionId, id } = req.params;
+    await this.draftService.delete(id, collectionId, websiteId);
 
     res.json(new DeleteCollectionEntryDraftResponseDTO('Draft deleted').toJSON());
   }

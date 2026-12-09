@@ -15,7 +15,7 @@ export default class Controller extends MvcObject {
 
     return {
       limit: Number.isNaN(limit) ? 10 : limit,
-      page: Number.isNaN(page) ? 1 : page,
+      page: Number.isNaN(page) || page < 1 ? 1 : page,
       sort: sort === 'desc' ? 'desc' : 'asc'
     };
   }

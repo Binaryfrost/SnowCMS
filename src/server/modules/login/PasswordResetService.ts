@@ -9,6 +9,7 @@ import { renderEmailTemplate } from '../../email/templates/render';
 import type { PasswordResetTemplate } from '../../email/templates/password-reset';
 import AppConfigProvider from '../config/AppConfigProvider';
 import SsoService from '../sso/SsoService';
+import SessionService from '../session/SessionService';
 import UserService from '../user/UserService';
 
 export default class PasswordResetService extends Service {
@@ -17,13 +18,15 @@ export default class PasswordResetService extends Service {
   private emailService: EmailService;
   private config: AppConfigProvider;
   private ssoService: SsoService;
+  private sessionService: SessionService;
 
   constructor(
     userService: UserService,
     redisService: RedisCacheService,
     emailService: EmailService,
     config: AppConfigProvider,
-    ssoService: SsoService
+    ssoService: SsoService,
+    sessionService: SessionService
   ) {
     super();
     this.userService = userService;
@@ -31,6 +34,7 @@ export default class PasswordResetService extends Service {
     this.emailService = emailService;
     this.config = config;
     this.ssoService = ssoService;
+    this.sessionService = sessionService;
   }
 
   isEnabled() {
@@ -61,6 +65,7 @@ export default class PasswordResetService extends Service {
     }
 
     await this.userService.setPassword(userId, password);
+    await this.sessionService.deleteAllSessionsFor(userId);
     await this.redisService.clearCache(key);
   }
 

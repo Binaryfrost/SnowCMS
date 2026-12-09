@@ -39,19 +39,20 @@ export default class ApiKeyService extends Service {
   private async adaptToDTO(page: number, paginatedClient: PaginatedQuery<ApiKeyModel>) {
     const { pages } = await paginatedClient.metadata();
     const apiKeys = await paginatedClient.getPage(page);
+    const websites = await this.apiKeyRepo.getWebsitesForApiKeys(
+      apiKeys.map((apiKey) => apiKey.getId())
+    );
 
     return new ApiKeyListDTO(
       page,
       pages,
-      await Promise.all(apiKeys.map(
-        async (apiKey) => new ApiKeyDTO(
-          apiKey.getId(),
-          apiKey.getUserId(),
-          apiKey.getName(),
-          apiKey.getRole(),
-          apiKey.isActive(),
-          await this.apiKeyRepo.getApiKeyWebsites(apiKey.getId())
-        )
+      apiKeys.map((apiKey) => new ApiKeyDTO(
+        apiKey.getId(),
+        apiKey.getUserId(),
+        apiKey.getName(),
+        apiKey.getRole(),
+        apiKey.isActive(),
+        websites[apiKey.getId()] || []
       ))
     );
   }
@@ -68,6 +69,27 @@ export default class ApiKeyService extends Service {
       apiKey.isActive(),
       await this.apiKeyRepo.getApiKeyWebsites(id)
     );
+  }
+
+  async getApiKeyForUser(userId: string, id: string) {
+    const apiKey = await this.getOwnedApiKey(id, userId);
+    return new ApiKeyDTO(
+      apiKey.getId(),
+      apiKey.getUserId(),
+      apiKey.getName(),
+      apiKey.getRole(),
+      apiKey.isActive(),
+      await this.apiKeyRepo.getApiKeyWebsites(id)
+    );
+  }
+
+  private async getOwnedApiKey(id: string, userId: string) {
+    const apiKey = await this.apiKeyRepo.getApiKeyById(id);
+    if (!apiKey || apiKey.getUserId() !== userId) {
+      throw new NotFoundError('API key does not exist');
+    }
+
+    return apiKey;
   }
 
   async validateSecret(id: string, secret: string) {
@@ -177,10 +199,13 @@ export default class ApiKeyService extends Service {
 
   async update(
     id: string,
+    userId: string,
     accountUser: UserDTO,
     loggedInUser: UserDTO,
     apiKey: CreateUpdateApiKeyDTO
   ) {
+    await this.getOwnedApiKey(id, userId);
+
     if (!(apiKey.role in ROLE_HIERARCHY)) {
       throw new BadRequestError('Invalid role');
     }
@@ -204,16 +229,16 @@ export default class ApiKeyService extends Service {
     await this.changeApiKeyWebsites(id, apiKey.websites);
   }
 
-  async resetApiKey(id: string) {
-    const apiKey = await this.apiKeyRepo.getApiKeyById(id);
-    if (!apiKey) throw new NotFoundError('API key does not exist');
+  async resetApiKey(id: string, userId: string) {
+    await this.getOwnedApiKey(id, userId);
 
     const newKey = ApiKeyModel.generateKey();
     await this.apiKeyRepo.updateKey(id, newKey);
     return new ResetApiKeyResponseDTO('Reset API key', id, newKey);
   }
 
-  async delete(id: string) {
+  async delete(id: string, userId: string) {
+    await this.getOwnedApiKey(id, userId);
     await this.apiKeyRepo.delete(id);
   }
 

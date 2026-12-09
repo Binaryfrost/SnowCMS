@@ -134,6 +134,20 @@ export default class UserRepository extends Repository {
       .delete();
   }
 
+  async getWebsitesForUsers(ids: string[]): Promise<Record<string, string[]>> {
+    if (ids.length === 0) return {};
+
+    const rows = await this.db<UserWebsitesTable>('user_websites')
+      .select('userId', 'websiteId')
+      .whereIn('userId', ids);
+
+    return rows.reduce((acc, row) => {
+      if (!acc[row.userId]) acc[row.userId] = [];
+      acc[row.userId].push(row.websiteId);
+      return acc;
+    }, {} as Record<string, string[]>);
+  }
+
   async getUserWebsites(id: string): Promise<string[]> {
     if (!(await this.exists(id))) {
       throw new NotFoundError('User not found');

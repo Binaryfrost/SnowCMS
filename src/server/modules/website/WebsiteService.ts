@@ -5,33 +5,47 @@ import WebsiteListDTO from '@binaryfrost/snowcms-client/dto/website/WebsiteListD
 import NotFoundError from '../../../common/errors/base/NotFoundError';
 import PaginatedQuery, { PaginatedQueryOpts } from '../../database/PaginatedQuery';
 import Service from '../Service';
+import DatabaseTransactionService from '../common/DatabaseTransactionService';
 import type { IMediaService } from '../media/MediaService';
-import ApiKeyService from '../user/api-key/ApiKeyService';
-import UserService from '../user/UserService';
+import MediaRepository from '../media/MediaRepository';
+import ApiKeyRepository from '../user/api-key/ApiKeyRepository';
+import UserRepository from '../user/UserRepository';
 import CollectionService from '../collection/CollectionService';
 import WebsiteModel from './WebsiteModel';
 import WebsiteRepository from './WebsiteRepository';
 
 export default class WebsiteService extends Service {
   private websiteRepo: WebsiteRepository;
-  private userService: UserService;
   private collectionService: CollectionService;
   private mediaService: IMediaService;
-  private apiKeyService: ApiKeyService;
+  private mediaRepo: MediaRepository;
+  private userRepo: UserRepository;
+  private apiKeyRepo: ApiKeyRepository;
+  private transactionService: DatabaseTransactionService;
 
+  /*
+   * The Media, User, and API Key repositories are used to delete a website's
+   * related data atomically with the website and its Collections. They are
+   * external repositories, but importing them here keeps the cascade in one
+   * database transaction.
+   */
   constructor(
     websiteRepo: WebsiteRepository,
-    userService: UserService,
     collectionService: CollectionService,
     mediaService: IMediaService,
-    apiKeyService: ApiKeyService
+    mediaRepo: MediaRepository,
+    userRepo: UserRepository,
+    apiKeyRepo: ApiKeyRepository,
+    transactionService: DatabaseTransactionService
   ) {
     super();
     this.websiteRepo = websiteRepo;
-    this.userService = userService;
     this.collectionService = collectionService;
     this.mediaService = mediaService;
-    this.apiKeyService = apiKeyService;
+    this.mediaRepo = mediaRepo;
+    this.userRepo = userRepo;
+    this.apiKeyRepo = apiKeyRepo;
+    this.transactionService = transactionService;
   }
 
   async getWebsite(id: string) {
@@ -122,17 +136,28 @@ export default class WebsiteService extends Service {
       page += 1;
     } while (page <= pages);
 
-    await Promise.all(
-      collectionIds.map((collectionId) => this.collectionService.delete(collectionId))
-    );
+    await this.transactionService.run(async (trx) => {
+      for (const collectionId of collectionIds) {
+        // eslint-disable-next-line no-await-in-loop
+        await this.collectionService.deleteInTransaction(trx, collectionId, id);
+      }
 
-    if (this.mediaService.isEnabled()) {
-      await this.mediaService.deleteAllMediaForWebsite(id);
-    }
-    await this.userService.removeWebsiteAccess(id);
-    await this.apiKeyService.removeWebsiteAccess(id);
+      await this.mediaRepo.withTransaction(trx).deleteAllMediaForWebsite(id);
+      await this.userRepo.withTransaction(trx).removeWebsiteAccess(id);
+      await this.apiKeyRepo.withTransaction(trx).removeWebsiteAccess(id);
+      await this.websiteRepo.withTransaction(trx).delete(id);
+    });
 
-    await this.websiteRepo.delete(id);
     await this.callHook('afterWebsiteDeleteHook', { website: dto });
+
+    // S3 cannot participate in the database transaction. Delete the files after
+    // the website has been removed and log if cleanup fails.
+    if (this.mediaService.isEnabled()) {
+      try {
+        await this.mediaService.deleteAllMediaFilesForWebsite(id);
+      } catch (e) {
+        console.warn(`Failed to delete media files for website ${id}: ${e}`);
+      }
+    }
   }
 }

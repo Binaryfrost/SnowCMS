@@ -30,7 +30,7 @@ export default class CollectionEntryWithDataDTO extends CollectionEntryDTO {
       this.collectionId,
       this.createdAt,
       this.updatedAt,
-      this.data
+      this.data.map((input) => input.clone())
     );
   }
 

@@ -107,7 +107,7 @@ export default class CollectionInputDTO extends DTO {
       this.fieldName,
       this.description,
       this.required,
-      this.inputConfig
+      { ...this.inputConfig }
     );
   }
 

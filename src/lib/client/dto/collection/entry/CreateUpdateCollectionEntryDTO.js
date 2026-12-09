@@ -20,7 +20,7 @@ export default class CreateUpdateCollectionEntryDTO extends DTO {
   }
 
   clone() {
-    return new CreateUpdateCollectionEntryDTO(this.data);
+    return new CreateUpdateCollectionEntryDTO({ ...this.data });
   }
 
   static fromJSON(json) {

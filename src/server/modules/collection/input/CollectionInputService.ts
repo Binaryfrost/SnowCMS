@@ -41,15 +41,25 @@ export default class CollectionInputService extends Service {
     this.transactionService = transactionService;
   }
 
-  async getAllCollectionInputs(collectionId: string) {
+  async getAllCollectionInputs(collectionId: string, websiteId?: string) {
+    if (websiteId) {
+      const collection = await this.collectionService.getCollection(collectionId);
+      if (!collection || collection.websiteId !== websiteId) {
+        throw new NotFoundError('Collection not found');
+      }
+    }
+
     const inputs = await this.collectionInputRepo.getAllCollectionInputs(collectionId);
     return new CollectionInputListDTO(
       inputs.map((input) => this.adaptInput(input))
     );
   }
 
-  async getCollectionInput(id: string) {
+  async getCollectionInput(id: string, collectionId?: string) {
     const input = await this.collectionInputRepo.getCollectionInput(id);
+    if (collectionId && input.getCollectionId() !== collectionId) {
+      throw new NotFoundError('Collection Input not found');
+    }
     return this.adaptInput(input);
   }
 
@@ -106,7 +116,9 @@ export default class CollectionInputService extends Service {
     req: CollectionRequestContext
   ) {
     const collection = await this.collectionService.getCollection(collectionId);
-    if (!collection) throw new NotFoundError('Collection not found');
+    if (!collection || collection.websiteId !== websiteId) {
+      throw new NotFoundError('Collection not found');
+    }
 
     const mergedConfig = await this.getMergedSettingsIfInputAllowed(
       collectionInput.input,
@@ -158,7 +170,9 @@ export default class CollectionInputService extends Service {
     req: CollectionRequestContext
   ) {
     const collection = await this.collectionService.getCollection(collectionId);
-    if (!collection) throw new NotFoundError('Collection not found');
+    if (!collection || collection.websiteId !== websiteId) {
+      throw new NotFoundError('Collection not found');
+    }
 
     const mergedConfig = await this.getMergedSettingsIfInputAllowed(
       collectionInput.input,
@@ -197,15 +211,35 @@ export default class CollectionInputService extends Service {
     }
   }
 
-  async reorder(inputId: string, collectionId: string, newPosition: number) {
+  async reorder(
+    inputId: string,
+    collectionId: string,
+    websiteId: string,
+    newPosition: number
+  ) {
+    const collection = await this.collectionService.getCollection(collectionId);
+    if (!collection || collection.websiteId !== websiteId) {
+      throw new NotFoundError('Collection not found');
+    }
+
+    const input = await this.collectionInputRepo.getCollectionInput(inputId);
+    if (input.getCollectionId() !== collectionId) {
+      throw new NotFoundError('Collection Input not found');
+    }
+
     await this.collectionInputRepo.reorder(inputId, collectionId, newPosition);
   }
 
   async delete(inputId: string, collectionId: string, websiteId: string) {
     const collection = await this.collectionService.getCollection(collectionId);
-    if (!collection) throw new NotFoundError('Collection not found');
+    if (!collection || collection.websiteId !== websiteId) {
+      throw new NotFoundError('Collection not found');
+    }
 
     const input = await this.collectionInputRepo.getCollectionInput(inputId);
+    if (input.getCollectionId() !== collectionId) {
+      throw new NotFoundError('Collection Input not found');
+    }
     const dto = this.adaptInput(input);
 
     await this.callHook('beforeCollectionInputDeleteHook', { collectionInput: dto });

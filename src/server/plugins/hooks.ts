@@ -109,10 +109,12 @@ export async function callHook<T extends keyof Hooks>(name: T, data: Parameters<
     } catch (e) {
       if (ignoreThrowFromHooks.includes(name) || name.startsWith('after')) {
         console.warn(`Hook ${name} attempted to throw error from hook that does not allow errors`);
-        return;
+        continue;
       }
 
-      throw new ExpressError(e.message || e.name, e.status || 500);
+      const error = new ExpressError(e.message || e.name, e.status || 500);
+      (error as Error & { cause?: unknown }).cause = e;
+      throw error;
     }
   }
 }

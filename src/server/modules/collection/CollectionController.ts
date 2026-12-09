@@ -4,7 +4,6 @@ import UpdateCollectionDTO from '@binaryfrost/snowcms-client/dto/collection/Upda
 import CreateCollectionResponseDTO from '@binaryfrost/snowcms-client/dto/collection/CreateCollectionResponseDTO';
 import UpdateCollectionResponseDTO from '@binaryfrost/snowcms-client/dto/collection/UpdateCollectionResponseDTO';
 import DeleteCollectionResponseDTO from '@binaryfrost/snowcms-client/dto/collection/DeleteCollectionResponseDTO';
-import NotFoundError from '../../../common/errors/base/NotFoundError';
 import Controller from '../Controller';
 import CollectionService from './CollectionService';
 
@@ -32,21 +31,23 @@ export default class CollectionController extends Controller {
   }
 
   async get(req: Request, res: Response) {
-    const collection = await this.collectionService.getCollection(req.params.id);
-    if (!collection) throw new NotFoundError('Collection not found');
+    const collection = await this.collectionService.getCollectionForWebsite(
+      req.params.id,
+      req.params.websiteId
+    );
 
     res.json(collection.toJSON());
   }
 
   async update(req: Request, res: Response) {
     const collection = UpdateCollectionDTO.fromJSON(req.body);
-    await this.collectionService.update(req.params.id, collection);
+    await this.collectionService.update(req.params.id, collection, req.params.websiteId);
 
     res.json(new UpdateCollectionResponseDTO('Collection edited').toJSON());
   }
 
   async delete(req: Request, res: Response) {
-    await this.collectionService.delete(req.params.id);
+    await this.collectionService.delete(req.params.id, req.params.websiteId);
 
     res.json(new DeleteCollectionResponseDTO('Collection deleted').toJSON());
   }

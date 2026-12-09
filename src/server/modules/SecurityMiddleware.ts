@@ -48,8 +48,8 @@ export default class SecurityMiddleware extends Middleware {
 
     if (token.type === 'cookie') {
       const user = await this.sessionService.getSessionUser(token.token);
-      if (!user) {
-        // If a session cookie exists, but is invalid, remove it.
+      if (!user || !user.active) {
+        // The session is invalid or the user is no longer active, remove it.
         this.sessionCookieService.clear(res);
         next();
         return;

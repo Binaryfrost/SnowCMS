@@ -66,7 +66,7 @@ export default class CreateUpdateApiKeyDTO extends DTO {
       this.name,
       this.role,
       this.active,
-      this.websites,
+      [...this.websites],
     );
   }
 

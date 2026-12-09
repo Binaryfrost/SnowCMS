@@ -22,7 +22,7 @@ export default class WebsiteListDTO extends PaginatedDTO {
     return new WebsiteListDTO(
       this._metadata.page,
       this._metadata.pages,
-      this.websites
+      this.websites.map((website) => website.clone())
     );
   }
 

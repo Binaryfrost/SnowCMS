@@ -49,7 +49,7 @@ export default class UserService extends Service {
     if (cached) return cached;
     const user = await this.userRepo.getUserById(id);
     if (!user) return null;
-    const serviceUser = await this.adaptUser(user);
+    const serviceUser = this.adaptUser(user, await this.userRepo.getUserWebsites(user.getId()));
     this.userCacheService.setCachedUser(serviceUser);
     return serviceUser;
   }
@@ -57,32 +57,32 @@ export default class UserService extends Service {
   async getUserByEmail(email: string) {
     const user = await this.userRepo.getUserByEmail(email);
     if (!user) return null;
-    return this.adaptUser(user);
+    return this.adaptUser(user, await this.userRepo.getUserWebsites(user.getId()));
   }
 
-  private async adaptUser(user: UserModel): Promise<UserDTO> {
+  private adaptUser(user: UserModel, websites: string[]): UserDTO {
     if (!user) {
       throw new NotFoundError('User not found');
     }
-    const userWebsites = await this.userRepo.getUserWebsites(user.getId());
 
     return new UserDTO(
       user.getId(),
       user.getEmail(),
       user.getRole(),
       user.isActive(),
-      userWebsites
+      websites
     );
   }
 
   private async adaptUsers(page: number, paginatedClient: PaginatedQuery<UserModel>) {
     const { pages } = await paginatedClient.metadata();
     const users = await paginatedClient.getPage(page);
+    const websites = await this.userRepo.getWebsitesForUsers(users.map((user) => user.getId()));
 
     return new UserListDTO(
       page,
       pages,
-      await Promise.all(users.map((user) => this.adaptUser(user)))
+      users.map((user) => this.adaptUser(user, websites[user.getId()] || []))
     );
   }
 
@@ -107,7 +107,7 @@ export default class UserService extends Service {
       throw new InvalidCredentialsError();
     }
 
-    return this.adaptUser(user);
+    return this.adaptUser(user, await this.userRepo.getUserWebsites(user.getId()));
   }
 
   async changeUserWebsites(userId: string, websites: string[]) {
@@ -151,8 +151,15 @@ export default class UserService extends Service {
       user.role as Role,
       user.active
     );
-    await this.userRepo.create(model);
-    await this.changeUserWebsites(model.getId(), user.websites);
+    await this.transactionService.run(async (trx) => {
+      const userRepo = this.userRepo.withTransaction(trx);
+      await userRepo.create(model);
+
+      if (user.websites.length > 0) {
+        await userRepo.addUserWebsites(model.getId(), user.websites);
+      }
+    });
+
     return model.getId();
   }
 

@@ -22,7 +22,7 @@ export default class UserListDTO extends PaginatedDTO {
     return new UserListDTO(
       this._metadata.page,
       this._metadata.pages,
-      this.users
+      this.users.map((user) => user.clone())
     );
   }
 

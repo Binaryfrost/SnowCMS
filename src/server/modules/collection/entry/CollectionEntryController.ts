@@ -20,6 +20,7 @@ export default class CollectionEntryController extends Controller {
     const { search } = req.query;
     const dto = await this.collectionEntryService.getAllEntries(
       collectionId,
+      req.params.websiteId,
       search as string,
       this.getPaginationOpts(req)
     );
@@ -35,7 +36,7 @@ export default class CollectionEntryController extends Controller {
     });
 
     const dto = await this.collectionEntryService.getEntry(
-      id, collectionId, context, render && render !== 'false'
+      id, collectionId, req.params.websiteId, context, render && render !== 'false'
     );
     res.json(dto.toJSON());
   }
@@ -50,7 +51,7 @@ export default class CollectionEntryController extends Controller {
     });
 
     const dto = await this.collectionEntryService.getEntryBySlug(
-      collectionId, slug, context, render && render !== 'false'
+      collectionId, req.params.websiteId, slug, context, render && render !== 'false'
     );
     res.json(dto.toJSON());
   }

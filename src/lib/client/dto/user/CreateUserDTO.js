@@ -78,7 +78,7 @@ export default class CreateUserDTO extends DTO {
       this.role,
       this.password,
       this.active,
-      this.websites
+      [...this.websites]
     );
   }
 

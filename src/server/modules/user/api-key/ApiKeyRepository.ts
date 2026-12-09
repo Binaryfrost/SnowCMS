@@ -87,6 +87,20 @@ export default class ApiKeyRepository extends Repository {
     );
   }
 
+  async getWebsitesForApiKeys(ids: string[]): Promise<Record<string, string[]>> {
+    if (ids.length === 0) return {};
+
+    const rows = await this.db<ApiKeyWebsitesTable>(this.apiKeyWebsitesTableName)
+      .select('apikeyId', 'websiteId')
+      .whereIn('apikeyId', ids);
+
+    return rows.reduce((acc, row) => {
+      if (!acc[row.apikeyId]) acc[row.apikeyId] = [];
+      acc[row.apikeyId].push(row.websiteId);
+      return acc;
+    }, {} as Record<string, string[]>);
+  }
+
   async getApiKeyWebsites(id: string): Promise<string[]> {
     if (!(await this.exists(id))) {
       throw new NotFoundError('API Key not found');

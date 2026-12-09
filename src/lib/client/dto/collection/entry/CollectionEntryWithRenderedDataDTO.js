@@ -25,7 +25,7 @@ export default class CollectionEntryWithRenderedDataDTO extends CollectionEntryD
       this.collectionId,
       this.createdAt,
       this.updatedAt,
-      this.data
+      { ...this.data }
     );
   }
 

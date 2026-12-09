@@ -68,7 +68,7 @@ export default class CollectionEntryDraftDTO extends DTO {
       this.collectionId,
       this.createdAt,
       this.updatedAt,
-      this.data
+      { ...this.data }
     );
   }
 

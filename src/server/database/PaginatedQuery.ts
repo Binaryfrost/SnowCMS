@@ -25,7 +25,7 @@ export default class PaginatedQuery<T extends Model> {
   ) {
     this.db = db;
     this.query = query;
-    this.limit = opts?.limit || 10;
+    this.limit = opts?.limit ?? 10;
     this.sort = opts?.sort || 'asc';
     this.sortBy = opts?.sortBy || 'id';
     this.mapRow = mapRow || ((row) => row as T);

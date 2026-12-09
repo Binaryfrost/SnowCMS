@@ -19,7 +19,8 @@ export default class CookieService extends Service {
       // Allow HTTP access over LAN during development
       secure: !!(config.isProduction() && config.getInstanceUrl().startsWith('https://')),
       httpOnly: true,
-      maxAge: 24 * 60 * 60 * 1000
+      maxAge: 24 * 60 * 60 * 1000,
+      sameSite: 'lax'
     });
   }
 

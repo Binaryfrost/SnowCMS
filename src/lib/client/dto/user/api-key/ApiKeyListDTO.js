@@ -21,7 +21,7 @@ export default class ApiKeyListDTO extends PaginatedDTO {
     return new ApiKeyListDTO(
       this._metadata.page,
       this._metadata.pages,
-      this.apiKeys
+      this.apiKeys.map((apiKey) => apiKey.clone())
     );
   }
 

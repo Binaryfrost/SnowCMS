@@ -2,6 +2,7 @@ export interface HttpCookieOptions {
   secure: boolean
   httpOnly: boolean
   maxAge: number
+  sameSite: 'lax' | 'strict' | 'none'
 }
 
 export default class Cookie {

@@ -83,7 +83,9 @@ export default defineRoutePlugin({
     }));
 
     router.registerRoute(route('GET', '/users', controller, 'users', {
-      authenticate: false
+      authorize: {
+        role: 'ADMIN'
+      }
     }));
   }
 });

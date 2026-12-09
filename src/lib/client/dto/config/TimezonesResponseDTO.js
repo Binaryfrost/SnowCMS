@@ -18,7 +18,7 @@ export default class TimezonesResponseDTO extends DTO {
   }
 
   clone() {
-    return new TimezonesResponseDTO(this.timezones);
+    return new TimezonesResponseDTO([...this.timezones]);
   }
 
   static fromJSON(json) {

@@ -1,6 +1,7 @@
 import type { Request, Response } from 'express';
 import RequestPasswordResetResponseDTO from '@binaryfrost/snowcms-client/dto/login/RequestPasswordResetResponseDTO';
 import ResetPasswordResponseDTO from '@binaryfrost/snowcms-client/dto/login/ResetPasswordResponseDTO';
+import LoginRequestDTO from '@binaryfrost/snowcms-client/dto/login/LoginRequestDTO';
 import BadRequestError from '../../../common/errors/base/BadRequestError';
 import Controller from '../Controller';
 import CsrfCookieService from '../cookie/CsrfCookieService';
@@ -36,7 +37,7 @@ export default class LoginController extends Controller {
   }
 
   async login(req: Request, res: Response) {
-    const { email, password } = req.body;
+    const { email, password } = LoginRequestDTO.fromJSON(req.body);
     const token = await this.loginService.login(email, password);
     await this.setSessionCookies(res, token);
     res.status(200).end();

@@ -79,7 +79,7 @@ export default class UpdateUserDTO extends DTO {
       this.role,
       this.password,
       this.active,
-      this.websites
+      [...this.websites]
     );
   }
 

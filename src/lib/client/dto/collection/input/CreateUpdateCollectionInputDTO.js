@@ -88,7 +88,7 @@ export default class CreateUpdateCollectionInputDTO extends DTO {
       this.description,
       this.fieldName,
       this.input,
-      this.inputConfig,
+      { ...this.inputConfig },
       this.required
     );
   }

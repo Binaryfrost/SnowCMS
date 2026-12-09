@@ -16,7 +16,7 @@ import { UNSAFE_SOURCE_HEADER } from '../common/constants';
 
 import { router as pluginRouter } from './plugins/routes';
 import appRouter from './modules/router';
-import { getContainer } from './modules/container';
+import { initContainer } from './modules/container';
 import AppConfigProvider from './modules/config/AppConfigProvider';
 
 export async function start(config: Config) {
@@ -31,7 +31,7 @@ export async function start(config: Config) {
   console.log('Connecting to Redis');
   await initRedis();
 
-  const { services } = getContainer(appConfig);
+  const { services } = initContainer(appConfig);
   await services.email.initialize();
 
   // Load plugins after the container is ready so route plugins can use the

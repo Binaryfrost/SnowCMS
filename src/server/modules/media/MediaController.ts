@@ -34,7 +34,7 @@ export default class MediaController extends Controller {
   }
 
   async get(req: Request, res: Response) {
-    const dto = await this.mediaService.getMedia(req.params.id);
+    const dto = await this.mediaService.getMedia(req.params.id, req.params.websiteId);
     res.json(dto.toJSON());
   }
 

@@ -34,12 +34,15 @@ export default class CollectionEntryDraftService extends Service {
 
   async getAllDrafts(
     collectionId: string,
+    websiteId: string,
     search?: string,
     entryId?: string,
     opts?: { limit?: number, page?: number, sort?: 'asc' | 'desc' }
   ) {
     const collection = await this.collectionService.getCollection(collectionId);
-    if (!collection) throw new NotFoundError('Collection not found');
+    if (!collection || collection.websiteId !== websiteId) {
+      throw new NotFoundError('Collection not found');
+    }
 
     const titleFieldName = await this.getTitleFieldName(collectionId);
     const query = await this.draftRepo.getAllDrafts(
@@ -62,9 +65,14 @@ export default class CollectionEntryDraftService extends Service {
     );
   }
 
-  async getDraft(id: string, collectionId: string) {
+  async getDraft(id: string, collectionId: string, websiteId: string) {
+    const collection = await this.collectionService.getCollection(collectionId);
+    if (!collection || collection.websiteId !== websiteId) {
+      throw new NotFoundError('Collection not found');
+    }
+
     const draft = await this.draftRepo.getDraft(id);
-    if (!draft) {
+    if (!draft || draft.getCollectionId() !== collectionId) {
       throw new NotFoundError('Draft not found');
     }
 
@@ -106,11 +114,14 @@ export default class CollectionEntryDraftService extends Service {
 
   async create(
     collectionId: string,
+    websiteId: string,
     data: CreateUpdateCollectionEntryDraftDTO,
     existingEntryId?: string
   ) {
     const collection = await this.collectionService.getCollection(collectionId);
-    if (!collection) throw new NotFoundError('Collection not found');
+    if (!collection || collection.websiteId !== websiteId) {
+      throw new NotFoundError('Collection not found');
+    }
 
     await this.validateDataKeys(collectionId, data.data);
 
@@ -142,15 +153,18 @@ export default class CollectionEntryDraftService extends Service {
   async update(
     draftId: string,
     collectionId: string,
+    websiteId: string,
     data: CreateUpdateCollectionEntryDraftDTO
   ) {
     const collection = await this.collectionService.getCollection(collectionId);
-    if (!collection) throw new NotFoundError('Collection not found');
+    if (!collection || collection.websiteId !== websiteId) {
+      throw new NotFoundError('Collection not found');
+    }
 
     await this.validateDataKeys(collectionId, data.data);
 
     const existing = await this.draftRepo.getDraft(draftId);
-    if (!existing) {
+    if (!existing || existing.getCollectionId() !== collectionId) {
       throw new NotFoundError('Collection Entry Draft not found');
     }
 
@@ -179,9 +193,14 @@ export default class CollectionEntryDraftService extends Service {
     );
   }
 
-  async delete(draftId: string) {
+  async delete(draftId: string, collectionId: string, websiteId: string) {
+    const collection = await this.collectionService.getCollection(collectionId);
+    if (!collection || collection.websiteId !== websiteId) {
+      throw new NotFoundError('Collection not found');
+    }
+
     const draft = await this.draftRepo.getDraft(draftId);
-    if (!draft) {
+    if (!draft || draft.getCollectionId() !== collectionId) {
       throw new NotFoundError('Draft not found');
     }
 
