@@ -52,6 +52,7 @@ export { default as MediaListDTO } from './media/MediaListDTO';
 export { default as MediaWithUrlsDTO } from './media/MediaWithUrlsDTO';
 export { default as PaginatedDTO } from './PaginatedDTO';
 export { default as PasswordResetRequestDTO } from './login/PasswordResetRequestDTO';
+export { default as PasswordResetTokenResponseDTO } from './login/PasswordResetTokenResponseDTO';
 export { default as ReadOnlyDTO } from './ReadOnlyDTO';
 export { default as ReorderCollectionInputDTO } from './collection/input/ReorderCollectionInputDTO';
 export { default as ReorderCollectionInputResponseDTO } from './collection/input/ReorderCollectionInputResponseDTO';

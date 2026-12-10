@@ -126,6 +126,16 @@ export default class UserRepository extends Repository {
       .delete();
   }
 
+  async getUserIdsForWebsite(websiteId: string): Promise<string[]> {
+    const rows = await this.db<UserWebsitesTable>('user_websites')
+      .select('userId')
+      .where({
+        websiteId
+      });
+
+    return rows.map((row) => row.userId);
+  }
+
   async removeWebsiteAccess(websiteId: string) {
     await this.db<UserWebsitesTable>('user_websites')
       .where({

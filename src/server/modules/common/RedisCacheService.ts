@@ -28,6 +28,10 @@ export default class RedisCacheService extends CacheService {
     await this.redis.expire(key, ttl, 'GT');
   }
 
+  async getAndDeleteCache(key: string) {
+    return this.redis.getDel(key);
+  }
+
   async clearCache(key: string) {
     await this.redis.del(key);
   }

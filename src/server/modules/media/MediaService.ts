@@ -149,13 +149,14 @@ export default class MediaService extends Service implements IMediaService {
 
   private async generateHmac(
     id: string,
+    websiteId: string,
     origFileName: string,
     newFileName: string,
     size: number,
     type: string,
     thumbnailName: string | null | undefined) {
     return this.encrypt.hmac([
-      id, origFileName, newFileName, size, type, thumbnailName
+      id, websiteId, origFileName, newFileName, size, type, thumbnailName
     ].join('.'));
   }
 
@@ -202,6 +203,7 @@ export default class MediaService extends Service implements IMediaService {
 
     const hmac = await this.generateHmac(
       media.id,
+      websiteId,
       media.origFileName,
       media.fileName,
       media.fileSize,
@@ -241,6 +243,7 @@ export default class MediaService extends Service implements IMediaService {
     const { image, thumbnail } = data;
     const computedHmac = await this.generateHmac(
       id,
+      websiteId,
       image.name,
       image.s3Name,
       image.size,
@@ -250,6 +253,10 @@ export default class MediaService extends Service implements IMediaService {
 
     if (!(await this.encrypt.secureCompare(hmac, computedHmac))) {
       throw new InvalidHmacError();
+    }
+
+    if (await this.mediaRepo.exists(id)) {
+      return id;
     }
 
     const media = new MediaModel(

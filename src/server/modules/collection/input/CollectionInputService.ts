@@ -178,6 +178,11 @@ export default class CollectionInputService extends Service {
       throw new NotFoundError('Collection not found');
     }
 
+    const existing = await this.collectionInputRepo.getCollectionInput(inputId);
+    if (existing.getCollectionId() !== collectionId) {
+      throw new NotFoundError('Collection Input not found');
+    }
+
     const mergedConfig = await this.getMergedSettingsIfInputAllowed(
       collectionInput.input,
       collectionInput.inputConfig,

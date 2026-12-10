@@ -26,39 +26,19 @@ export default class UserModel extends Model {
     return this.email;
   }
 
-  setEmail(email: string) {
-    this.email = email;
-  }
-
   getPasswordHash() {
     return this.passwordHash;
-  }
-
-  setPasswordHash(passwordHash: string) {
-    this.passwordHash = passwordHash;
   }
 
   static async hashPassword(password: string) {
     return hash(password, 10);
   }
 
-  async setPassword(password: string) {
-    this.passwordHash = await UserModel.hashPassword(password);
-  }
-
   getRole() {
     return this.role;
   }
 
-  setRole(role: Role) {
-    this.role = role;
-  }
-
   isActive() {
     return this.active;
-  }
-
-  setActive(active: boolean) {
-    this.active = active;
   }
 }

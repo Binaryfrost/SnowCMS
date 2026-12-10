@@ -1,3 +1,4 @@
+import type CollectionDTO from '@binaryfrost/snowcms-client/dto/collection/CollectionDTO';
 import CreateUpdateWebsiteDTO from '@binaryfrost/snowcms-client/dto/website/CreateUpdateWebsiteDTO';
 import UserDTO from '@binaryfrost/snowcms-client/dto/user/UserDTO';
 import WebsiteDTO from '@binaryfrost/snowcms-client/dto/website/WebsiteDTO';
@@ -9,6 +10,7 @@ import DatabaseTransactionService from '../common/DatabaseTransactionService';
 import type { IMediaService } from '../media/MediaService';
 import MediaRepository from '../media/MediaRepository';
 import ApiKeyRepository from '../user/api-key/ApiKeyRepository';
+import UserCacheService from '../user/UserCacheService';
 import UserRepository from '../user/UserRepository';
 import CollectionService from '../collection/CollectionService';
 import WebsiteModel from './WebsiteModel';
@@ -22,6 +24,7 @@ export default class WebsiteService extends Service {
   private userRepo: UserRepository;
   private apiKeyRepo: ApiKeyRepository;
   private transactionService: DatabaseTransactionService;
+  private userCacheService: UserCacheService;
 
   /*
    * The Media, User, and API Key repositories are used to delete a website's
@@ -36,7 +39,8 @@ export default class WebsiteService extends Service {
     mediaRepo: MediaRepository,
     userRepo: UserRepository,
     apiKeyRepo: ApiKeyRepository,
-    transactionService: DatabaseTransactionService
+    transactionService: DatabaseTransactionService,
+    userCacheService: UserCacheService
   ) {
     super();
     this.websiteRepo = websiteRepo;
@@ -46,6 +50,7 @@ export default class WebsiteService extends Service {
     this.userRepo = userRepo;
     this.apiKeyRepo = apiKeyRepo;
     this.transactionService = transactionService;
+    this.userCacheService = userCacheService;
   }
 
   async getWebsite(id: string) {
@@ -136,17 +141,32 @@ export default class WebsiteService extends Service {
       page += 1;
     } while (page <= pages);
 
+    const deletedCollections: CollectionDTO[] = [];
+    let affectedUserIds: string[] = [];
+
     await this.transactionService.run(async (trx) => {
       for (const collectionId of collectionIds) {
         // eslint-disable-next-line no-await-in-loop
-        await this.collectionService.deleteInTransaction(trx, collectionId, id);
+        const collection = await this.collectionService.deleteInTransaction(trx, collectionId, id);
+        deletedCollections.push(collection);
       }
+
+      affectedUserIds = await this.userRepo.withTransaction(trx).getUserIdsForWebsite(id);
 
       await this.mediaRepo.withTransaction(trx).deleteAllMediaForWebsite(id);
       await this.userRepo.withTransaction(trx).removeWebsiteAccess(id);
       await this.apiKeyRepo.withTransaction(trx).removeWebsiteAccess(id);
       await this.websiteRepo.withTransaction(trx).delete(id);
     });
+
+    await Promise.all(
+      affectedUserIds.map((userId) => this.userCacheService.invalidateCachedUser(userId))
+    );
+
+    for (const collection of deletedCollections) {
+      // eslint-disable-next-line no-await-in-loop
+      await this.callHook('afterCollectionDeleteHook', { collection });
+    }
 
     await this.callHook('afterWebsiteDeleteHook', { website: dto });
 

@@ -1,7 +1,9 @@
 import type { Request, Response } from 'express';
 import RequestPasswordResetResponseDTO from '@binaryfrost/snowcms-client/dto/login/RequestPasswordResetResponseDTO';
+import PasswordResetTokenResponseDTO from '@binaryfrost/snowcms-client/dto/login/PasswordResetTokenResponseDTO';
 import ResetPasswordResponseDTO from '@binaryfrost/snowcms-client/dto/login/ResetPasswordResponseDTO';
 import LoginRequestDTO from '@binaryfrost/snowcms-client/dto/login/LoginRequestDTO';
+import { PasswordResetRequestDTO, ResetPasswordRequestDTO } from '@binaryfrost/snowcms-client';
 import BadRequestError from '../../../common/errors/base/BadRequestError';
 import Controller from '../Controller';
 import CsrfCookieService from '../cookie/CsrfCookieService';
@@ -10,7 +12,6 @@ import SsoCookieService from '../cookie/SsoCookieService';
 import LoginService from './LoginService';
 import PasswordResetService from './PasswordResetService';
 import SessionService from '../session/SessionService';
-import { PasswordResetRequestDTO, ResetPasswordRequestDTO } from '@binaryfrost/snowcms-client';
 
 export default class LoginController extends Controller {
   private loginService: LoginService;
@@ -87,8 +88,8 @@ export default class LoginController extends Controller {
     }
 
     const { token } = req.params;
-    await this.passwordResetService.validateToken(token);
-    res.status(204).end();
+    const actionToken = await this.passwordResetService.validateToken(token);
+    res.json(new PasswordResetTokenResponseDTO('Password reset token valid', actionToken).toJSON());
   }
 
   async resetPassword(req: Request, res: Response) {

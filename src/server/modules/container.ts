@@ -142,7 +142,8 @@ function createServices(
     repositories.media,
     repositories.user,
     repositories.apiKey,
-    transaction
+    transaction,
+    userCache
   );
 
   const collectionInput = new CollectionInputService(

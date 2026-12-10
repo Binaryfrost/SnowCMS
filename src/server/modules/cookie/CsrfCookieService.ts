@@ -49,10 +49,6 @@ export default class CsrfCookieService extends CookieService {
     return this.encryption.secureEquals(cookie, token);
   }
 
-  private getDefaultSecure() {
-    return false;
-  }
-
   private formatHmacPayload(sessionId: string, random: string) {
     return `${sessionId}.${random}`;
   }

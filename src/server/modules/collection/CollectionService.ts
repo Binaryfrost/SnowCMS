@@ -135,7 +135,10 @@ export default class CollectionService extends Service {
   }
 
   async delete(id: string, websiteId?: string) {
-    await this.transactionService.run((trx) => this.deleteInTransaction(trx, id, websiteId));
+    const dto = await this.transactionService.run(
+      (trx) => this.deleteInTransaction(trx, id, websiteId)
+    );
+    await this.callHook('afterCollectionDeleteHook', { collection: dto });
   }
 
   /**
@@ -166,6 +169,6 @@ export default class CollectionService extends Service {
     await collectionInputRepo.deleteAllForCollection(id);
     await collectionRepo.delete(id);
 
-    await this.callHook('afterCollectionDeleteHook', { collection: dto });
+    return dto;
   }
 }

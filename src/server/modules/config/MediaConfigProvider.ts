@@ -18,12 +18,12 @@ export default class MediaConfigProvider extends ConfigProvider {
       .getValue() || 5368709120;
 
     const s3 = this.validator(config.s3, 's3').required().object().of({
-      endpoint: this.stringValidator,
-      region: this.stringValidator,
-      bucket: this.stringValidator,
-      accessKeyId: this.stringValidator,
-      secretAccessKey: this.stringValidator,
-      publicUrl: this.stringValidator,
+      endpoint: (value, name) => this.stringValidator(value, name),
+      region: (value, name) => this.stringValidator(value, name),
+      bucket: (value, name) => this.stringValidator(value, name),
+      accessKeyId: (value, name) => this.stringValidator(value, name),
+      secretAccessKey: (value, name) => this.stringValidator(value, name),
+      publicUrl: (value, name) => this.stringValidator(value, name),
     })
       .getValue();
 

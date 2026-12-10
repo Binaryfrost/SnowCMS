@@ -36,6 +36,8 @@ Inputs run both client-side and server-side code. Ensure you're familiar with wh
 
 **Do not import code from other parts of SnowCMS except for the client library `@binaryfrost/snowcms-client`.** Doing so may leak sensitive configuration information to the frontend.
 
+Type-only imports from backend modules are permitted when they introduce no runtime dependency, for example `PluginConfig` in `common/plugins/plugins.ts`. They must use `import type`.
+
 ## Library
 
 This module holds the entrypoint for the main codebase (`@binaryfrost/snowcms`) as well as the client library (`@binaryfrost/snowcms-client`).
@@ -60,6 +62,7 @@ To keep code clean, stable, and testable a few rules apply:
   - For disableable services (e.g. media), the service should expose and implement a service interface which the no-op service can implement and consuming services can use as a type.
   - Other types of extending services should not use service interfaces unless there is a clear benefit. This rule ensures that work isn't done in multiple places unnecessarily which could impact developer experience.
 - If an error occurs, an error extending `ExpressError` with a correctly set HTTP status code must be thrown. See `common/errors` for all available errors.
+  - The client library's `ValidationError` intentionally does not extend `ExpressError` because the client library must remain dependency-less. It sets a `400` status and the server error handler honors that status.
 - DTOs should not contain business logic. DTOs must implement `clone()`, `static fromJSON()`, and `toJSON()`. `clone()` and `static fromJSON()` must both create a new instance of the DTO. It is recommended to use the `validator()` method to validate data when constructing or in setters.
 - DTOs should use private fields with getters/setters (using the `get`/`set` keywords). This ensures that validation runs when a value is updated and that plugins can only set values that are intended to be mutable. Non-mutable values should be validated and set directly to the private field in the constructor.
 - Validation must live in the setter when one exists. In that case, the constructor should assign through the setter so that validation is not duplicated. When no setter exists (i.e. the value is not mutable), validation is done directly in the constructor. For example:
@@ -106,6 +109,14 @@ Hook plugins are split into two types:
 - `after`: these hooks serve as a notification of the action taking place and receive a frozen DTO
 
 Hook ordering is non-deterministic.
+
+Plugin routes do not inherit global authentication or CSRF middleware. Route plugins must opt in with the `authenticate`, `csrf`, and `authorize` options passed to `route()`.
+
+## Migration notes
+
+- Plugin routes must opt in to authentication and CSRF protection; blanket middleware is no longer applied to plugin routes.
+- API keys are only accepted through the `Authorization` header. They are no longer read from the session cookie path.
+- Webhook requests no longer follow HTTP redirects, preventing redirect-based SSRF bypasses.
 
 ## Test
 

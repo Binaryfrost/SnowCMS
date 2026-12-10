@@ -4,6 +4,7 @@ import { useField, useForm } from '@mantine/form';
 import { useEffect, useState } from 'react';
 import LoginConfigDTO from '@binaryfrost/snowcms-client/dto/login/LoginConfigDTO';
 import PasswordResetRequestDTO from '@binaryfrost/snowcms-client/dto/login/PasswordResetRequestDTO';
+import PasswordResetTokenResponseDTO from '@binaryfrost/snowcms-client/dto/login/PasswordResetTokenResponseDTO';
 import ResetPasswordRequestDTO from '@binaryfrost/snowcms-client/dto/login/ResetPasswordRequestDTO';
 import RequestPasswordResetResponseDTO from '@binaryfrost/snowcms-client/dto/login/RequestPasswordResetResponseDTO';
 import ResetPasswordResponseDTO from '@binaryfrost/snowcms-client/dto/login/ResetPasswordResponseDTO';
@@ -11,7 +12,7 @@ import DataGetter from '../components/DataGetter';
 import FormSkeleton from '../components/FormSkeleton';
 import Page from '../components/Page';
 import Logo from '../components/Logo';
-import { get, postDTO } from '../util/api';
+import { getDTO, postDTO } from '../util/api';
 
 function InitPasswordResetForm() {
   const [response, setResponse] = useState<string>(null);
@@ -64,6 +65,7 @@ function ResetPasswordForm({ token }: { token? : string }) {
   const [response, setResponse] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [tokenValid, setTokenValid] = useState<boolean>(null);
+  const [actionToken, setActionToken] = useState<string>(null);
   const form = useForm({
     initialValues: {
       password: '',
@@ -71,7 +73,7 @@ function ResetPasswordForm({ token }: { token? : string }) {
     },
     validate: {
       password: (value) => (!value ? 'Password is required' : null),
-      confirmPassword: (value, values) => (value != values.password ? 'Passwords must match' : null)
+      confirmPassword: (value, values) => (value !== values.password ? 'Passwords must match' : null)
     },
     validateInputOnChange: true
   });
@@ -83,7 +85,7 @@ function ResetPasswordForm({ token }: { token? : string }) {
 
     setSubmitting(true);
     const resp = await postDTO(
-      `/api/login/password-reset/${token}`,
+      `/api/login/password-reset/${actionToken}`,
       ResetPasswordResponseDTO,
       () => new ResetPasswordRequestDTO(form.getValues().password)
     );
@@ -101,8 +103,11 @@ function ResetPasswordForm({ token }: { token? : string }) {
   }
 
   useEffect(() => {
-    get(`/api/login/password-reset/${token}`).then((resp) => {
+    getDTO(`/api/login/password-reset/${token}`, PasswordResetTokenResponseDTO).then((resp) => {
       setTokenValid(resp.status < 400);
+      if (resp.status < 400) {
+        setActionToken(resp.body.id);
+      }
     });
   }, [token]);
 

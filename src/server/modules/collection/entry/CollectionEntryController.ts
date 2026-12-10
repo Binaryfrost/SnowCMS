@@ -36,7 +36,7 @@ export default class CollectionEntryController extends Controller {
     });
 
     const dto = await this.collectionEntryService.getEntry(
-      id, collectionId, req.params.websiteId, context, render && render !== 'false'
+      id, collectionId, req.params.websiteId, context, render !== undefined && render !== 'false'
     );
     res.json(dto.toJSON());
   }
@@ -51,7 +51,7 @@ export default class CollectionEntryController extends Controller {
     });
 
     const dto = await this.collectionEntryService.getEntryBySlug(
-      collectionId, req.params.websiteId, slug, context, render && render !== 'false'
+      collectionId, req.params.websiteId, slug, context, render !== undefined && render !== 'false'
     );
     res.json(dto.toJSON());
   }

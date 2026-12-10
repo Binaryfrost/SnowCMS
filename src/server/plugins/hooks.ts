@@ -143,12 +143,13 @@ export async function callHttpHook(
   try {
     const resp = await fetch(website.hook, {
       method: 'POST',
+      redirect: 'manual',
       headers: {
         [UNSAFE_SOURCE_HEADER]: 'webhook'
       }
     });
 
-    if (resp.status >= 400) {
+    if (resp.status >= 300) {
       console.error(`${httpHookFetchError(website)}. Response status: ${resp.status}`);
     }
   } catch (e) {

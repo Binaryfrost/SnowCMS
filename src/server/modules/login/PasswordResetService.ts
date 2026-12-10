@@ -42,23 +42,22 @@ export default class PasswordResetService extends Service {
   }
 
   async validateToken(token: string) {
-    const key = this.getKey(token);
-    if (!(await this.redisService.exists(key))) {
+    const userId = await this.redisService.getAndDeleteCache(this.getRequestKey(token));
+    if (!userId) {
       throw new ForbiddenError('Password reset token expired');
     }
 
-    // Extend the token's expiry if it is still valid
-    await this.redisService.expire(key, 5 * 60);
+    const actionToken = randomBytes(32).toString('base64url');
+    await this.redisService.setCache(this.getActionKey(actionToken), userId, 5 * 60);
+    return actionToken;
   }
 
   async resetPassword(token: string, password: string) {
-    const key = this.getKey(token);
-
     if (!password) {
       throw new BadRequestError('Password is required');
     }
 
-    const userId = await this.redisService.getCache(key);
+    const userId = await this.redisService.getAndDeleteCache(this.getActionKey(token));
 
     if (!userId) {
       throw new ForbiddenError('Password reset token expired');
@@ -66,7 +65,6 @@ export default class PasswordResetService extends Service {
 
     await this.userService.setPassword(userId, password);
     await this.sessionService.deleteAllSessionsFor(userId);
-    await this.redisService.clearCache(key);
   }
 
   async requestPasswordReset(email: string, ip: string, reqUserAgent: string) {
@@ -78,7 +76,7 @@ export default class PasswordResetService extends Service {
     if (!user) return;
 
     const token = randomBytes(32).toString('base64url');
-    await this.redisService.setCache(this.getKey(token), user.id, 15 * 60);
+    await this.redisService.setCache(this.getRequestKey(token), user.id, 15 * 60);
 
     const { browser, os } = this.parseUserAgent(reqUserAgent);
     const { text, html } = await renderEmailTemplate<PasswordResetTemplate>('password-reset', {
@@ -101,8 +99,12 @@ export default class PasswordResetService extends Service {
     });
   }
 
-  private getKey(token: string) {
-    return `password-reset:${token}`;
+  private getRequestKey(token: string) {
+    return `password-reset:request:${token}`;
+  }
+
+  private getActionKey(token: string) {
+    return `password-reset:action:${token}`;
   }
 
   private parseUserAgent(userAgent: string): { browser: string, os: string } {

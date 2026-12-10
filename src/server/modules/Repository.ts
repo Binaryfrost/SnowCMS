@@ -15,7 +15,7 @@ export default class Repository extends MvcObject {
     const result = await this.db(table)
       .select(idColumn)
       .where({
-        id
+        [idColumn]: id
       });
     return result.length > 0;
   }

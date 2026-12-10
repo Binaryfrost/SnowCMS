@@ -58,10 +58,6 @@ export default class UserController extends Controller {
 
     const user = UpdateUserDTO.fromJSON(req.body);
 
-    if (!user.email || !user.role || !user.websites) {
-      throw new BadRequestError('Email, role, and websites are required');
-    }
-
     if (req.user.role !== 'ADMIN') {
       const existing = await this.userService.getUser(userId);
 

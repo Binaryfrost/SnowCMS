@@ -2,6 +2,7 @@ import type { Knex } from 'knex';
 import PaginatedQuery, { PaginatedQueryOpts } from '../../database/PaginatedQuery';
 import Repository from '../Repository';
 import MediaModel from './MediaModel';
+import ConflictError from '../../../common/errors/base/ConflictError';
 import NotFoundError from '../../../common/errors/base/NotFoundError';
 
 export interface MediaTable {
@@ -147,6 +148,10 @@ export default class MediaRepository extends Repository {
   }
 
   async createMedia(media: MediaModel) {
+    if (await this.exists(media.getId())) {
+      throw new ConflictError('Media already exists');
+    }
+
     await this.db<MediaTable>(this.table)
       .insert({
         id: media.getId(),
