@@ -55,8 +55,8 @@ export default class CollectionService extends Service {
   }
 
   async getCollectionForWebsite(collectionId: string, websiteId: string) {
-    const collection = await this.collectionRepo.getCollection(collectionId);
-    if (!collection || collection.getWebsiteId() !== websiteId) {
+    const collection = await this.collectionRepo.getCollectionForWebsite(collectionId, websiteId);
+    if (!collection) {
       throw new NotFoundError('Collection not found');
     }
     return this.adaptCollection(collection);
@@ -103,6 +103,8 @@ export default class CollectionService extends Service {
   }
 
   async update(id: string, update: UpdateCollectionDTO, websiteId?: string) {
+    // websiteId is a direct column here; writes are scoped via the repository,
+    // but the model-level check stays for paths where the collection is loaded.
     const collection = await this.collectionRepo.getCollection(id);
     if (!collection || (websiteId && collection.getWebsiteId() !== websiteId)) {
       throw new NotFoundError('Collection not found');
@@ -151,6 +153,9 @@ export default class CollectionService extends Service {
    */
   async deleteInTransaction(trx: Knex.Transaction, id: string, websiteId?: string) {
     const collectionRepo = this.collectionRepo.withTransaction(trx);
+    // websiteId is a direct column here; the delete is scoped via the
+    // repository, but the model-level check stays for paths where the
+    // collection is already loaded.
     const collection = await collectionRepo.getCollection(id);
     if (!collection || (websiteId && collection.getWebsiteId() !== websiteId)) {
       throw new NotFoundError('Collection not found');
@@ -167,7 +172,7 @@ export default class CollectionService extends Service {
     await collectionEntryRepo.deleteAllForCollection(id);
     await collectionRepo.clearInputReferences(id);
     await collectionInputRepo.deleteAllForCollection(id);
-    await collectionRepo.delete(id);
+    await collectionRepo.delete(id, collection.getWebsiteId());
 
     return dto;
   }

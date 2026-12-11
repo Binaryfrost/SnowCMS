@@ -77,6 +77,16 @@ export default class CollectionEntryRepository extends Repository {
     );
   }
 
+  private adaptEntry(row: CollectionEntryTable | undefined) {
+    if (!row) return null;
+    return new CollectionEntryModel(row.id, row.collectionId, row.createdAt, row.updatedAt);
+  }
+
+  /**
+   * Fetches a Collection Entry by ID without verifying its owning Collection.
+   * Callers must verify ownership, or use getEntryForCollection where possible.
+   * @param id Entry ID
+   */
   async getEntry(id: string): Promise<CollectionEntryModel | null> {
     const row = await this.db<CollectionEntryTable>(this.table)
       .select('id', 'collectionId', 'createdAt', 'updatedAt')
@@ -85,8 +95,22 @@ export default class CollectionEntryRepository extends Repository {
       })
       .first();
 
-    if (!row) return null;
-    return new CollectionEntryModel(row.id, row.collectionId, row.createdAt, row.updatedAt);
+    return this.adaptEntry(row);
+  }
+
+  async getEntryForCollection(
+    id: string,
+    collectionId: string
+  ): Promise<CollectionEntryModel | null> {
+    const row = await this.db<CollectionEntryTable>(this.table)
+      .select('id', 'collectionId', 'createdAt', 'updatedAt')
+      .where({
+        id,
+        collectionId
+      })
+      .first();
+
+    return this.adaptEntry(row);
   }
 
   async getEntryInputs(entryId: string): Promise<CollectionEntryInputModel[]> {
@@ -149,7 +173,8 @@ export default class CollectionEntryRepository extends Repository {
   }
 
   async update(entry: CollectionEntryModel, inputs: CollectionEntryInputModel[]) {
-    if (!(await this.exists(entry.getId()))) {
+    const existing = await this.getEntryForCollection(entry.getId(), entry.getCollectionId());
+    if (!existing) {
       throw new NotFoundError('Collection Entry not found');
     }
 
@@ -159,7 +184,8 @@ export default class CollectionEntryRepository extends Repository {
           updatedAt: entry.getUpdatedAt()
         })
         .where({
-          id: entry.getId()
+          id: entry.getId(),
+          collectionId: entry.getCollectionId()
         });
 
       await trx<CollectionEntryInputTable>('collection_entry_inputs')
@@ -173,8 +199,9 @@ export default class CollectionEntryRepository extends Repository {
     });
   }
 
-  async delete(id: string) {
-    if (!(await this.exists(id))) {
+  async delete(id: string, collectionId: string) {
+    const existing = await this.getEntryForCollection(id, collectionId);
+    if (!existing) {
       throw new NotFoundError('Collection Entry not found');
     }
 
@@ -186,7 +213,8 @@ export default class CollectionEntryRepository extends Repository {
 
     await this.db<CollectionEntryTable>(this.table)
       .where({
-        id
+        id,
+        collectionId
       })
       .delete();
   }

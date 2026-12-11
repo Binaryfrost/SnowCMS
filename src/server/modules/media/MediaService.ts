@@ -74,8 +74,8 @@ export default class MediaService extends Service implements IMediaService {
   }
 
   async getMedia(id: string, websiteId: string) {
-    const media = await this.mediaRepo.getMediaById(id);
-    if (!media || media.getWebsiteId() !== websiteId) {
+    const media = await this.mediaRepo.getMediaForWebsite(id, websiteId);
+    if (!media) {
       throw new NotFoundError('Media not found');
     }
     return this.adaptMediumWithUrls(media);
@@ -280,8 +280,8 @@ export default class MediaService extends Service implements IMediaService {
   }
 
   async deleteMedia(websiteId: string, id: string) {
-    const media = await this.mediaRepo.getMediaById(id);
-    if (!media || media.getWebsiteId() !== websiteId) {
+    const media = await this.mediaRepo.getMediaForWebsite(id, websiteId);
+    if (!media) {
       throw new NotFoundError('Media not found');
     }
 
@@ -297,7 +297,7 @@ export default class MediaService extends Service implements IMediaService {
       toDelete.map((file) => this.s3.deleteFile(file!))
     );
 
-    await this.mediaRepo.deleteMedia(id);
+    await this.mediaRepo.deleteMedia(id, websiteId);
     await this.callHook('afterMediaDeleteHook', { media: dto });
   }
 

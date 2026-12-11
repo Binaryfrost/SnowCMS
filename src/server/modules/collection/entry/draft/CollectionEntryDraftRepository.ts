@@ -77,14 +77,7 @@ export default class CollectionEntryDraftRepository extends Repository {
     );
   }
 
-  async getDraft(id: string): Promise<CollectionEntryDraftModel | null> {
-    const row = await this.db<CollectionEntryDraftTable>(this.table)
-      .select('id', 'entryId', 'collectionId', 'createdAt', 'updatedAt', 'data')
-      .where({
-        id
-      })
-      .first();
-
+  private adaptDraft(row: CollectionEntryDraftTable | undefined) {
     if (!row) return null;
     const data = typeof row.data === 'string' ? JSON.parse(row.data) : row.data;
     return new CollectionEntryDraftModel(
@@ -95,6 +88,38 @@ export default class CollectionEntryDraftRepository extends Repository {
       row.updatedAt,
       data
     );
+  }
+
+  /**
+   * Fetches a Collection Entry Draft by ID without verifying its owning
+   * Collection. Callers must verify ownership, or use getDraftForCollection
+   * where possible.
+   * @param id Draft ID
+   */
+  async getDraft(id: string): Promise<CollectionEntryDraftModel | null> {
+    const row = await this.db<CollectionEntryDraftTable>(this.table)
+      .select('id', 'entryId', 'collectionId', 'createdAt', 'updatedAt', 'data')
+      .where({
+        id
+      })
+      .first();
+
+    return this.adaptDraft(row);
+  }
+
+  async getDraftForCollection(
+    id: string,
+    collectionId: string
+  ): Promise<CollectionEntryDraftModel | null> {
+    const row = await this.db<CollectionEntryDraftTable>(this.table)
+      .select('id', 'entryId', 'collectionId', 'createdAt', 'updatedAt', 'data')
+      .where({
+        id,
+        collectionId
+      })
+      .first();
+
+    return this.adaptDraft(row);
   }
 
   async create(draft: CollectionEntryDraftModel) {
@@ -110,7 +135,8 @@ export default class CollectionEntryDraftRepository extends Repository {
   }
 
   async update(draft: CollectionEntryDraftModel) {
-    if (!(await this.exists(draft.getId()))) {
+    const existing = await this.getDraftForCollection(draft.getId(), draft.getCollectionId());
+    if (!existing) {
       throw new NotFoundError('Collection Entry Draft not found');
     }
 
@@ -121,18 +147,21 @@ export default class CollectionEntryDraftRepository extends Repository {
         data: JSON.stringify(draft.getData()) as any
       })
       .where({
-        id: draft.getId()
+        id: draft.getId(),
+        collectionId: draft.getCollectionId()
       });
   }
 
-  async delete(id: string) {
-    if (!(await this.exists(id))) {
+  async delete(id: string, collectionId: string) {
+    const existing = await this.getDraftForCollection(id, collectionId);
+    if (!existing) {
       throw new NotFoundError('Collection Entry Draft not found');
     }
 
     await this.db<CollectionEntryDraftTable>(this.table)
       .where({
-        id
+        id,
+        collectionId
       })
       .delete();
   }

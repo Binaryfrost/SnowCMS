@@ -70,13 +70,15 @@ export default class CollectionEntryDraftService extends Service {
   }
 
   async getDraft(id: string, collectionId: string, websiteId: string) {
+    // The Collection must be loaded for input settings. Child rows have no
+    // websiteId column, so the Collection verifies the subtree.
     const collection = await this.collectionService.getCollection(collectionId);
     if (!collection || collection.websiteId !== websiteId) {
       throw new NotFoundError('Collection not found');
     }
 
-    const draft = await this.draftRepo.getDraft(id);
-    if (!draft || draft.getCollectionId() !== collectionId) {
+    const draft = await this.draftRepo.getDraftForCollection(id, collectionId);
+    if (!draft) {
       throw new NotFoundError('Draft not found');
     }
 
@@ -130,7 +132,9 @@ export default class CollectionEntryDraftService extends Service {
     await this.validateDataKeys(collectionId, data.data);
 
     if (existingEntryId) {
-      const entryExists = await this.collectionEntryService.entryExists(existingEntryId, collection.id, websiteId);
+      const entryExists = await this.collectionEntryService.entryExists(
+        existingEntryId, collection.id, websiteId
+      );
       if (!entryExists) {
         throw new NotFoundError('Collection Entry with that ID not found');
       }
@@ -160,6 +164,8 @@ export default class CollectionEntryDraftService extends Service {
     websiteId: string,
     data: CreateUpdateCollectionEntryDraftDTO
   ) {
+    // The Collection must be loaded for input settings and hook payloads.
+    // Child rows have no websiteId column, so the Collection verifies the subtree.
     const collection = await this.collectionService.getCollection(collectionId);
     if (!collection || collection.websiteId !== websiteId) {
       throw new NotFoundError('Collection not found');
@@ -167,8 +173,8 @@ export default class CollectionEntryDraftService extends Service {
 
     await this.validateDataKeys(collectionId, data.data);
 
-    const existing = await this.draftRepo.getDraft(draftId);
-    if (!existing || existing.getCollectionId() !== collectionId) {
+    const existing = await this.draftRepo.getDraftForCollection(draftId, collectionId);
+    if (!existing) {
       throw new NotFoundError('Collection Entry Draft not found');
     }
 
@@ -198,19 +204,21 @@ export default class CollectionEntryDraftService extends Service {
   }
 
   async delete(draftId: string, collectionId: string, websiteId: string) {
+    // The Collection must be loaded for hook payloads. Child rows have no
+    // websiteId column, so the Collection verifies the subtree.
     const collection = await this.collectionService.getCollection(collectionId);
     if (!collection || collection.websiteId !== websiteId) {
       throw new NotFoundError('Collection not found');
     }
 
-    const draft = await this.draftRepo.getDraft(draftId);
-    if (!draft || draft.getCollectionId() !== collectionId) {
+    const draft = await this.draftRepo.getDraftForCollection(draftId, collectionId);
+    if (!draft) {
       throw new NotFoundError('Draft not found');
     }
 
     const dto = this.adaptToDTO(draft);
     await this.callHook('beforeCollectionEntryDraftDeleteHook', { collectionEntryDraft: dto });
-    await this.draftRepo.delete(draftId);
+    await this.draftRepo.delete(draftId, collectionId);
     await this.callHook('afterCollectionEntryDraftDeleteHook', { collectionEntryDraft: dto });
   }
 

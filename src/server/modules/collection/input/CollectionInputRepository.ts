@@ -44,7 +44,11 @@ export default class CollectionInputRepository extends Repository {
       .where('collectionId', collectionId)
       .orderBy('order', 'asc');
 
-    return results.map((result) => new CollectionInputModel(
+    return results.map((result) => this.adaptInput(result));
+  }
+
+  private adaptInput(result: CollectionInputTable) {
+    return new CollectionInputModel(
       result.id,
       result.collectionId,
       result.input,
@@ -54,9 +58,15 @@ export default class CollectionInputRepository extends Repository {
       Boolean(result.required),
       this.parseInputConfig(result.inputConfig),
       result.order
-    ));
+    );
   }
 
+  /**
+   * Fetches a Collection Input by ID without verifying its owning Collection.
+   * Callers must verify ownership, or use getCollectionInputForCollection where
+   * possible.
+   * @param id Input ID
+   */
   async getCollectionInput(id: string) {
     const result = await this.db<CollectionInputTable>(this.table)
       .select(
@@ -80,17 +90,33 @@ export default class CollectionInputRepository extends Repository {
       throw new NotFoundError('Collection Input not found');
     }
 
-    return new CollectionInputModel(
-      result.id,
-      result.collectionId,
-      result.input,
-      result.name,
-      result.fieldName,
-      result.description,
-      Boolean(result.required),
-      this.parseInputConfig(result.inputConfig),
-      result.order
-    );
+    return this.adaptInput(result);
+  }
+
+  async getCollectionInputForCollection(id: string, collectionId: string) {
+    const result = await this.db<CollectionInputTable>(this.table)
+      .select(
+        'id',
+        'collectionId',
+        'name',
+        'description',
+        'fieldName',
+        'input',
+        'inputConfig',
+        'required',
+        'order'
+      )
+      .where({
+        id,
+        collectionId
+      })
+      .first();
+
+    if (!result) {
+      throw new NotFoundError('Collection Input not found');
+    }
+
+    return this.adaptInput(result);
   }
 
   async create(input: CollectionInputModelWithoutOrder) {
@@ -124,9 +150,7 @@ export default class CollectionInputRepository extends Repository {
   }
 
   async update(input: CollectionInputModelWithoutOrder) {
-    if (!(await this.exists(input.getId()))) {
-      throw new NotFoundError('Collection Input not found');
-    }
+    await this.getCollectionInputForCollection(input.getId(), input.getCollectionId());
 
     // Order intentionally excluded from update. Use reorder() method instead.
     const updateData: Partial<CollectionInputTable> = {
@@ -140,7 +164,8 @@ export default class CollectionInputRepository extends Repository {
 
     await this.db<CollectionInputTable>(this.table)
       .where({
-        id: input.getId()
+        id: input.getId(),
+        collectionId: input.getCollectionId()
       })
       .update(updateData);
   }
@@ -149,7 +174,8 @@ export default class CollectionInputRepository extends Repository {
     const oldPositionResult = await this.db<CollectionInputTable>(this.table)
       .select('order')
       .where({
-        id: inputId
+        id: inputId,
+        collectionId
       })
       .first();
 
@@ -187,15 +213,13 @@ export default class CollectionInputRepository extends Repository {
         order: newPosition
       })
       .where({
-        id: inputId
+        id: inputId,
+        collectionId
       });
   }
 
   /**
-   * Deletes a Collection Input and reorders remaining Collection Inputs
-   * consecutively. The calling method should first unset the Collection
-   * title and/or slug if referencing the deleted Collection Input.
-   * @param id Input ID
+   * Deletes all Collection Inputs for a Collection.
    * @param collectionId Collection ID
    */
   async deleteAllForCollection(collectionId: string) {
@@ -213,8 +237,15 @@ export default class CollectionInputRepository extends Repository {
       .delete();
   }
 
+  /**
+   * Deletes a Collection Input and reorders remaining Collection Inputs
+   * consecutively. The calling method should first unset the Collection
+   * title and/or slug if referencing the deleted Collection Input.
+   * @param id Input ID
+   * @param collectionId Collection ID
+   */
   async delete(id: string, collectionId: string) {
-    const input = await this.getCollectionInput(id);
+    const input = await this.getCollectionInputForCollection(id, collectionId);
 
     await this.db<CollectionInputTable>('collection_inputs')
       .decrement('order', 1)
@@ -231,7 +262,8 @@ export default class CollectionInputRepository extends Repository {
 
     await this.db<CollectionInputTable>(this.table)
       .where({
-        id
+        id,
+        collectionId
       })
       .delete();
   }

@@ -45,15 +45,9 @@ export default class CollectionRepository extends Repository {
     );
   }
 
-  async getCollection(collectionId: string) {
-    const query = await this.db<CollectionsTable>(this.table)
-      .first('id', 'websiteId', 'name', 'callHook', 'title', 'slug', 'backdatingEnabled')
-      .where({
-        id: collectionId
-      });
-
-    if (!query) return null;
-    const { id, websiteId, name, callHook, title, slug, backdatingEnabled } = query;
+  private adaptCollection(row: CollectionsTable | undefined) {
+    if (!row) return null;
+    const { id, websiteId, name, callHook, title, slug, backdatingEnabled } = row;
     return new CollectionModel(
       id,
       websiteId,
@@ -63,6 +57,32 @@ export default class CollectionRepository extends Repository {
       slug,
       Boolean(backdatingEnabled)
     );
+  }
+
+  /**
+   * Fetches a Collection by ID without verifying its owning website. Callers must
+   * verify website ownership, or use getCollectionForWebsite where possible.
+   * @param collectionId Collection ID
+   */
+  async getCollection(collectionId: string) {
+    const query = await this.db<CollectionsTable>(this.table)
+      .first('id', 'websiteId', 'name', 'callHook', 'title', 'slug', 'backdatingEnabled')
+      .where({
+        id: collectionId
+      });
+
+    return this.adaptCollection(query);
+  }
+
+  async getCollectionForWebsite(collectionId: string, websiteId: string) {
+    const query = await this.db<CollectionsTable>(this.table)
+      .first('id', 'websiteId', 'name', 'callHook', 'title', 'slug', 'backdatingEnabled')
+      .where({
+        id: collectionId,
+        websiteId
+      });
+
+    return this.adaptCollection(query);
   }
 
   async create(collection: CollectionModel) {
@@ -79,7 +99,10 @@ export default class CollectionRepository extends Repository {
   }
 
   async update(collection: CollectionModel) {
-    if (!(await this.exists(collection.getId()))) {
+    const existing = await this.getCollectionForWebsite(
+      collection.getId(), collection.getWebsiteId()
+    );
+    if (!existing) {
       throw new NotFoundError('Collection not found');
     }
 
@@ -94,7 +117,8 @@ export default class CollectionRepository extends Repository {
     await this.db<CollectionsTable>(this.table)
       .update(updateData)
       .where({
-        id: collection.getId()
+        id: collection.getId(),
+        websiteId: collection.getWebsiteId()
       });
   }
 
@@ -132,15 +156,21 @@ export default class CollectionRepository extends Repository {
       });
   }
 
-  async delete(id: string) {
-    if (!(await this.exists(id))) {
+  async delete(id: string, websiteId: string) {
+    const existing = await this.getCollectionForWebsite(id, websiteId);
+    if (!existing) {
       throw new NotFoundError('Collection not found');
     }
 
-    await this.db<CollectionsTable>(this.table)
+    const deleted = await this.db<CollectionsTable>(this.table)
       .where({
-        id
+        id,
+        websiteId
       })
       .delete();
+
+    if (deleted === 0) {
+      throw new NotFoundError('Collection not found');
+    }
   }
 }

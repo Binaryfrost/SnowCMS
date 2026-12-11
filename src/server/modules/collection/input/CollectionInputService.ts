@@ -60,10 +60,9 @@ export default class CollectionInputService extends Service {
   }
 
   async getCollectionInput(id: string, collectionId?: string) {
-    const input = await this.collectionInputRepo.getCollectionInput(id);
-    if (collectionId && input.getCollectionId() !== collectionId) {
-      throw new NotFoundError('Collection Input not found');
-    }
+    const input = collectionId ?
+      await this.collectionInputRepo.getCollectionInputForCollection(id, collectionId) :
+      await this.collectionInputRepo.getCollectionInput(id);
     return this.adaptInput(input);
   }
 
@@ -119,6 +118,8 @@ export default class CollectionInputService extends Service {
     websiteId: string,
     req: CollectionRequestContext
   ) {
+    // The Collection must be loaded for input settings. Child rows have no
+    // websiteId column, so the Collection verifies the subtree.
     const collection = await this.collectionService.getCollection(collectionId);
     if (!collection || collection.websiteId !== websiteId) {
       throw new NotFoundError('Collection not found');
@@ -173,15 +174,14 @@ export default class CollectionInputService extends Service {
     websiteId: string,
     req: CollectionRequestContext
   ) {
+    // The Collection must be loaded for input settings and hook payloads.
+    // Child rows have no websiteId column, so the Collection verifies the subtree.
     const collection = await this.collectionService.getCollection(collectionId);
     if (!collection || collection.websiteId !== websiteId) {
       throw new NotFoundError('Collection not found');
     }
 
-    const existing = await this.collectionInputRepo.getCollectionInput(inputId);
-    if (existing.getCollectionId() !== collectionId) {
-      throw new NotFoundError('Collection Input not found');
-    }
+    await this.collectionInputRepo.getCollectionInputForCollection(inputId, collectionId);
 
     const mergedConfig = await this.getMergedSettingsIfInputAllowed(
       collectionInput.input,
@@ -226,29 +226,29 @@ export default class CollectionInputService extends Service {
     websiteId: string,
     newPosition: number
   ) {
+    // The Collection must be loaded to verify the subtree; child rows have no
+    // websiteId column.
     const collection = await this.collectionService.getCollection(collectionId);
     if (!collection || collection.websiteId !== websiteId) {
       throw new NotFoundError('Collection not found');
     }
 
-    const input = await this.collectionInputRepo.getCollectionInput(inputId);
-    if (input.getCollectionId() !== collectionId) {
-      throw new NotFoundError('Collection Input not found');
-    }
+    await this.collectionInputRepo.getCollectionInputForCollection(inputId, collectionId);
 
     await this.collectionInputRepo.reorder(inputId, collectionId, newPosition);
   }
 
   async delete(inputId: string, collectionId: string, websiteId: string) {
+    // The Collection must be loaded for hook payloads. Child rows have no
+    // websiteId column, so the Collection verifies the subtree.
     const collection = await this.collectionService.getCollection(collectionId);
     if (!collection || collection.websiteId !== websiteId) {
       throw new NotFoundError('Collection not found');
     }
 
-    const input = await this.collectionInputRepo.getCollectionInput(inputId);
-    if (input.getCollectionId() !== collectionId) {
-      throw new NotFoundError('Collection Input not found');
-    }
+    const input = await this.collectionInputRepo.getCollectionInputForCollection(
+      inputId, collectionId
+    );
     const dto = this.adaptInput(input);
 
     await this.callHook('beforeCollectionInputDeleteHook', { collectionInput: dto });

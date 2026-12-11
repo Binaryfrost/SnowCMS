@@ -96,17 +96,14 @@ export default class CollectionEntryService extends Service {
     collectionId: string,
     websiteId: string,
   ) {
+    // The Collection must be loaded to verify the subtree; child rows have no
+    // websiteId column.
     const collection = await this.collectionService.getCollection(collectionId);
     if (!collection || collection.websiteId !== websiteId) {
       return false;
     }
 
-    const entry = await this.collectionEntryRepo.getEntry(id);
-    if (!entry || entry.getCollectionId() !== collectionId) {
-      return false;
-    }
-
-    return true;
+    return !!(await this.collectionEntryRepo.getEntryForCollection(id, collectionId));
   }
 
   async getEntry(
@@ -116,13 +113,15 @@ export default class CollectionEntryService extends Service {
     req: CollectionRequestContext,
     render: boolean
   ) {
+    // The Collection must be loaded for rendering. Child rows have no
+    // websiteId column, so the Collection verifies the subtree.
     const collection = await this.collectionService.getCollection(collectionId);
     if (!collection || collection.websiteId !== websiteId) {
       throw new NotFoundError('Collection not found');
     }
 
-    const entry = await this.collectionEntryRepo.getEntry(id);
-    if (!entry || entry.getCollectionId() !== collectionId) {
+    const entry = await this.collectionEntryRepo.getEntryForCollection(id, collectionId);
+    if (!entry) {
       throw new NotFoundError('Collection Entry not found');
     }
 
@@ -293,7 +292,9 @@ export default class CollectionEntryService extends Service {
       }
     }
 
-    const existingEntry = await this.collectionEntryRepo.getEntry(entryId);
+    const existingEntry = await this.collectionEntryRepo.getEntryForCollection(
+      entryId, collectionId
+    );
 
     if (!existingEntry && backdatedCreatedAt) {
       if (!collection.backdatingEnabled) {
@@ -399,13 +400,15 @@ export default class CollectionEntryService extends Service {
     data: CreateUpdateCollectionEntryDTO,
     req: CollectionRequestContext
   ) {
+    // The Collection must be loaded for hook payloads. Child rows have no
+    // websiteId column, so the Collection verifies the subtree.
     const collection = await this.collectionService.getCollection(collectionId);
     if (!collection || collection.websiteId !== websiteId) {
       throw new NotFoundError('Collection not found');
     }
 
-    const existing = await this.collectionEntryRepo.getEntry(entryId);
-    if (!existing || existing.getCollectionId() !== collectionId) {
+    const existing = await this.collectionEntryRepo.getEntryForCollection(entryId, collectionId);
+    if (!existing) {
       throw new NotFoundError('Collection Entry not found');
     }
 
@@ -431,13 +434,15 @@ export default class CollectionEntryService extends Service {
   }
 
   async delete(entryId: string, collectionId: string, websiteId: string) {
+    // The Collection must be loaded for hook payloads. Child rows have no
+    // websiteId column, so the Collection verifies the subtree.
     const collection = await this.collectionService.getCollection(collectionId);
     if (!collection || collection.websiteId !== websiteId) {
       throw new NotFoundError('Collection not found');
     }
 
-    const existing = await this.collectionEntryRepo.getEntry(entryId);
-    if (!existing || existing.getCollectionId() !== collectionId) {
+    const existing = await this.collectionEntryRepo.getEntryForCollection(entryId, collectionId);
+    if (!existing) {
       throw new NotFoundError('Collection Entry not found');
     }
 
@@ -451,7 +456,7 @@ export default class CollectionEntryService extends Service {
       const collectionEntryDraftRepo = this.collectionEntryDraftRepo.withTransaction(trx);
 
       await collectionEntryDraftRepo.deleteByEntryId(entryId);
-      await collectionEntryRepo.delete(entryId);
+      await collectionEntryRepo.delete(entryId, collectionId);
     });
 
     await this.callHook('afterCollectionEntryDeleteHook', { collectionEntry: payload });

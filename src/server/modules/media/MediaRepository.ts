@@ -87,6 +87,25 @@ export default class MediaRepository extends Repository {
     );
   }
 
+  private adaptMedia(row: MediaTable | undefined) {
+    if (!row) return null;
+    return new MediaModel(
+      row.id,
+      row.websiteId,
+      row.origFileName,
+      row.fileName,
+      row.fileSize,
+      row.fileType,
+      row.timestamp,
+      row.thumbName
+    );
+  }
+
+  /**
+   * Fetches Media by ID without verifying its owning website. Callers must
+   * verify website ownership, or use getMediaForWebsite where possible.
+   * @param id Media ID
+   */
   async getMediaById(id: string): Promise<MediaModel | null> {
     const query = await this.db<MediaTable>(this.table)
       .first(
@@ -103,26 +122,27 @@ export default class MediaRepository extends Repository {
         id
       });
 
-    if (!query) return null;
-    const {
-      websiteId,
-      origFileName,
-      fileName,
-      fileSize,
-      fileType,
-      thumbName,
-      timestamp
-    } = query;
-    return new MediaModel(
-      id,
-      websiteId,
-      origFileName,
-      fileName,
-      fileSize,
-      fileType,
-      timestamp,
-      thumbName
-    );
+    return this.adaptMedia(query);
+  }
+
+  async getMediaForWebsite(id: string, websiteId: string): Promise<MediaModel | null> {
+    const query = await this.db<MediaTable>(this.table)
+      .first(
+        'id',
+        'websiteId',
+        'origFileName',
+        'fileName',
+        'fileSize',
+        'fileType',
+        'thumbName',
+        'timestamp'
+      )
+      .where({
+        id,
+        websiteId
+      });
+
+    return this.adaptMedia(query);
   }
 
   async getUsedStorage(websiteId: string) {
@@ -165,15 +185,21 @@ export default class MediaRepository extends Repository {
       });
   }
 
-  async deleteMedia(id: string) {
-    if (!(await this.exists(id))) {
+  async deleteMedia(id: string, websiteId: string) {
+    const existing = await this.getMediaForWebsite(id, websiteId);
+    if (!existing) {
       throw new NotFoundError('Media not found');
     }
 
-    await this.db<MediaTable>(this.table)
+    const deleted = await this.db<MediaTable>(this.table)
       .where({
-        id
+        id,
+        websiteId
       })
       .delete();
+
+    if (deleted === 0) {
+      throw new NotFoundError('Media not found');
+    }
   }
 }
