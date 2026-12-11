@@ -43,6 +43,8 @@ export default class CollectionEntryDraftService extends Service {
     entryId?: string,
     opts?: { limit?: number, page?: number, sort?: 'asc' | 'desc' }
   ) {
+    // The Collection must be loaded to verify the subtree; child rows have no
+    // websiteId column.
     const collection = await this.collectionService.getCollection(collectionId);
     if (!collection || collection.websiteId !== websiteId) {
       throw new NotFoundError('Collection not found');
@@ -124,6 +126,8 @@ export default class CollectionEntryDraftService extends Service {
     data: CreateUpdateCollectionEntryDraftDTO,
     existingEntryId?: string
   ) {
+    // The Collection must be loaded for input settings and hook payloads.
+    // Child rows have no websiteId column, so the Collection verifies the subtree.
     const collection = await this.collectionService.getCollection(collectionId);
     if (!collection || collection.websiteId !== websiteId) {
       throw new NotFoundError('Collection not found');

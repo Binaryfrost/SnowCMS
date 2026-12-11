@@ -93,7 +93,10 @@ export default class CollectionInputRepository extends Repository {
     return this.adaptInput(result);
   }
 
-  async getCollectionInputForCollection(id: string, collectionId: string) {
+  async getCollectionInputForCollection(
+    id: string,
+    collectionId: string
+  ): Promise<CollectionInputModel | null> {
     const result = await this.db<CollectionInputTable>(this.table)
       .select(
         'id',
@@ -112,10 +115,7 @@ export default class CollectionInputRepository extends Repository {
       })
       .first();
 
-    if (!result) {
-      throw new NotFoundError('Collection Input not found');
-    }
-
+    if (!result) return null;
     return this.adaptInput(result);
   }
 
@@ -150,8 +150,6 @@ export default class CollectionInputRepository extends Repository {
   }
 
   async update(input: CollectionInputModelWithoutOrder) {
-    await this.getCollectionInputForCollection(input.getId(), input.getCollectionId());
-
     // Order intentionally excluded from update. Use reorder() method instead.
     const updateData: Partial<CollectionInputTable> = {
       name: input.getName(),
@@ -162,12 +160,16 @@ export default class CollectionInputRepository extends Repository {
       required: input.isRequired()
     };
 
-    await this.db<CollectionInputTable>(this.table)
+    const updated = await this.db<CollectionInputTable>(this.table)
       .where({
         id: input.getId(),
         collectionId: input.getCollectionId()
       })
       .update(updateData);
+
+    if (updated === 0) {
+      throw new NotFoundError('Collection Input not found');
+    }
   }
 
   async reorder(inputId: string, collectionId: string, newPosition: number) {
@@ -207,7 +209,7 @@ export default class CollectionInputRepository extends Repository {
         .andWhere('order', '<=', oldPosition);
     }
 
-    await this.db<CollectionInputTable>()
+    const updated = await this.db<CollectionInputTable>()
       .table(this.table)
       .update({
         order: newPosition
@@ -216,6 +218,10 @@ export default class CollectionInputRepository extends Repository {
         id: inputId,
         collectionId
       });
+
+    if (updated === 0) {
+      throw new NotFoundError('Collection Input not found');
+    }
   }
 
   /**
@@ -246,6 +252,9 @@ export default class CollectionInputRepository extends Repository {
    */
   async delete(id: string, collectionId: string) {
     const input = await this.getCollectionInputForCollection(id, collectionId);
+    if (!input) {
+      throw new NotFoundError('Collection Input not found');
+    }
 
     await this.db<CollectionInputTable>('collection_inputs')
       .decrement('order', 1)
@@ -260,11 +269,15 @@ export default class CollectionInputRepository extends Repository {
       })
       .delete();
 
-    await this.db<CollectionInputTable>(this.table)
+    const deleted = await this.db<CollectionInputTable>(this.table)
       .where({
         id,
         collectionId
       })
       .delete();
+
+    if (deleted === 0) {
+      throw new NotFoundError('Collection Input not found');
+    }
   }
 }

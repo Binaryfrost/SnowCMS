@@ -47,6 +47,8 @@ export default class CollectionInputService extends Service {
 
   async getAllCollectionInputs(collectionId: string, websiteId?: string) {
     if (websiteId) {
+      // The Collection must be loaded to verify the subtree; child rows have no
+      // websiteId column.
       const collection = await this.collectionService.getCollection(collectionId);
       if (!collection || collection.websiteId !== websiteId) {
         throw new NotFoundError('Collection not found');
@@ -63,6 +65,9 @@ export default class CollectionInputService extends Service {
     const input = collectionId ?
       await this.collectionInputRepo.getCollectionInputForCollection(id, collectionId) :
       await this.collectionInputRepo.getCollectionInput(id);
+    if (!input) {
+      throw new NotFoundError('Collection Input not found');
+    }
     return this.adaptInput(input);
   }
 
@@ -181,7 +186,12 @@ export default class CollectionInputService extends Service {
       throw new NotFoundError('Collection not found');
     }
 
-    await this.collectionInputRepo.getCollectionInputForCollection(inputId, collectionId);
+    const existing = await this.collectionInputRepo.getCollectionInputForCollection(
+      inputId, collectionId
+    );
+    if (!existing) {
+      throw new NotFoundError('Collection Input not found');
+    }
 
     const mergedConfig = await this.getMergedSettingsIfInputAllowed(
       collectionInput.input,
@@ -233,8 +243,6 @@ export default class CollectionInputService extends Service {
       throw new NotFoundError('Collection not found');
     }
 
-    await this.collectionInputRepo.getCollectionInputForCollection(inputId, collectionId);
-
     await this.collectionInputRepo.reorder(inputId, collectionId, newPosition);
   }
 
@@ -249,6 +257,9 @@ export default class CollectionInputService extends Service {
     const input = await this.collectionInputRepo.getCollectionInputForCollection(
       inputId, collectionId
     );
+    if (!input) {
+      throw new NotFoundError('Collection Input not found');
+    }
     const dto = this.adaptInput(input);
 
     await this.callHook('beforeCollectionInputDeleteHook', { collectionInput: dto });

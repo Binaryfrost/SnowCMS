@@ -99,13 +99,6 @@ export default class CollectionRepository extends Repository {
   }
 
   async update(collection: CollectionModel) {
-    const existing = await this.getCollectionForWebsite(
-      collection.getId(), collection.getWebsiteId()
-    );
-    if (!existing) {
-      throw new NotFoundError('Collection not found');
-    }
-
     const updateData: Partial<CollectionsTable> = {
       name: collection.getName(),
       callHook: collection.shouldCallHook(),
@@ -114,12 +107,16 @@ export default class CollectionRepository extends Repository {
       backdatingEnabled: collection.isBackdatingEnabled()
     };
 
-    await this.db<CollectionsTable>(this.table)
+    const updated = await this.db<CollectionsTable>(this.table)
       .update(updateData)
       .where({
         id: collection.getId(),
         websiteId: collection.getWebsiteId()
       });
+
+    if (updated === 0) {
+      throw new NotFoundError('Collection not found');
+    }
   }
 
   async removeInputReferences(inputId: string) {
@@ -157,11 +154,6 @@ export default class CollectionRepository extends Repository {
   }
 
   async delete(id: string, websiteId: string) {
-    const existing = await this.getCollectionForWebsite(id, websiteId);
-    if (!existing) {
-      throw new NotFoundError('Collection not found');
-    }
-
     const deleted = await this.db<CollectionsTable>(this.table)
       .where({
         id,

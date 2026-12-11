@@ -293,12 +293,16 @@ export default class MediaService extends Service implements IMediaService {
       media.getThumbName() && this.generateMediaUrlPath(websiteId, media.getThumbName()!)
     ].filter(Boolean);
 
-    await Promise.all(
-      toDelete.map((file) => this.s3.deleteFile(file!))
-    );
-
     await this.mediaRepo.deleteMedia(id, websiteId);
     await this.callHook('afterMediaDeleteHook', { media: dto });
+
+    try {
+      await Promise.all(
+        toDelete.map((file) => this.s3.deleteFile(file!))
+      );
+    } catch (e) {
+      console.warn(`Failed to delete media files for media ${id}: ${e}`);
+    }
   }
 
   async deleteAllMediaFilesForWebsite(websiteId: string) {

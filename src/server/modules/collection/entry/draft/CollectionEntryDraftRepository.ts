@@ -135,12 +135,7 @@ export default class CollectionEntryDraftRepository extends Repository {
   }
 
   async update(draft: CollectionEntryDraftModel) {
-    const existing = await this.getDraftForCollection(draft.getId(), draft.getCollectionId());
-    if (!existing) {
-      throw new NotFoundError('Collection Entry Draft not found');
-    }
-
-    await this.db<CollectionEntryDraftTable>(this.table)
+    const updated = await this.db<CollectionEntryDraftTable>(this.table)
       .update({
         entryId: draft.getEntryId(),
         updatedAt: draft.getUpdatedAt(),
@@ -150,20 +145,23 @@ export default class CollectionEntryDraftRepository extends Repository {
         id: draft.getId(),
         collectionId: draft.getCollectionId()
       });
+
+    if (updated === 0) {
+      throw new NotFoundError('Collection Entry Draft not found');
+    }
   }
 
   async delete(id: string, collectionId: string) {
-    const existing = await this.getDraftForCollection(id, collectionId);
-    if (!existing) {
-      throw new NotFoundError('Collection Entry Draft not found');
-    }
-
-    await this.db<CollectionEntryDraftTable>(this.table)
+    const deleted = await this.db<CollectionEntryDraftTable>(this.table)
       .where({
         id,
         collectionId
       })
       .delete();
+
+    if (deleted === 0) {
+      throw new NotFoundError('Collection Entry Draft not found');
+    }
   }
 
   async deleteByEntryId(entryId: string) {

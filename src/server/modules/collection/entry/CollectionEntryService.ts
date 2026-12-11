@@ -68,6 +68,8 @@ export default class CollectionEntryService extends Service {
     search?: string,
     opts?: { limit?: number, page?: number, sort?: 'asc' | 'desc' }
   ) {
+    // The Collection must be loaded to verify the subtree; child rows have no
+    // websiteId column.
     const collection = await this.collectionService.getCollection(collectionId);
     if (!collection || collection.websiteId !== websiteId) {
       throw new NotFoundError('Collection not found');
@@ -148,6 +150,8 @@ export default class CollectionEntryService extends Service {
     req: CollectionRequestContext,
     render: boolean
   ) {
+    // The Collection must be loaded for slug lookup; child rows have no
+    // websiteId column, so the Collection verifies the subtree.
     const collection = await this.collectionService.getCollection(collectionId);
     if (!collection || collection.websiteId !== websiteId) {
       throw new NotFoundError('Collection not found');
@@ -364,6 +368,8 @@ export default class CollectionEntryService extends Service {
     backdatedCreatedAt: string | undefined,
     req: CollectionRequestContext
   ) {
+    // The Collection must be loaded for input settings and hook payloads.
+    // Child rows have no websiteId column, so the Collection verifies the subtree.
     const collection = await this.collectionService.getCollection(collectionId);
     if (!collection || collection.websiteId !== websiteId) {
       throw new NotFoundError('Collection not found');

@@ -186,11 +186,6 @@ export default class MediaRepository extends Repository {
   }
 
   async deleteMedia(id: string, websiteId: string) {
-    const existing = await this.getMediaForWebsite(id, websiteId);
-    if (!existing) {
-      throw new NotFoundError('Media not found');
-    }
-
     const deleted = await this.db<MediaTable>(this.table)
       .where({
         id,

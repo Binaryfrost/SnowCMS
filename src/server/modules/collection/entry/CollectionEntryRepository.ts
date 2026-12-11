@@ -173,13 +173,8 @@ export default class CollectionEntryRepository extends Repository {
   }
 
   async update(entry: CollectionEntryModel, inputs: CollectionEntryInputModel[]) {
-    const existing = await this.getEntryForCollection(entry.getId(), entry.getCollectionId());
-    if (!existing) {
-      throw new NotFoundError('Collection Entry not found');
-    }
-
     await this.db.transaction(async (trx) => {
-      await trx<CollectionEntryTable>(this.table)
+      const updated = await trx<CollectionEntryTable>(this.table)
         .update({
           updatedAt: entry.getUpdatedAt()
         })
@@ -187,6 +182,10 @@ export default class CollectionEntryRepository extends Repository {
           id: entry.getId(),
           collectionId: entry.getCollectionId()
         });
+
+      if (updated === 0) {
+        throw new NotFoundError('Collection Entry not found');
+      }
 
       await trx<CollectionEntryInputTable>('collection_entry_inputs')
         .insert(inputs.map((input) => ({
@@ -200,23 +199,22 @@ export default class CollectionEntryRepository extends Repository {
   }
 
   async delete(id: string, collectionId: string) {
-    const existing = await this.getEntryForCollection(id, collectionId);
-    if (!existing) {
-      throw new NotFoundError('Collection Entry not found');
-    }
-
     await this.db<CollectionEntryInputTable>('collection_entry_inputs')
       .where({
         entryId: id
       })
       .delete();
 
-    await this.db<CollectionEntryTable>(this.table)
+    const deleted = await this.db<CollectionEntryTable>(this.table)
       .where({
         id,
         collectionId
       })
       .delete();
+
+    if (deleted === 0) {
+      throw new NotFoundError('Collection Entry not found');
+    }
   }
 
   async deleteAllForCollection(collectionId: string) {
