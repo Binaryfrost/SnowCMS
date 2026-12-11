@@ -199,22 +199,24 @@ export default class CollectionEntryRepository extends Repository {
   }
 
   async delete(id: string, collectionId: string) {
-    await this.db<CollectionEntryInputTable>('collection_entry_inputs')
-      .where({
-        entryId: id
-      })
-      .delete();
+    await this.db.transaction(async (trx) => {
+      await trx<CollectionEntryInputTable>('collection_entry_inputs')
+        .where({
+          entryId: id
+        })
+        .delete();
 
-    const deleted = await this.db<CollectionEntryTable>(this.table)
-      .where({
-        id,
-        collectionId
-      })
-      .delete();
+      const deleted = await trx<CollectionEntryTable>(this.table)
+        .where({
+          id,
+          collectionId
+        })
+        .delete();
 
-    if (deleted === 0) {
-      throw new NotFoundError('Collection Entry not found');
-    }
+      if (deleted === 0) {
+        throw new NotFoundError('Collection Entry not found');
+      }
+    });
   }
 
   async deleteAllForCollection(collectionId: string) {
