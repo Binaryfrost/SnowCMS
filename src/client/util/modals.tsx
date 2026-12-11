@@ -3,14 +3,15 @@ import { ActionIcon, Box, Button, Group, Paper, Stack, Text } from '@mantine/cor
 import { modals } from '@mantine/modals';
 import { notifications } from '@mantine/notifications';
 import { IconPlus } from '@tabler/icons-react';
+import { OpenConfirmModal } from '@mantine/modals/lib/context';
+import DeleteResponseDTO from '@binaryfrost/snowcms-client/dto/DeleteResponseDTO';
+import type WebsiteDTO from '@binaryfrost/snowcms-client/dto/website/WebsiteDTO';
+import type CollectionDTO from '@binaryfrost/snowcms-client/dto/collection/CollectionDTO';
 import ShortUuid, { shortenUuid } from '../components/ShortUuid';
-import { del } from './api';
+import { deleteDTO } from './api';
 import InputRegistry, { Input } from '../../common/InputRegistry';
 import IconButton from '../components/IconButton';
-import type { Website } from '../../common/types/Website';
-import type { Collection } from '../../common/types/Collection';
 import SelectMedia, { SelectMediaProps } from '../components/SelectMedia';
-import { OpenConfirmModal } from '@mantine/modals/lib/context';
 
 export interface DeleteModalOpts {
   url: string
@@ -37,7 +38,7 @@ function DeleteModal(props: DeleteModalOpts) {
           onClick={() => modals.close(DELETE_MODAL_ID)}>Cancel</Button>
         <Button color="red" loading={submitting} onClick={() => {
           setSubmitting(true);
-          del(props.url).then((resp) => {
+          deleteDTO(props.url, DeleteResponseDTO).then((resp) => {
             if (resp.status !== 200) {
               throw new Error(resp.body.error);
             }
@@ -74,8 +75,8 @@ export function showDeleteModal(opts: DeleteModalOpts) {
 }
 
 interface AddInputModalOpts {
-  website: Website
-  collection: Collection
+  website: WebsiteDTO
+  collection: CollectionDTO
   addInput: (input: Input<any>) => void
 }
 
@@ -126,8 +127,8 @@ export function showSelectMediaModal({ ...props }: SelectMediaProps) {
 export enum BlockingConfirmModalResult {
   CONFIRM,
   CANCEL
-};
-export function showBlockingConfirmModal({ ... props }: Omit<OpenConfirmModal, 'onCancel' | 'onConfirm'>) {
+}
+export function showBlockingConfirmModal({ ...props }: Omit<OpenConfirmModal, 'onCancel' | 'onConfirm'>) {
   return new Promise((resolve) => {
     modals.openConfirmModal({
       ...props,

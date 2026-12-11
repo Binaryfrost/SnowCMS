@@ -6,11 +6,27 @@
     "target": "es2022",
     "allowJs": true,
     "moduleResolution": "node",
+    "baseUrl": ".",
+    "paths": {
+      "@binaryfrost/snowcms": [
+        "src/lib/index.ts"
+      ],
+      "@binaryfrost/snowcms/server": [
+        "src/lib/server.ts"
+      ],
+      "@binaryfrost/snowcms-client": [
+        "src/lib/client/index"
+      ],
+      "@binaryfrost/snowcms-client/*": [
+        "src/lib/client/*"
+      ]
+    },
     "esModuleInterop": true,
     "allowUmdGlobalAccess": true
   },
   "exclude": [
     "./test/test-website-cms/data",
-    "./test/test-website-cms/dist"
+    "./test/test-website-cms/dist",
+    "./src/server/routes"
   ]
 }

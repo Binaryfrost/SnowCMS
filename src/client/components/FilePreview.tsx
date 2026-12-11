@@ -1,14 +1,14 @@
 import type { ReactNode } from 'react';
 import { ActionIcon, Group, Image, Paper, Stack, Text, Tooltip, useComputedColorScheme } from '@mantine/core';
 import { IconDownload, IconEye, IconFile } from '@tabler/icons-react';
+import type MediaWithUrlsDTO from '@binaryfrost/snowcms-client/dto/media/MediaWithUrlsDTO';
 import ShortUuid from './ShortUuid';
 import { bytesToReadableUnits } from '../util/media';
-import type { MediaWithUrls } from '../../common/types/Media';
 import IconButton from './IconButton';
 import GenericSkeleton, { GenericSkeletonProps } from './GenericSkeleton';
 
 interface Props {
-  file: MediaWithUrls
+  file: MediaWithUrlsDTO
   children?: ReactNode
 }
 
@@ -49,7 +49,7 @@ function FilePreview({ file, children }: Props) {
 }
 
 interface ViewButtonProps {
-  file: MediaWithUrls
+  file: MediaWithUrlsDTO
 }
 
 function ViewButton({ file }: ViewButtonProps) {

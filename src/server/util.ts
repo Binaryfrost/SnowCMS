@@ -8,6 +8,7 @@ import { ExpressError } from '../lib';
 import { db } from './database/db';
 import { SessionCookie } from './cookie';
 
+// TODO: Remove after upgrade to Express v5
 export function asyncRouteFix<T extends RequestHandler>(callback: T): RequestHandler {
   return (req, res, next) => {
     new Promise((resolve) => {
@@ -16,6 +17,7 @@ export function asyncRouteFix<T extends RequestHandler>(callback: T): RequestHan
   };
 }
 
+// TODO: Remove
 export function getAuthToken(req: Request) {
   const { authorization } = req.headers;
 
@@ -23,27 +25,27 @@ export function getAuthToken(req: Request) {
     if (!authorization.includes(':')) {
       return null;
     }
-  
+
     const authHeaderParts = authorization.split(' ');
     if (authHeaderParts.length < 2 || authHeaderParts[0] !== 'Bearer') {
       return null;
     }
-  
-    return authHeaderParts[1];
-  } else {
-    try {
-      const cookie = SessionCookie.get(req);
-      if (!cookie) return null;
 
-      return cookie.getData();
-    } catch(_) {
-      return null;
-    }
+    return authHeaderParts[1];
+  }
+  try {
+    const cookie = SessionCookie.get(req);
+    if (!cookie) return null;
+
+    return cookie.getData();
+  } catch (_) {
+    return null;
   }
 
   return null;
 }
 
+// TODO: Remove all following functions and replace all usages with EncryptionService
 export function secureRandomBytes(bytes: number = 32) {
   return crypto.randomBytes(bytes);
 }
@@ -69,6 +71,7 @@ export function secureEquals(a: string, b: string) {
   return crypto.timingSafeEqual(bufferA, bufferB);
 }
 
+// TODO: Move to utility service
 export function isNumber(num: string) {
   return num.match(/^[0-9]+$/);
 }
@@ -83,6 +86,7 @@ export function parseNumber(num: string, def: number) {
   return parseInt(num, 10);
 }
 
+// TODO: Remove pagination from this file
 type PaginationFunctionReturnType = Promise<{
   limit: number
   page: number
@@ -137,20 +141,21 @@ export function paginate<T extends Knex.QueryBuilder>(query: T,
     .offset((page - 1) * limit);
 }
 
+// TODO: Replace with TimeService
 let timezones: string[];
 export function getTimezones() {
   if (timezones) return timezones;
 
   const ALL_TIMEZONES = Object.keys(getAllTimezones())
-    .filter(e => e === 'Etc/UTC' || (e.includes('/') && !e.startsWith('Etc/')));
+    .filter((e) => e === 'Etc/UTC' || (e.includes('/') && !e.startsWith('Etc/')));
 
   timezones = ALL_TIMEZONES
-    .filter(e => {
+    .filter((e) => {
       if (IANAZone.isValidZone(e)) {
         return true;
       }
 
-      console.warn(`Unsupported timezone: ${e}`);  
+      console.warn(`Unsupported timezone: ${e}`);
     });
 
   console.log(`Loaded ${timezones.length}/${ALL_TIMEZONES.length} timezones`);

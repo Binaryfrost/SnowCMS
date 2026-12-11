@@ -1,21 +1,25 @@
+import WebsiteListDTO from '@binaryfrost/snowcms-client/dto/website/WebsiteListDTO';
 import { useEffect, useState } from 'react';
 import { ActionFunctionArgs, Form, useActionData, useParams } from 'react-router-dom';
 import { Alert, Button, Checkbox, Code, Group, LoadingOverlay, MultiSelect, Select, Stack, Text, TextInput } from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { modals } from '@mantine/modals';
 import { IconCircleCheck, IconExclamationCircle } from '@tabler/icons-react';
+import type ApiKeyDTO from '@binaryfrost/snowcms-client/dto/user/api-key/ApiKeyDTO';
+import UserDTO from '@binaryfrost/snowcms-client/dto/user/UserDTO';
+import type WebsiteDTO from '@binaryfrost/snowcms-client/dto/website/WebsiteDTO';
+import ResetApiKeyResponseDTO from '@binaryfrost/snowcms-client/dto/user/api-key/ResetApiKeyResponseDTO';
 import DataGetter from '../DataGetter';
-import type { ApiKeyWithWebsites, Role, UserWithWebsites } from '../../../common/types/User';
+import type { Role } from '../../../common/users';
 import FormSkeleton from '../FormSkeleton';
 import { ROLE_HIERARCHY } from '../../../common/users';
 import { shortenUuid } from '../ShortUuid';
-import { Website } from '../../../common/types/Website';
 import { formDataToObject, handleFormResponseNotification, onSubmit } from '../../util/form';
-import { HttpResponse, post } from '../../util/api';
+import { HttpResponse, postDTO } from '../../util/api';
 import CopyButton from '../CopyButton';
 
 interface Props {
-  apiKey?: ApiKeyWithWebsites
+  apiKey?: ApiKeyDTO
 }
 
 export default function ApiKeyForm({ apiKey }: Props) {
@@ -72,7 +76,7 @@ export default function ApiKeyForm({ apiKey }: Props) {
           </Group>
         </Alert>
       ) : (
-        <DataGetter<UserWithWebsites> url={`/api/accounts/${accountId}`}
+        <DataGetter<UserDTO> dto={UserDTO} url={`/api/accounts/${accountId}`}
           skeletonComponent={<FormSkeleton inputs={2} />}>
           {({ data: user }) => (
             <Form method="POST" onSubmit={(e) => onSubmit(e, form)}>
@@ -95,7 +99,7 @@ export default function ApiKeyForm({ apiKey }: Props) {
                   {...form.getInputProps('active', { type: 'checkbox' })} key={form.key('active')} />
 
                 {form.values.role !== 'ADMIN' && (
-                  <DataGetter.AllPages<Website> url="/api/websites" skeletonNum={1}>
+                  <DataGetter.AllPages<WebsiteDTO> dto={WebsiteListDTO} url="/api/websites" listKey="websites" skeletonNum={1}>
                     {(websites) => (
                       <MultiSelect label="Websites" name="websites" data={websites
                         .filter((w) => (user.role === 'ADMIN' ? true : user.websites.includes(w.id)))
@@ -126,8 +130,9 @@ export default function ApiKeyForm({ apiKey }: Props) {
                         onConfirm: async () => {
                           setResetting(true);
 
-                          const resp = await post(
-                            `/api/accounts/${accountId}/keys/${keyId}/reset`, {}
+                          const resp = await postDTO(
+                            `/api/accounts/${accountId}/keys/${keyId}/reset`,
+                            ResetApiKeyResponseDTO
                           );
                           handleFormResponseNotification(resp);
                           setResetting(false);

@@ -10,7 +10,8 @@ export default class SnowCMSClient extends BaseClient {
     return new PaginatedQueryClient(
       this,
       `/collections/${collection}/entries`,
-      opts
+      opts,
+      'entries'
     );
   }
 
@@ -21,3 +22,6 @@ export default class SnowCMSClient extends BaseClient {
     return Promise.all(entries.map((e) => this.getCollectionEntry(collection, e.id)));
   }
 }
+
+export * from './dto/index.js';
+export { PaginatedQueryClient } from './PaginatedQueryClient.js';

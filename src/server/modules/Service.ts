@@ -1,0 +1,33 @@
+import ReadOnlyDTO from '@binaryfrost/snowcms-client/dto/ReadOnlyDTO';
+import {
+  type BeforeWebsiteHookCalledHook,
+  callHook as callHookRegistry,
+  callHttpHook as callHttpHookRegistry,
+  Hooks
+} from '../plugins/hooks';
+import MvcObject from './MvcObject';
+import SecurityService from './common/SecurityService';
+import type { CollectionDTO, WebsiteDTO } from '@binaryfrost/snowcms-client';
+
+export default class Service extends MvcObject {
+  protected async callHook<K extends keyof Hooks>(name: K, data: Parameters<Hooks[K]>[0]) {
+    const payload = name.startsWith('after') ? ReadOnlyDTO(data as any) : data;
+    return callHookRegistry(name, payload as any);
+  }
+
+  protected async callHttpHook(
+    securityService: SecurityService,
+    website: WebsiteDTO,
+    collection: CollectionDTO,
+    reason: BeforeWebsiteHookCalledHook['reason']
+  ) {
+    if (!website.hook) return;
+    const safeUrlResult = await securityService.shouldBlockUrl(website.hook);
+    if (!safeUrlResult.safe) {
+      // Only log the hostname as the rest of the URL could contain sensitive information
+      console.log(`Webhook request to ${safeUrlResult.hostname || 'unparseable URL'} for website ${website.id} blocked by SSRF filter`);
+      return;
+    }
+    return callHttpHookRegistry(website, collection, reason);
+  }
+}
