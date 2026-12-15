@@ -66,6 +66,9 @@ export default class CookieService extends Service {
 
   async getDecryptedValue(data: string) {
     if (!this.encryption.isEncrypted(data)) return data;
-    return this.encryption.decrypt(JSON.parse(data));
+    const decoded: EncryptedData = JSON.parse(
+      Buffer.from(data, 'base64').toString()
+    );
+    return this.encryption.decrypt(decoded);
   }
 }
