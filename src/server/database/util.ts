@@ -46,7 +46,12 @@ export async function getCollectionInputs(collectionId: string) {
     })
     .orderBy('order', 'asc');
 
-  return collectionInputs.map((v) => handleBooleanConversion(v, 'required'));
+  return collectionInputs
+    .map((v) => handleBooleanConversion(v, 'required'))
+    .map((v) => ({
+      ...v,
+      inputConfig: v.inputConfig ? JSON.parse(v.inputConfig) : {}
+    }));
 }
 
 // https://softwareengineering.stackexchange.com/a/304597
