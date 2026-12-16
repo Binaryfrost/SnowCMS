@@ -39,7 +39,12 @@ const BASE_WEBPACK_TEMPLATE = async (opts) => ({
   },
   resolve: {
     extensions: ['.js', '.jsx', '.ts', '.tsx', '.css', '.scss', '.sass'],
-    modules: ['node_modules']
+    modules: ['node_modules'],
+    alias: {
+      '@binaryfrost/snowcms$': path.join(opts.cmsSrcDir, 'src', 'lib', 'index.ts'),
+      '@binaryfrost/snowcms/server$': path.join(opts.cmsSrcDir, 'src', 'lib', 'server.ts'),
+      '@binaryfrost/snowcms-client': path.join(opts.cmsSrcDir, 'src', 'lib', 'client')
+    }
   },
   module: {
     rules: [{

@@ -1,9 +1,11 @@
+import CreateUpdateWebsiteDTO from '@binaryfrost/snowcms-client/dto/website/CreateUpdateWebsiteDTO';
+import CreateWebsiteResponseDTO from '@binaryfrost/snowcms-client/dto/website/CreateWebsiteResponseDTO';
 import { Title } from '@mantine/core';
 import { useActionData, useNavigate, type ActionFunctionArgs } from 'react-router-dom';
 import { useEffect } from 'react';
 import Page from '../../components/Page';
 import WebsiteForm, { prepareRequest } from '../../components/forms/WebsiteForm';
-import { type HttpResponse, post } from '../../util/api';
+import { type HttpResponse, postDTO } from '../../util/api';
 import { handleFormResponseNotification } from '../../util/form';
 
 export function Component() {
@@ -29,5 +31,11 @@ export function Component() {
 }
 
 export async function action(args: ActionFunctionArgs) {
-  return post('/api/websites', await prepareRequest(args));
+  const data = await prepareRequest(args);
+
+  return postDTO(
+    '/api/websites',
+    CreateWebsiteResponseDTO,
+    () => new CreateUpdateWebsiteDTO(data.name, data.hook)
+  );
 }

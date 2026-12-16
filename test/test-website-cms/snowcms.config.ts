@@ -1,7 +1,7 @@
 import path from 'path';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
-import { defineConfig } from '../../src/lib/index';
+import { defineConfig } from '@binaryfrost/snowcms';
 
 dotenv.config({
   path: path.resolve(path.dirname(fileURLToPath(import.meta.url)), '.env')
@@ -69,9 +69,7 @@ export default defineConfig({
         prefix: 16,
         type: 'cidr'
       },
-      (ip) => {
-        return ip === '203.0.113.1'
-      }]
+      (ip) => ip === '203.0.113.1']
     }
   }
 });

@@ -14,7 +14,7 @@ const migration: Migration = {
         table.json('data');
 
         table.foreign('entryId').references('collection_entries.id');
-      })
+      });
     }
   },
 

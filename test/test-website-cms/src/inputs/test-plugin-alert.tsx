@@ -1,5 +1,5 @@
 import { Alert } from '@mantine/core';
-import { defineInputPlugin } from '../../../../src/lib';
+import { defineInputPlugin } from '@binaryfrost/snowcms';
 
 export default defineInputPlugin({
   name: 'test-plugin-alert',
@@ -13,11 +13,9 @@ export default defineInputPlugin({
 
       isVisualOnly: true,
 
-      renderInput: () => {
-        return (
-          <Alert>Test Plugin Alert</Alert>
-        );
-      },
+      renderInput: () => (
+        <Alert>Test Plugin Alert</Alert>
+      ),
 
       renderHtml: () => null
     };

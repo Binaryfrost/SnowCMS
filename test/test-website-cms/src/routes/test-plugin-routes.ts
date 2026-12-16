@@ -1,48 +1,91 @@
-import { User } from '../../../../src/common/types/User';
-import { defineRoutePlugin } from '../../../../src/config';
-import { ExpressError } from '../../../../src/lib';
-import { db } from '../../../../src/lib/server';
-import handleAccessControl from '../../../../src/server/handleAccessControl';
-import { asyncRouteFix } from '../../../../src/server/util';
+import type { Request, Response } from 'express';
+import { ExpressError } from '@binaryfrost/snowcms';
+import { Controller, defineRoutePlugin, getContainer, route, Service, UserService } from '@binaryfrost/snowcms/server';
+import type { PaginatedQueryOpts } from '@binaryfrost/snowcms-client';
+
+class TestService extends Service {
+  private userService: UserService;
+
+  constructor(userService: UserService) {
+    super();
+    this.userService = userService;
+  }
+
+  getUsers(opts?: PaginatedQueryOpts) {
+    return this.userService.getAllUsers(opts);
+  }
+}
+
+class TestController extends Controller {
+  private testService: TestService;
+
+  constructor(testService: TestService) {
+    super();
+    this.testService = testService;
+  }
+
+  customRoute(req: Request, res: Response) {
+    console.log(req.user);
+
+    res.json({
+      message: 'Only users with the USER role and higher can access this route'
+    });
+  }
+
+  public(req: Request, res: Response) {
+    res.json({
+      message: 'Everyone, including unauthenticated users can access this route'
+    });
+  }
+
+  async asyncRoute(req: Request, res: Response) {
+    if (req.query.error) {
+      throw new ExpressError('Error');
+    }
+
+    res.json({
+      message: 'This public async route can throw an error'
+    });
+  }
+
+  async users(req: Request, res: Response) {
+    const opts = this.getPaginationOpts(req);
+    const dto = await this.testService.getUsers(opts);
+
+    res.json({
+      message: 'You can also access the database in routes',
+      users: dto.toJSON()
+    });
+  }
+}
 
 export default defineRoutePlugin({
   name: 'test-plugin',
   plugin: ({ logger }) => (router) => {
     logger.log('Registering routes');
 
-    router.get('/custom-route', (req, res) => {
-      console.log(req.user);
-      handleAccessControl(req.user, 'USER');
+    const { services } = getContainer();
+    const service = new TestService(services.user);
+    const controller = new TestController(service);
 
-      res.json({
-        message: 'Only users with the USER role and higher can access this route'
-      });
-    });
-
-    router.get('/public', (req, res) => {
-      res.json({
-        message: 'Everyone, including unauthenticated users can access this route'
-      });
-    });
-
-    router.get('/async', asyncRouteFix(async (req, res) => {
-      if (req.query.error) {
-        throw new ExpressError('Error');
+    router.registerRoute(route('GET', '/custom-route', controller, 'customRoute', {
+      authorize: {
+        role: 'USER'
       }
-
-      res.json({
-        message: 'This public async route can throw an error'
-      });
     }));
 
-    router.get('/users', asyncRouteFix(async (req, res) => {
-      const users = await db()<User>('users')
-        .select('id');
+    router.registerRoute(route('GET', '/public', controller, 'public', {
+      authenticate: false
+    }));
 
-      res.json({
-        message: 'You can also access the database in routes',
-        users
-      });
+    router.registerRoute(route('GET', '/async', controller, 'asyncRoute', {
+      authenticate: false
+    }));
+
+    router.registerRoute(route('GET', '/users', controller, 'users', {
+      authorize: {
+        role: 'ADMIN'
+      }
     }));
   }
 });

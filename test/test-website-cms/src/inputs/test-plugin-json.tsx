@@ -1,6 +1,6 @@
 import { forwardRef, useImperativeHandle, useRef } from 'react';
 import { JsonInput } from '@mantine/core';
-import { defineInputPlugin } from '../../../../src/config';
+import { defineInputPlugin } from '@binaryfrost/snowcms';
 
 export default defineInputPlugin<string>({
   name: 'test-plugin-json',
@@ -17,12 +17,10 @@ export default defineInputPlugin<string>({
 
       renderInput: ({
         name, description, value, onChange
-      }) => {
-        return (
-          <JsonInput label={name} description={description}
-            value={value} onChange={(e) => onChange(e)} />
-        );
-      },
+      }) => (
+        <JsonInput label={name} description={description}
+          value={value} onChange={(e) => onChange(e)} />
+      ),
 
       isAllowed: (website, collection) => (
         (

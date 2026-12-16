@@ -1,7 +1,6 @@
 import { createContext } from 'react';
-import type { Collection } from '../../common/types/Collection';
+import type CollectionListDTO from '@binaryfrost/snowcms-client/dto/collection/CollectionListDTO';
 import { CommonWebsiteDataContext } from './CommonWebsiteDataProvider';
-import { PaginatedResponse } from '../../common/types/PaginatedResponse';
 
-type CollectionsContextType = CommonWebsiteDataContext<PaginatedResponse<Collection>>;
+type CollectionsContextType = CommonWebsiteDataContext<CollectionListDTO>;
 export const CollectionsContext = createContext<CollectionsContextType>(null);

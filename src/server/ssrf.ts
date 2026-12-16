@@ -1,22 +1,28 @@
 import { isIP, BlockList } from 'net';
 import { lookup } from './dns';
-import type { SafeUrlResult } from '../common/types/SafeUrlResult';
+
+export interface SafeUrlResult {
+  safe: boolean
+  hostname?: string
+}
+
+// TODO: Remove all non-types
 
 interface UnsafeIpBase {
   family: 'ipv4' | 'ipv6'
   ip: string
 }
 
-interface UnsafeIpAddr extends UnsafeIpBase {
+export interface UnsafeIpAddr extends UnsafeIpBase {
   type: 'ip'
 }
 
-interface UnsafeSubnet extends UnsafeIpBase {
+export interface UnsafeSubnet extends UnsafeIpBase {
   type: 'cidr',
   prefix: number
 }
 
-type UnsafeIpFunction = (ip: string) => boolean
+export type UnsafeIpFunction = (ip: string) => boolean
 
 export type UnsafeIp = UnsafeIpAddr | UnsafeSubnet | UnsafeIpFunction
 
@@ -30,9 +36,11 @@ let ssrfFilterEnabled = false;
 const unsafeIpFunctionRegistry: UnsafeIpFunction[] = [];
 
 export async function isSafeUrl(url: string): Promise<SafeUrlResult> {
-  if (!ssrfFilterEnabled) return {
-    safe: true
-  };
+  if (!ssrfFilterEnabled) {
+    return {
+      safe: true
+    };
+  }
 
   try {
     const { hostname } = new URL(url);
@@ -40,7 +48,7 @@ export async function isSafeUrl(url: string): Promise<SafeUrlResult> {
     return {
       safe,
       hostname
-    }
+    };
   } catch (_) {
     return {
       safe: false
@@ -87,7 +95,7 @@ export function addToUnsafeIpList(...unsafeIps: UnsafeIp[]) {
       ipBlocklist.addAddress(ip, family);
       console.log(`Added ${family} address ${ip} to SSRF filter`);
     } else {
-      ipBlocklist.addSubnet(ip, unsafeIp.prefix, family)
+      ipBlocklist.addSubnet(ip, unsafeIp.prefix, family);
       console.log(`Added ${family} subnet ${ip}/${unsafeIp.prefix} to SSRF filter`);
     }
   }
@@ -132,7 +140,7 @@ async function test() {
         test,
         safe,
         hostname
-      }
+      };
     })
   );
 
@@ -143,10 +151,10 @@ async function test() {
         test,
         safe,
         hostname
-      }
+      };
     })
   );
-  
+
   const succeedTestPassed = succeedTestResults.every((result) => result.safe);
   const failTestPassed = failTestResults.every((result) => !result.safe);
 

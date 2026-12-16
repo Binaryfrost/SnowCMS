@@ -5,32 +5,37 @@ import { modals } from '@mantine/modals';
 import { notifications } from '@mantine/notifications';
 import { IconPlus } from '@tabler/icons-react';
 import { DragDropContext, Draggable, DropResult, Droppable } from '@hello-pangea/dnd';
+import type CollectionDTO from '@binaryfrost/snowcms-client/dto/collection/CollectionDTO';
+import type CollectionInputDTO from '@binaryfrost/snowcms-client/dto/collection/input/CollectionInputDTO';
+import CreateUpdateCollectionInputDTO from '@binaryfrost/snowcms-client/dto/collection/input/CreateUpdateCollectionInputDTO';
+import CreateCollectionInputResponseDTO from '@binaryfrost/snowcms-client/dto/collection/input/CreateCollectionInputResponseDTO';
+import UpdateCollectionInputResponseDTO from '@binaryfrost/snowcms-client/dto/collection/input/UpdateCollectionInputResponseDTO';
+import ReorderCollectionInputDTO from '@binaryfrost/snowcms-client/dto/collection/input/ReorderCollectionInputDTO';
+import ReorderCollectionInputResponseDTO from '@binaryfrost/snowcms-client/dto/collection/input/ReorderCollectionInputResponseDTO';
 import HeaderWithAddButton from '../HeaderWithAddButton';
 import { ADD_INPUT_MODAL_ID, showAddInputModal } from '../../util/modals';
 import { WebsiteContext } from '../../context/WebsiteContext';
-import type { Collection } from '../../../common/types/Collection';
-import type { CollectionInput } from '../../../common/types/CollectionInputs';
 import { CollectionInputListItem, isTemporaryInput } from '../CollectionInputListItem';
 import { randomHex } from '../../../common/util';
 import { getById } from '../../util/data';
 import CollectionInputSettingsForm from './CollectionInputSettingsForm';
-import { patch, post, put } from '../../util/api';
+import { patchDTO, postDTO, putDTO } from '../../util/api';
 import { handleFormResponseNotification } from '../../util/form';
 
 interface Props {
-  collection: Collection
-  inputs: CollectionInput[]
-  inputsHandlers: UseListStateHandlers<CollectionInput>
+  collection: CollectionDTO
+  inputs: CollectionInputDTO[]
+  inputsHandlers: UseListStateHandlers<CollectionInputDTO>
 }
 
 export default function CollectionInputsForm({ collection, inputs, inputsHandlers }: Props) {
   const websiteContext = useContext(WebsiteContext);
   const [settingsModal, setSettingsModal] = useState<string>(null);
-  const settingsInput = getById<CollectionInput>(inputs, settingsModal);
+  const settingsInput = getById<CollectionInputDTO>(inputs, settingsModal);
   const [saving, setSaving] = useState(false);
   const apiRoot = `/api/websites/${websiteContext.data.id}/collections/${collection.id}/inputs`;
 
-  function inputWithFieldNameExists(input: CollectionInput) {
+  function inputWithFieldNameExists(input: CollectionInputDTO) {
     return inputs
       .filter((i) => i.fieldName === input.fieldName)
       .filter((i) => i.id !== input.id)
@@ -46,10 +51,10 @@ export default function CollectionInputsForm({ collection, inputs, inputsHandler
   }
 
   function updateInput(id: string) {
-    return async (cb: Parameters<UseListStateHandlers<CollectionInput>['applyWhere']>[1]) => {
+    return async (cb: Parameters<UseListStateHandlers<CollectionInputDTO>['applyWhere']>[1]) => {
       setSaving(true);
 
-      const cbData = cb(getById<CollectionInput>(inputs, id));
+      const cbData = cb(getById<CollectionInputDTO>(inputs, id));
       if (inputWithFieldNameExists(cbData)) {
         notifications.show({
           message: `Input with field name ${cbData.fieldName} already exists`,
@@ -60,7 +65,18 @@ export default function CollectionInputsForm({ collection, inputs, inputsHandler
       }
 
       if (isTemporaryInput(id)) {
-        const resp = await post(apiRoot, cbData);
+        const resp = await postDTO(
+          apiRoot,
+          CreateCollectionInputResponseDTO,
+          () => new CreateUpdateCollectionInputDTO(
+            cbData.name,
+            cbData.description,
+            cbData.fieldName,
+            cbData.input,
+            cbData.inputConfig,
+            cbData.required
+          )
+        );
         handleFormResponseNotification(resp);
 
         if (resp.status === 200) {
@@ -69,13 +85,24 @@ export default function CollectionInputsForm({ collection, inputs, inputsHandler
             (item, index) => ({
               ...cb(item, index),
               id: resp.body.id,
-            })
+            }) as CollectionInputDTO
           );
 
           closeSettingsModal();
         }
       } else {
-        const resp = await put(`${apiRoot}/${id}`, cbData);
+        const resp = await putDTO(
+          `${apiRoot}/${id}`,
+          UpdateCollectionInputResponseDTO,
+          () => new CreateUpdateCollectionInputDTO(
+            cbData.name,
+            cbData.description,
+            cbData.fieldName,
+            cbData.input,
+            cbData.inputConfig,
+            cbData.required
+          )
+        );
         handleFormResponseNotification(resp);
 
         if (resp.status === 200) {
@@ -101,9 +128,11 @@ export default function CollectionInputsForm({ collection, inputs, inputsHandler
     });
 
     setSaving(true);
-    const resp = await patch(`${apiRoot}/${draggableId}/order`, {
-      order: destination.index
-    });
+    const resp = await patchDTO(
+      `${apiRoot}/${draggableId}/order`,
+      ReorderCollectionInputResponseDTO,
+      () => new ReorderCollectionInputDTO(destination.index)
+    );
     handleFormResponseNotification(resp);
     setSaving(false);
   }
@@ -130,8 +159,8 @@ export default function CollectionInputsForm({ collection, inputs, inputsHandler
               fieldName: '',
               input: input.id,
               inputConfig: {},
-              required: input.isVisualOnly ? false : true
-            });
+              required: !input.isVisualOnly
+            } as CollectionInputDTO);
 
             modals.close(ADD_INPUT_MODAL_ID);
             setSettingsModal(id);

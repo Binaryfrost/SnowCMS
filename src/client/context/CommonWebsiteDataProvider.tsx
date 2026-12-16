@@ -1,5 +1,6 @@
 import { type ReactNode, useState } from 'react';
-import { get } from '../util/api';
+import type DTO from '@binaryfrost/snowcms-client/dto/DTO';
+import { get, type DTOClass } from '../util/api';
 
 export interface CommonWebsiteDataContext<T> {
   data: T
@@ -8,15 +9,16 @@ export interface CommonWebsiteDataContext<T> {
   refresh: (websiteId: string, page?: number) => void
 }
 
-interface Props<T> {
+interface Props<T extends DTO> {
   defaultData: T
   url: string
+  dto?: DTOClass<T>
   context: React.Context<CommonWebsiteDataContext<T>>
   paginate?: boolean
   children: ReactNode
 }
 
-export default function CommonWebsiteDataProvider<T>({ defaultData, url, context, children,
+export default function CommonWebsiteDataProvider<T extends DTO>({ defaultData, url, dto, context, children,
   paginate }: Props<T>) {
   const [data, setData] = useState<T>(defaultData);
   const [loading, setLoading] = useState(true);
@@ -40,7 +42,7 @@ export default function CommonWebsiteDataProvider<T>({ defaultData, url, context
         throw new Error(resp.body.error || 'An error occurred');
       }
 
-      setData(resp.body);
+      setData(dto ? dto.fromJSON(resp.body) : resp.body);
     }).catch((err) => {
       setError(err.message);
     }).finally(() => {
