@@ -1,6 +1,7 @@
 import type { Request, Response } from 'express';
 import { ExpressError } from '@binaryfrost/snowcms';
-import { Controller, defineRoutePlugin, getContainer, route, Service, UserService } from '@binaryfrost/snowcms/server';
+import { Controller, defineRoutePlugin, getContainer, route, Service } from '@binaryfrost/snowcms/server';
+import { UserService } from '@binaryfrost/snowcms/server/services';
 import type { PaginatedQueryOpts } from '@binaryfrost/snowcms-client';
 
 class TestService extends Service {

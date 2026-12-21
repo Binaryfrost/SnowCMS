@@ -43,6 +43,18 @@ const BASE_WEBPACK_TEMPLATE = async (opts) => ({
     alias: {
       '@binaryfrost/snowcms$': path.join(opts.cmsSrcDir, 'src', 'lib', 'index.ts'),
       '@binaryfrost/snowcms/server$': path.join(opts.cmsSrcDir, 'src', 'lib', 'server.ts'),
+      '@binaryfrost/snowcms/server/services$': path.join(
+        opts.cmsSrcDir, 'src', 'lib', 'services.ts'
+      ),
+      '@binaryfrost/snowcms/server/models$': path.join(
+        opts.cmsSrcDir, 'src', 'lib', 'models.ts'
+      ),
+      '@binaryfrost/snowcms/server/providers$': path.join(
+        opts.cmsSrcDir, 'src', 'lib', 'providers.ts'
+      ),
+      '@binaryfrost/snowcms/server/repositories$': path.join(
+        opts.cmsSrcDir, 'src', 'lib', 'repositories.ts'
+      ),
       '@binaryfrost/snowcms-client': path.join(opts.cmsSrcDir, 'src', 'lib', 'client')
     }
   },

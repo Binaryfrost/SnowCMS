@@ -42,7 +42,7 @@ Type-only imports from backend modules are permitted when they introduce no runt
 
 This module holds the entrypoint for the main codebase (`@binaryfrost/snowcms`) as well as the client library (`@binaryfrost/snowcms-client`).
 
-Any methods or classes that are intended for public use in plugins must be exported from `@binaryfrost/snowcms` or `@binaryfrost/snowcms/server`. The former is used for common code (loaded on both the client and server, e.g. custom Inputs), while the latter is for server-side-only code.
+Any methods or classes that are intended for public use in plugins must be exported from `@binaryfrost/snowcms` or `@binaryfrost/snowcms/server`. The former is used for common code (loaded on both the client and server, e.g. custom Inputs), while the latter is for server-side-only code. Server-side Services, Models, Providers, and Repositories are exported from the `@binaryfrost/snowcms/server/services`, `@binaryfrost/snowcms/server/models`, `@binaryfrost/snowcms/server/providers`, and `@binaryfrost/snowcms/server/repositories` subpaths respectively.
 
 The client library must be dependency-less. It is intended for use by the frontend and external API clients (e.g. website developers pulling data from SnowCMS).
 
