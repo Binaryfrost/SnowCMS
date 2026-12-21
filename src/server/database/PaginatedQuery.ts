@@ -41,7 +41,7 @@ export default class PaginatedQuery<T extends Model> {
   }
 
   async metadata() {
-    const newQuery = this.db()
+    const newQuery = this.db.queryBuilder()
       .count({ count: '*' })
       .from(this.query.as('C'));
 
