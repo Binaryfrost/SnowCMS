@@ -55,7 +55,8 @@ export default function router() {
     route('POST', '/api/security/ssrf/check-url', controllers.security, 'checkUrl', {
       authorize: {
         role: 'VIEWER'
-      }
+      },
+      csrf: false
     }),
 
     // Assets

@@ -145,7 +145,7 @@ async function requestDTO<T extends DTO>(
     if (resp.status >= 200 && resp.status < 300) {
       return {
         status: resp.status,
-        body: ResponseDTO.fromJSON(resp.body) as T & { error?: string }
+        body: (ResponseDTO.fromJSON(resp.body) as T & { error?: string }).toJSON()
       };
     }
 
