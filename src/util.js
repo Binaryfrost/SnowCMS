@@ -16,4 +16,3 @@ export function verifyNodeVersion() {
     throw new Error(`SnowCMS requires Node v${MIN_NODE_VERSION} or later`);
   }
 }
-
