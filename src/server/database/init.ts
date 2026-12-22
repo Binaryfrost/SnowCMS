@@ -47,7 +47,7 @@ export default async function init(knex: Knex) {
       table.string('description').nullable();
       table.string('fieldName').notNullable();
       table.string('input').notNullable();
-      table.text('inputConfig').nullable();
+      table.json('inputConfig').nullable();
       table.integer('order').unsigned().notNullable();
       table.boolean('required').notNullable().defaultTo(false);
 
