@@ -38,7 +38,6 @@
   },
   "exclude": [
     "./test/test-website-cms/data",
-    "./test/test-website-cms/dist",
-    "./src/server/routes"
+    "./test/test-website-cms/dist"
   ]
 }

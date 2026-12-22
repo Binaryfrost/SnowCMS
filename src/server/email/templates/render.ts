@@ -1,9 +1,9 @@
-import ejs from 'ejs';
 import path from 'path';
-import { exists } from '../../../util';
+import ejs from 'ejs';
 import mjml2html from 'mjml';
+import type { ValuesType } from 'utility-types';
+import { exists } from '../../../util';
 import { getConfig } from '../../config/config';
-import { ValuesType } from 'utility-types';
 
 export interface TemplateDataBase {
   email: string
@@ -30,10 +30,10 @@ function getLogoUrl() {
   return url;
 }
 
-async function renderIntoBaseTemplate(body: string, email: string) {
+function renderIntoBaseTemplate(body: string, email: string) {
   const file = path.join('email', '_base.ejs');
 
-  return await ejs.renderFile(file, {
+  return ejs.renderFile(file, {
     body,
     email,
     logo_url: getLogoUrl()
@@ -42,27 +42,39 @@ async function renderIntoBaseTemplate(body: string, email: string) {
   });
 }
 
-async function renderEjsTemplateFile<T extends TemplateDataBase>(file: string, data: T): Promise<[string, string]> {
-  const render = async (variant: EmailVariants): Promise<string> => {
-    return ejs.renderFile(file, {
+function renderEjsTemplateFile<T extends TemplateDataBase>(
+  file: string,
+  data: T
+): Promise<[string, string]> {
+  const render = (variant: EmailVariants): Promise<string> => (
+    ejs.renderFile(file, {
       variant,
       ...data
     }, {
       async: true
     })
-  };
+  );
 
   // @ts-ignore Length information gets lost when using .map (https://github.com/microsoft/TypeScript/issues/29841)
   return Promise.all(EMAIL_VARIANTS.map(render));
 }
 
-export async function renderEmailTemplate<T extends TemplateDataBase>(template: string, data: T): Promise<RenderedTemplates> {
+export async function renderEmailTemplate<T extends TemplateDataBase>(
+  template: string,
+  data: T
+): Promise<RenderedTemplates> {
   const file = path.join('email', `${template}.ejs`);
   if (!await exists(file)) {
     throw new Error(`Email template ${template} does not exist`);
   }
 
   const [text, html] = await renderEjsTemplateFile(file, data);
+  const email = await renderIntoBaseTemplate(html, data.email);
+  const renderedEmail = mjml2html(email);
+
+  if (renderedEmail.errors.length !== 0) {
+    throw new Error(`Failed to render email: ${JSON.stringify(renderedEmail.errors)}`);
+  }
 
   return {
     text: text
@@ -70,20 +82,6 @@ export async function renderEmailTemplate<T extends TemplateDataBase>(template: 
       .replaceAll(/^ +/gm, '')
       .replaceAll(/^\n+/g, '')
       .replaceAll(/\n+$/g, ''),
-    html: await (async () => {
-      const email = await renderIntoBaseTemplate(
-        html,
-        data.email
-      );
-  
-      const renderedEmail = mjml2html(email);
-  
-      if (renderedEmail.errors.length != 0) {
-        throw new Error(`Failed to render email: ${JSON.stringify(renderedEmail.errors)}`);
-      }
-  
-      return renderedEmail.html;
-    })()
+    html: renderedEmail.html
   };
 }
-

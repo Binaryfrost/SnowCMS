@@ -6,11 +6,7 @@ module.exports = {
     browser: true
   },
   ignorePatterns: [
-    '**/dist/**',
-    // Legacy implementation kept as a reference; no longer compiled or mounted
-    'src/server/routes/**',
-    'src/server/cookie.ts',
-    'src/server/email/**'
+    '**/dist/**'
   ],
   rules: {
     'comma-dangle': 'off',
