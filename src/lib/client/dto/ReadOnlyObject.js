@@ -1,8 +1,6 @@
-import DTO from './DTO.js';
-
 const ERRORS = {
-  modify: (prop) => `Property '${String(prop)}' cannot be modified on a ReadOnly DTO`,
-  delete: (prop) => `Property '${String(prop)}' cannot be deleted on a ReadOnly DTO`
+  modify: (prop) => `Property '${String(prop)}' cannot be modified on a ReadOnly Object`,
+  delete: (prop) => `Property '${String(prop)}' cannot be deleted on a ReadOnly Object`
 };
 
 /**
@@ -11,11 +9,11 @@ const ERRORS = {
  * Assumes the source graph does not contain frozen properties
  * holding objects that need to be wrapped, or exotic objects
  * such as Map, Set, Date, or typed arrays.
- * @template {DTO} T
+ * @template {object} T
  * @param {T} obj
- * @returns {import('../external-types.ts')._DeepReadonlyObject<T>}
+ * @returns {import('../external-types.js')._DeepReadonlyObject<T>}
  */
-export default function ReadOnlyDTO(obj) {
+export default function ReadOnlyObject(obj) {
   const cache = new WeakMap();
 
   function wrap(target) {

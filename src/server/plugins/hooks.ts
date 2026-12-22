@@ -93,19 +93,19 @@ export interface Hooks extends AllBeforeAfterHooks {
 type HookRegistryFunction<T> = (props: T) => void | Promise<void>;
 
 export const HookRegistry = new Map<keyof Hooks,
-  HookRegistryFunction<Parameters<Hooks[keyof Hooks]>[0]>[]>();
+  HookRegistryFunction<Parameters<NonNullable<Hooks[keyof Hooks]>>[0]>[]>();
 const ignoreThrowFromHooks: (keyof Hooks)[] = [
   'serverStart',
   'beforeWebsiteHookCalled'
 ];
 
-export async function callHook<T extends keyof Hooks>(name: T, data: Parameters<Hooks[T]>[0]) {
+export async function callHook<T extends keyof Hooks>(name: T, data: Parameters<NonNullable<Hooks[T]>>[0]) {
   if (!HookRegistry.has(name)) return;
-  const hooks = HookRegistry.get(name);
+  const hooks = HookRegistry.get(name)!;
   for await (const hook of hooks) {
     try {
       await hook(data);
-    } catch (e) {
+    } catch (e: any) {
       if (ignoreThrowFromHooks.includes(name) || name.startsWith('after')) {
         console.warn(`Hook ${name} attempted to throw error from hook that does not allow errors`);
         continue;
@@ -162,13 +162,13 @@ export default function loadHooks(config: PluginConfig<Hooks>) {
     let hook: keyof Hooks;
     for (hook in hooks) {
       if (Object.prototype.hasOwnProperty.call(hooks, hook)) {
-        const hookFn = hooks[hook];
+        const hookFn = hooks[hook]!;
 
         if (!HookRegistry.has(hook)) {
           HookRegistry.set(hook, []);
         }
 
-        HookRegistry.get(hook).push(hookFn);
+        HookRegistry.get(hook)!.push(hookFn as any);
       }
     }
   });

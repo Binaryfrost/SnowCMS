@@ -53,7 +53,7 @@ export { default as MediaWithUrlsDTO } from './media/MediaWithUrlsDTO.js';
 export { default as PaginatedDTO } from './PaginatedDTO.js';
 export { default as PasswordResetRequestDTO } from './login/PasswordResetRequestDTO.js';
 export { default as PasswordResetTokenResponseDTO } from './login/PasswordResetTokenResponseDTO.js';
-export { default as ReadOnlyDTO } from './ReadOnlyDTO.js';
+export { default as ReadOnlyObject } from './ReadOnlyObject.js';
 export { default as ReorderCollectionInputDTO } from './collection/input/ReorderCollectionInputDTO.js';
 export { default as ReorderCollectionInputResponseDTO } from './collection/input/ReorderCollectionInputResponseDTO.js';
 export { default as RequestPasswordResetResponseDTO } from './login/RequestPasswordResetResponseDTO.js';

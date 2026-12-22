@@ -1,4 +1,4 @@
-import ReadOnlyDTO from '@binaryfrost/snowcms-client/dto/ReadOnlyDTO';
+import ReadOnlyObject from '@binaryfrost/snowcms-client/dto/ReadOnlyObject';
 import {
   type BeforeWebsiteHookCalledHook,
   callHook as callHookRegistry,
@@ -7,11 +7,11 @@ import {
 } from '../plugins/hooks';
 import MvcObject from './MvcObject';
 import SecurityService from './common/SecurityService';
-import type { CollectionDTO, WebsiteDTO } from '@binaryfrost/snowcms-client';
+import { type CollectionDTO, type WebsiteDTO } from '@binaryfrost/snowcms-client';
 
 export default class Service extends MvcObject {
-  protected async callHook<K extends keyof Hooks>(name: K, data: Parameters<Hooks[K]>[0]) {
-    const payload = name.startsWith('after') ? ReadOnlyDTO(data as any) : data;
+  protected async callHook<K extends keyof Hooks>(name: K, data: Parameters<NonNullable<Hooks[K]>>[0]) {
+    const payload = name.startsWith('after') ? ReadOnlyObject(data) : data;
     return callHookRegistry(name, payload as any);
   }
 
