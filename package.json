@@ -38,7 +38,8 @@
     "node": ">=20"
   },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "repository": {
     "type": "git",
@@ -148,7 +149,8 @@
     "eslint-plugin-jsdoc": "^61.7.1",
     "eslint-plugin-jsx-a11y": "^6.5.1",
     "eslint-plugin-react": "^7.28.0",
-    "eslint-plugin-react-hooks": "^4.3.0"
+    "eslint-plugin-react-hooks": "^4.3.0",
+    "vitest": "^5.1.2"
   },
   "overrides": {
     "html-minifier": "npm:html-minifier-next@4.19.1",
