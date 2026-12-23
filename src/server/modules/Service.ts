@@ -22,7 +22,8 @@ export default class Service extends MvcObject {
     securityService: SecurityService,
     website: WebsiteDTO,
     collection: CollectionDTO,
-    reason: BeforeWebsiteHookCalledHook['reason']
+    reason: BeforeWebsiteHookCalledHook['reason'],
+    skipPluginHookCall: boolean = false
   ): Promise<void> {
     if (!website.hook) return;
     const safeUrlResult = await securityService.shouldBlockUrl(website.hook);
@@ -31,6 +32,6 @@ export default class Service extends MvcObject {
       console.log(`Webhook request to ${safeUrlResult.hostname || 'unparseable URL'} for website ${website.id} blocked by SSRF filter`);
       return;
     }
-    await callHttpHookRegistry(website, collection, reason);
+    await callHttpHookRegistry(website, collection, reason, skipPluginHookCall);
   }
 }

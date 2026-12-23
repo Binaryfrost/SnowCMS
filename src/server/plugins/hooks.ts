@@ -125,20 +125,21 @@ function httpHookFetchError(website: WebsiteDTO) {
 export async function callHttpHook(
   website: WebsiteDTO,
   collection: CollectionDTO,
-  reason: BeforeWebsiteHookCalledHook['reason']
+  reason: BeforeWebsiteHookCalledHook['reason'],
+  skipPluginHookCall: boolean = false
 ) {
   if (!website.hook || !collection.callHook) return;
 
-  let cancelled = false;
-
-  await callHook('beforeWebsiteHookCalled', {
-    cancel: () => cancelled = true,
-    website,
-    collection,
-    reason
-  });
-
-  if (cancelled) return;
+  if (!skipPluginHookCall) {
+    let cancelled = false;
+    await callHook('beforeWebsiteHookCalled', {
+      cancel: () => cancelled = true,
+      website,
+      collection,
+      reason
+    });
+    if (cancelled) return;
+  }
 
   try {
     const resp = await fetch(website.hook, {
