@@ -9,11 +9,11 @@ export default class ConfigProvider extends MvcObject {
     this.validatorNameRoot = validatorNameRoot;
   }
 
-  validator<T>(value: T, name: string) {
+  validator<T>(value: T, name: string): DTOValidator<T> {
     return new DTOValidator<T>(value, this.getFullName(name));
   }
 
-  private getFullName(name: string) {
+  private getFullName(name: string): string {
     if (!this.validatorNameRoot) return name;
     return `${this.validatorNameRoot}.${name}`;
   }

@@ -1,4 +1,5 @@
 import ReadOnlyObject from '@binaryfrost/snowcms-client/dto/ReadOnlyObject';
+import type { CollectionDTO, WebsiteDTO } from '@binaryfrost/snowcms-client';
 import {
   type BeforeWebsiteHookCalledHook,
   callHook as callHookRegistry,
@@ -7,10 +8,12 @@ import {
 } from '../plugins/hooks';
 import MvcObject from './MvcObject';
 import SecurityService from './common/SecurityService';
-import { type CollectionDTO, type WebsiteDTO } from '@binaryfrost/snowcms-client';
 
 export default class Service extends MvcObject {
-  protected async callHook<K extends keyof Hooks>(name: K, data: Parameters<NonNullable<Hooks[K]>>[0]) {
+  protected async callHook<K extends keyof Hooks>(
+    name: K,
+    data: Parameters<NonNullable<Hooks[K]>>[0]
+  ): Promise<void> {
     const payload = name.startsWith('after') ? ReadOnlyObject(data) : data;
     return callHookRegistry(name, payload as any);
   }
@@ -20,7 +23,7 @@ export default class Service extends MvcObject {
     website: WebsiteDTO,
     collection: CollectionDTO,
     reason: BeforeWebsiteHookCalledHook['reason']
-  ) {
+  ): Promise<void> {
     if (!website.hook) return;
     const safeUrlResult = await securityService.shouldBlockUrl(website.hook);
     if (!safeUrlResult.safe) {
@@ -28,6 +31,6 @@ export default class Service extends MvcObject {
       console.log(`Webhook request to ${safeUrlResult.hostname || 'unparseable URL'} for website ${website.id} blocked by SSRF filter`);
       return;
     }
-    return callHttpHookRegistry(website, collection, reason);
+    await callHttpHookRegistry(website, collection, reason);
   }
 }

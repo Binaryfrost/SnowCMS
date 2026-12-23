@@ -13,11 +13,11 @@ export default class SmtpConfigProvider extends ConfigProvider {
     this.server = this.validator(config.server, 'server').required().object().getValue();
   }
 
-  getFrom() {
+  getFrom(): string {
     return this.from;
   }
 
-  getServer() {
+  getServer(): SMTPConnection.Options {
     return this.server;
   }
 }

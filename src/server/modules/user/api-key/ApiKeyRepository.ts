@@ -115,7 +115,7 @@ export default class ApiKeyRepository extends Repository {
     return websiteIds.map((w) => w.websiteId);
   }
 
-  async deleteApiKeyWebsites(id: string, websites: string[]) {
+  async deleteApiKeyWebsites(id: string, websites: string[]): Promise<void> {
     if (!(await this.exists(id))) {
       throw new NotFoundError('API Key not found');
     }
@@ -128,7 +128,7 @@ export default class ApiKeyRepository extends Repository {
       .delete();
   }
 
-  async addApiKeyWebsites(id: string, websites: string[]) {
+  async addApiKeyWebsites(id: string, websites: string[]): Promise<void> {
     if (!(await this.exists(id))) {
       throw new NotFoundError('API Key not found');
     }
@@ -142,7 +142,7 @@ export default class ApiKeyRepository extends Repository {
       );
   }
 
-  async create(apiKey: ApiKeyModel) {
+  async create(apiKey: ApiKeyModel): Promise<void> {
     await this.db<ApiKeysTable>(this.table)
       .insert({
         id: apiKey.getId(),
@@ -154,7 +154,7 @@ export default class ApiKeyRepository extends Repository {
       });
   }
 
-  async update(apiKey: ApiKeyModel) {
+  async update(apiKey: ApiKeyModel): Promise<void> {
     if (!(await this.exists(apiKey.getId()))) {
       throw new NotFoundError('API Key not found');
     }
@@ -170,7 +170,7 @@ export default class ApiKeyRepository extends Repository {
       });
   }
 
-  async updateKey(id: string, key: string) {
+  async updateKey(id: string, key: string): Promise<void> {
     if (!(await this.exists(id))) {
       throw new NotFoundError('API Key not found');
     }
@@ -184,7 +184,7 @@ export default class ApiKeyRepository extends Repository {
       });
   }
 
-  async delete(id: string) {
+  async delete(id: string): Promise<void> {
     if (!(await this.exists(id))) {
       throw new NotFoundError('API Key not found');
     }
@@ -204,7 +204,7 @@ export default class ApiKeyRepository extends Repository {
     });
   }
 
-  async deleteAllForUser(userId: string) {
+  async deleteAllForUser(userId: string): Promise<void> {
     await this.db('apikey_websites')
       .innerJoin('apikeys', 'apikeys.id', 'apikey_websites.apikeyId')
       .where({
@@ -219,7 +219,7 @@ export default class ApiKeyRepository extends Repository {
       .delete();
   }
 
-  async removeWebsiteAccess(websiteId: string) {
+  async removeWebsiteAccess(websiteId: string): Promise<void> {
     await this.db<ApiKeyWebsitesTable>(this.apiKeyWebsitesTableName)
       .where({
         websiteId

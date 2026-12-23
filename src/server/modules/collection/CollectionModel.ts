@@ -28,31 +28,31 @@ export default class CollectionModel extends Model {
     this.backdatingEnabled = backdatingEnabled;
   }
 
-  getId() {
+  getId(): string {
     return this.id;
   }
 
-  getWebsiteId() {
+  getWebsiteId(): string {
     return this.websiteId;
   }
 
-  getName() {
+  getName(): string {
     return this.name;
   }
 
-  shouldCallHook() {
+  shouldCallHook(): boolean {
     return this.callHook;
   }
 
-  getTitle() {
+  getTitle(): string | null {
     return this.title;
   }
 
-  getSlug() {
+  getSlug(): string | null {
     return this.slug;
   }
 
-  isBackdatingEnabled() {
+  isBackdatingEnabled(): boolean {
     return this.backdatingEnabled;
   }
 }

@@ -17,6 +17,11 @@ export interface SsoCallbackResult {
   sso: boolean
 }
 
+export interface SsoAuthorizationUrl {
+  redirectUrl: string
+  ssoState: SsoState
+}
+
 export default class SsoService extends Service {
   private config: SsoConfigProvider | null;
   private userService: UserService;
@@ -28,24 +33,24 @@ export default class SsoService extends Service {
     this.userService = userService;
   }
 
-  isEnabled() {
+  isEnabled(): boolean {
     return !!this.config;
   }
 
-  isForced() {
+  isForced(): boolean {
     return this.config?.isSsoForced() || false;
   }
 
-  getButtonText() {
+  getButtonText(): string {
     return this.config?.getButtonText() || 'Log in with SSO';
   }
 
-  private ensureEnabled() {
+  private ensureEnabled(): SsoConfigProvider {
     if (!this.config) throw new BadRequestError('SSO is not enabled');
     return this.config;
   }
 
-  private getClient() {
+  private getClient(): Promise<oidcClient.Configuration> {
     const config = this.ensureEnabled();
     if (!this.discoveryPromise) {
       this.discoveryPromise = oidcClient.discovery(
@@ -57,7 +62,7 @@ export default class SsoService extends Service {
     return this.discoveryPromise;
   }
 
-  async createAuthorizationUrl() {
+  async createAuthorizationUrl(): Promise<SsoAuthorizationUrl> {
     const config = this.ensureEnabled();
     const client = await this.getClient();
 
@@ -93,7 +98,7 @@ export default class SsoService extends Service {
     };
   }
 
-  async handleCallback(originalUrl: string, state: SsoState) {
+  async handleCallback(originalUrl: string, state: SsoState): Promise<SsoCallbackResult> {
     const config = this.ensureEnabled();
     const client = await this.getClient();
 
@@ -161,7 +166,7 @@ export default class SsoService extends Service {
     };
   }
 
-  async getEndSessionEndpoint() {
+  async getEndSessionEndpoint(): Promise<string | null> {
     const client = await this.getClient();
     return client.serverMetadata().end_session_endpoint || null;
   }

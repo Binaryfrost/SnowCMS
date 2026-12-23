@@ -1,3 +1,4 @@
+import type DTOStringValidator from '@binaryfrost/snowcms-client/dto/validator/DTOStringValidator';
 import { MediaConfig } from '../../../config';
 import ConfigProvider from './ConfigProvider';
 
@@ -35,39 +36,39 @@ export default class MediaConfigProvider extends ConfigProvider {
     this.s3PublicUrl = s3.publicUrl;
   }
 
-  private stringValidator(value: any, name: string) {
+  private stringValidator(value: any, name: string): DTOStringValidator {
     return this.validator(value, name).required().string();
   }
 
-  getMaxSize() {
+  getMaxSize(): number {
     return this.maxSize;
   }
 
-  getMaxStorage() {
+  getMaxStorage(): number {
     return this.maxStorage;
   }
 
-  getS3Endpoint() {
+  getS3Endpoint(): string {
     return this.s3Endpoint;
   }
 
-  getS3Region() {
+  getS3Region(): string {
     return this.s3Region;
   }
 
-  getS3Bucket() {
+  getS3Bucket(): string {
     return this.s3Bucket;
   }
 
-  getS3AccessKeyId() {
+  getS3AccessKeyId(): string {
     return this.s3AccessKeyId;
   }
 
-  getS3SecretAccessKey() {
+  getS3SecretAccessKey(): string {
     return this.s3SecretAccessKey;
   }
 
-  getS3PublicUrl() {
+  getS3PublicUrl(): string {
     return this.s3PublicUrl;
   }
 }

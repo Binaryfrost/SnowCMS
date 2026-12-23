@@ -45,7 +45,7 @@ export default class CollectionRepository extends Repository {
     );
   }
 
-  private adaptCollection(row: CollectionsTable | undefined) {
+  private adaptCollection(row: CollectionsTable | undefined): CollectionModel | null {
     if (!row) return null;
     const { id, websiteId, name, callHook, title, slug, backdatingEnabled } = row;
     return new CollectionModel(
@@ -64,7 +64,7 @@ export default class CollectionRepository extends Repository {
    * verify website ownership, or use getCollectionForWebsite where possible.
    * @param collectionId Collection ID
    */
-  async getCollection(collectionId: string) {
+  async getCollection(collectionId: string): Promise<CollectionModel | null> {
     const query = await this.db<CollectionsTable>(this.table)
       .first('id', 'websiteId', 'name', 'callHook', 'title', 'slug', 'backdatingEnabled')
       .where({
@@ -74,7 +74,10 @@ export default class CollectionRepository extends Repository {
     return this.adaptCollection(query);
   }
 
-  async getCollectionForWebsite(collectionId: string, websiteId: string) {
+  async getCollectionForWebsite(
+    collectionId: string,
+    websiteId: string
+  ): Promise<CollectionModel | null> {
     const query = await this.db<CollectionsTable>(this.table)
       .first('id', 'websiteId', 'name', 'callHook', 'title', 'slug', 'backdatingEnabled')
       .where({
@@ -85,7 +88,7 @@ export default class CollectionRepository extends Repository {
     return this.adaptCollection(query);
   }
 
-  async create(collection: CollectionModel) {
+  async create(collection: CollectionModel): Promise<void> {
     await this.db<CollectionsTable>(this.table)
       .insert({
         id: collection.getId(),
@@ -98,7 +101,7 @@ export default class CollectionRepository extends Repository {
       });
   }
 
-  async update(collection: CollectionModel) {
+  async update(collection: CollectionModel): Promise<void> {
     const updateData: Partial<CollectionsTable> = {
       name: collection.getName(),
       callHook: collection.shouldCallHook(),
@@ -119,7 +122,7 @@ export default class CollectionRepository extends Repository {
     }
   }
 
-  async removeInputReferences(inputId: string) {
+  async removeInputReferences(inputId: string): Promise<void> {
     await this.db<CollectionsTable>(this.table)
       .update({
         title: null
@@ -142,7 +145,7 @@ export default class CollectionRepository extends Repository {
    * violating the collections -> collection_inputs foreign keys.
    * @param collectionId Collection ID
    */
-  async clearInputReferences(collectionId: string) {
+  async clearInputReferences(collectionId: string): Promise<void> {
     await this.db<CollectionsTable>(this.table)
       .update({
         title: null,
@@ -153,7 +156,7 @@ export default class CollectionRepository extends Repository {
       });
   }
 
-  async delete(id: string, websiteId: string) {
+  async delete(id: string, websiteId: string): Promise<void> {
     const deleted = await this.db<CollectionsTable>(this.table)
       .where({
         id,

@@ -18,27 +18,27 @@ export default class UserModel extends Model {
     this.active = active;
   }
 
-  getId() {
+  getId(): string {
     return this.id;
   }
 
-  getEmail() {
+  getEmail(): string {
     return this.email;
   }
 
-  getPasswordHash() {
+  getPasswordHash(): string {
     return this.passwordHash;
   }
 
-  static async hashPassword(password: string) {
+  static async hashPassword(password: string): Promise<string> {
     return hash(password, 10);
   }
 
-  getRole() {
+  getRole(): Role {
     return this.role;
   }
 
-  isActive() {
+  isActive(): boolean {
     return this.active;
   }
 }

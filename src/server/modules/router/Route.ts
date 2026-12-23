@@ -34,7 +34,12 @@ export default class Route<Path extends string> {
     return this;
   }
 
-  _get() {
+  _get(): {
+    method: HttpMethod
+    path: Path
+    handler: RequestHandler
+    middleware: RequestHandler[]
+  } {
     return {
       method: this.method,
       path: this.path,

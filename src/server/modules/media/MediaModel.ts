@@ -31,39 +31,39 @@ export default class MediaModel extends Model {
     this.thumbName = thumbName || null;
   }
 
-  getId() {
+  getId(): string {
     return this.id;
   }
 
-  getWebsiteId() {
+  getWebsiteId(): string {
     return this.websiteId;
   }
 
-  getOrigFileName() {
+  getOrigFileName(): string {
     return this.origFileName;
   }
 
-  getFileName() {
+  getFileName(): string {
     return this.fileName;
   }
 
-  setFileName(name: string) {
+  setFileName(name: string): void {
     this.fileName = name;
   }
 
-  getFileSize() {
+  getFileSize(): number {
     return this.fileSize;
   }
 
-  getFileType() {
+  getFileType(): string {
     return this.fileType;
   }
 
-  getThumbName() {
+  getThumbName(): string | null {
     return this.thumbName;
   }
 
-  getTimestamp() {
+  getTimestamp(): number {
     return this.timestamp;
   }
 }

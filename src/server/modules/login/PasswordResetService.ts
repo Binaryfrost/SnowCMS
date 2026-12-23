@@ -37,11 +37,11 @@ export default class PasswordResetService extends Service {
     this.sessionService = sessionService;
   }
 
-  isEnabled() {
+  isEnabled(): boolean {
     return this.emailService.isEnabled() && !this.ssoService.isForced();
   }
 
-  async validateToken(token: string) {
+  async validateToken(token: string): Promise<string> {
     const userId = await this.redisService.getAndDeleteCache(this.getRequestKey(token));
     if (!userId) {
       throw new ForbiddenError('Password reset token expired');
@@ -52,7 +52,7 @@ export default class PasswordResetService extends Service {
     return actionToken;
   }
 
-  async resetPassword(token: string, password: string) {
+  async resetPassword(token: string, password: string): Promise<void> {
     if (!password) {
       throw new BadRequestError('Password is required');
     }
@@ -67,7 +67,7 @@ export default class PasswordResetService extends Service {
     await this.sessionService.deleteAllSessionsFor(userId);
   }
 
-  async requestPasswordReset(email: string, ip: string, reqUserAgent: string) {
+  async requestPasswordReset(email: string, ip: string, reqUserAgent: string): Promise<void> {
     if (!email) {
       throw new BadRequestError('Email is required');
     }
@@ -99,11 +99,11 @@ export default class PasswordResetService extends Service {
     });
   }
 
-  private getRequestKey(token: string) {
+  private getRequestKey(token: string): string {
     return `password-reset:request:${token}`;
   }
 
-  private getActionKey(token: string) {
+  private getActionKey(token: string): string {
     return `password-reset:action:${token}`;
   }
 

@@ -4,7 +4,7 @@ import BadRequestError from '../../../common/errors/base/BadRequestError';
 import Service from '../Service';
 import EmailService from '../email/EmailService';
 import SessionService from '../session/SessionService';
-import SsoService, { SsoState } from '../sso/SsoService';
+import SsoService, { SsoAuthorizationUrl, SsoState } from '../sso/SsoService';
 import UserService from '../user/UserService';
 
 export default class LoginService extends Service {
@@ -26,7 +26,7 @@ export default class LoginService extends Service {
     this.emailService = emailService;
   }
 
-  async login(email: string, password: string) {
+  async login(email: string, password: string): Promise<string> {
     if (this.ssoService.isForced()) {
       throw new BadRequestError('Local accounts are disabled');
     }
@@ -39,7 +39,7 @@ export default class LoginService extends Service {
     return this.sessionService.createSession(user.id);
   }
 
-  getLoginConfig() {
+  getLoginConfig(): LoginConfigDTO {
     return new LoginConfigDTO(
       this.ssoService.isEnabled() ?
         new SsoLoginConfigDTO(
@@ -51,7 +51,7 @@ export default class LoginService extends Service {
     );
   }
 
-  async logout(token?: string) {
+  async logout(token?: string): Promise<LogoutResponseDTO> {
     let redirect = '/login';
 
     if (token) {
@@ -71,11 +71,11 @@ export default class LoginService extends Service {
     return new LogoutResponseDTO(redirect);
   }
 
-  async createSsoAuthorizationUrl() {
+  async createSsoAuthorizationUrl(): Promise<SsoAuthorizationUrl> {
     return this.ssoService.createAuthorizationUrl();
   }
 
-  async handleSsoCallback(originalUrl: string, ssoState: SsoState) {
+  async handleSsoCallback(originalUrl: string, ssoState: SsoState): Promise<string> {
     const result = await this.ssoService.handleCallback(originalUrl, ssoState);
     return this.sessionService.createSession(result.userId, result.sso);
   }

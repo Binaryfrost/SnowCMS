@@ -102,5 +102,22 @@ module.exports = {
         augments: 'extends'
       }
     }
-  }
+  },
+  overrides: [
+    {
+      files: [
+        'src/server/modules/**/*Service.ts',
+        'src/server/modules/**/*Repository.ts',
+        'src/server/modules/**/*Model.ts',
+        'src/server/modules/**/*Provider.ts'
+      ],
+      rules: {
+        '@typescript-eslint/explicit-function-return-type': ['error', {
+          allowExpressions: true,
+          allowTypedFunctionExpressions: true,
+          allowHigherOrderFunctions: true
+        }]
+      }
+    }
+  ]
 };

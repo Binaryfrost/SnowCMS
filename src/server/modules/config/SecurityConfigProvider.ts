@@ -79,11 +79,11 @@ export default class SecurityConfigProvider extends ConfigProvider {
     ];
   }
 
-  isSsrfEnabled() {
+  isSsrfEnabled(): boolean {
     return this.ssrfEnabled;
   }
 
-  getSsrfIps() {
+  getSsrfIps(): UnsafeIp[] {
     return this.ssrfIps;
   }
 }

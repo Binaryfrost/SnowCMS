@@ -67,7 +67,7 @@ export default class CollectionEntryService extends Service {
     websiteId: string,
     search?: string,
     opts?: { limit?: number, page?: number, sort?: 'asc' | 'desc' }
-  ) {
+  ): Promise<CollectionEntryListDTO> {
     // The Collection must be loaded to verify the subtree; child rows have no
     // websiteId column.
     const collection = await this.collectionService.getCollection(collectionId);
@@ -97,7 +97,7 @@ export default class CollectionEntryService extends Service {
     id: string,
     collectionId: string,
     websiteId: string,
-  ) {
+  ): Promise<boolean> {
     // The Collection must be loaded to verify the subtree; child rows have no
     // websiteId column.
     const collection = await this.collectionService.getCollection(collectionId);
@@ -114,7 +114,7 @@ export default class CollectionEntryService extends Service {
     websiteId: string,
     req: CollectionRequestContext,
     render: boolean
-  ) {
+  ): Promise<CollectionEntryWithRenderedDataDTO | CollectionEntryWithDataDTO> {
     // The Collection must be loaded for rendering. Child rows have no
     // websiteId column, so the Collection verifies the subtree.
     const collection = await this.collectionService.getCollection(collectionId);
@@ -149,7 +149,7 @@ export default class CollectionEntryService extends Service {
     slug: string,
     req: CollectionRequestContext,
     render: boolean
-  ) {
+  ): Promise<CollectionEntryWithRenderedDataDTO | CollectionEntryWithDataDTO> {
     // The Collection must be loaded for slug lookup; child rows have no
     // websiteId column, so the Collection verifies the subtree.
     const collection = await this.collectionService.getCollection(collectionId);
@@ -173,7 +173,7 @@ export default class CollectionEntryService extends Service {
     inputs: CollectionEntryInputModel[],
     collectionId: string,
     req: CollectionRequestContext
-  ) {
+  ): Promise<Record<string, any>> {
     const list = await this.collectionInputService.getAllCollectionInputs(collectionId);
     const keyedInputs = inputs.reduce((a, c) => ({
       ...a,
@@ -209,7 +209,7 @@ export default class CollectionEntryService extends Service {
     }), {});
   }
 
-  private mergeSettings(input: string, settings: Record<string, any>) {
+  private mergeSettings(input: string, settings: Record<string, any>): Record<string, any> {
     const registryInput = InputRegistry.getInput(input);
     if (!registryInput) return {};
 
@@ -223,7 +223,7 @@ export default class CollectionEntryService extends Service {
     collectionInput: CollectionInputDTO,
     data: string,
     req: CollectionRequestContext
-  ) {
+  ): Promise<void> {
     const registryInput = InputRegistry.getInput(collectionInput.input);
     if (!registryInput) return;
 
@@ -331,7 +331,10 @@ export default class CollectionEntryService extends Service {
     };
   }
 
-  private adaptWithData(entry: CollectionEntryModel, inputs: CollectionEntryInputModel[]) {
+  private adaptWithData(
+    entry: CollectionEntryModel,
+    inputs: CollectionEntryInputModel[]
+  ): CollectionEntryWithDataDTO {
     return new CollectionEntryWithDataDTO(
       entry.getId(),
       entry.getCollectionId(),
@@ -345,7 +348,7 @@ export default class CollectionEntryService extends Service {
     );
   }
 
-  private toModels(dto: CollectionEntryWithDataDTO) {
+  private toModels(dto: CollectionEntryWithDataDTO): PreparedData {
     const entry = new CollectionEntryModel(
       dto.id,
       dto.collectionId,
@@ -367,7 +370,7 @@ export default class CollectionEntryService extends Service {
     data: CreateUpdateCollectionEntryDTO,
     backdatedCreatedAt: string | undefined,
     req: CollectionRequestContext
-  ) {
+  ): Promise<string> {
     // The Collection must be loaded for input settings and hook payloads.
     // Child rows have no websiteId column, so the Collection verifies the subtree.
     const collection = await this.collectionService.getCollection(collectionId);
@@ -405,7 +408,7 @@ export default class CollectionEntryService extends Service {
     websiteId: string,
     data: CreateUpdateCollectionEntryDTO,
     req: CollectionRequestContext
-  ) {
+  ): Promise<void> {
     // The Collection must be loaded for hook payloads. Child rows have no
     // websiteId column, so the Collection verifies the subtree.
     const collection = await this.collectionService.getCollection(collectionId);
@@ -439,7 +442,7 @@ export default class CollectionEntryService extends Service {
     );
   }
 
-  async delete(entryId: string, collectionId: string, websiteId: string) {
+  async delete(entryId: string, collectionId: string, websiteId: string): Promise<void> {
     // The Collection must be loaded for hook payloads. Child rows have no
     // websiteId column, so the Collection verifies the subtree.
     const collection = await this.collectionService.getCollection(collectionId);
@@ -482,7 +485,7 @@ export default class CollectionEntryService extends Service {
     entryId: string,
     reason: WebsiteHookCallReasons,
     targetType: WebsiteHookCallTargets
-  ) {
+  ): Promise<void> {
     const website = await this.websiteService.getWebsite(websiteId);
     const collection = await this.collectionService.getCollection(collectionId);
     if (!website || !collection) return;

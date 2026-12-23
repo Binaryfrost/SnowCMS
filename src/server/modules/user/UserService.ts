@@ -39,12 +39,12 @@ export default class UserService extends Service {
     this.transactionService = transactionService;
   }
 
-  async getAllUsers(opts?: PaginatedQueryOpts) {
+  async getAllUsers(opts?: PaginatedQueryOpts): Promise<UserListDTO> {
     const query = await this.userRepo.getAllUsers(opts);
     return this.adaptUsers(opts?.page || 1, query);
   }
 
-  async getUser(id: string) {
+  async getUser(id: string): Promise<UserDTO | null> {
     const cached = await this.userCacheService.getCachedUser(id);
     if (cached) return cached;
     const user = await this.userRepo.getUserById(id);
@@ -54,7 +54,7 @@ export default class UserService extends Service {
     return serviceUser;
   }
 
-  async getUserByEmail(email: string) {
+  async getUserByEmail(email: string): Promise<UserDTO | null> {
     const user = await this.userRepo.getUserByEmail(email);
     if (!user) return null;
     return this.adaptUser(user, await this.userRepo.getUserWebsites(user.getId()));
@@ -74,7 +74,10 @@ export default class UserService extends Service {
     );
   }
 
-  private async adaptUsers(page: number, paginatedClient: PaginatedQuery<UserModel>) {
+  private async adaptUsers(
+    page: number,
+    paginatedClient: PaginatedQuery<UserModel>
+  ): Promise<UserListDTO> {
     const { pages } = await paginatedClient.metadata();
     const users = await paginatedClient.getPage(page);
     const websites = await this.userRepo.getWebsitesForUsers(users.map((user) => user.getId()));
@@ -86,18 +89,18 @@ export default class UserService extends Service {
     );
   }
 
-  hasAccessToWebsite(user: UserDTO, websiteId: string) {
+  hasAccessToWebsite(user: UserDTO, websiteId: string): boolean {
     if (user.role === 'ADMIN') return true;
     return user.websites.includes(websiteId);
   }
 
-  async getActiveUserIfExists(email: string) {
+  async getActiveUserIfExists(email: string): Promise<UserDTO | null> {
     const user = await this.getUserByEmail(email);
     if (!user || !user.active) return null;
     return user;
   }
 
-  async getUserIfCredentialsCorrect(email: string, password: string) {
+  async getUserIfCredentialsCorrect(email: string, password: string): Promise<UserDTO> {
     const user = await this.userRepo.getUserByEmail(email);
     if (!user || !user.isActive()) {
       throw new InvalidCredentialsError();
@@ -110,7 +113,7 @@ export default class UserService extends Service {
     return this.adaptUser(user, await this.userRepo.getUserWebsites(user.getId()));
   }
 
-  async changeUserWebsites(userId: string, websites: string[]) {
+  async changeUserWebsites(userId: string, websites: string[]): Promise<void> {
     const userWebsites = await this.userRepo.getUserWebsites(userId);
     const websitesToAdd = websites.filter((website) => !userWebsites.includes(website));
     const websitesToRemove = userWebsites.filter((website) => !websites.includes(website));
@@ -124,14 +127,14 @@ export default class UserService extends Service {
     }
   }
 
-  async emailIsInUse(email: string, exceptUserId?: string) {
+  async emailIsInUse(email: string, exceptUserId?: string): Promise<boolean> {
     const user = await this.userRepo.getUserByEmail(email);
     if (!user) return false;
     if (exceptUserId && user.getId() === exceptUserId) return false;
     return true;
   }
 
-  async create(user: CreateUserDTO) {
+  async create(user: CreateUserDTO): Promise<string> {
     if (!user.email.includes('@')) {
       throw new BadRequestError('Invalid email');
     }
@@ -163,7 +166,7 @@ export default class UserService extends Service {
     return model.getId();
   }
 
-  async update(id: string, user: UpdateUserDTO) {
+  async update(id: string, user: UpdateUserDTO): Promise<void> {
     if (!user.email.includes('@')) {
       throw new BadRequestError('Invalid email');
     }
@@ -189,7 +192,7 @@ export default class UserService extends Service {
     await this.userCacheService.invalidateCachedUser(id);
   }
 
-  async delete(id: string) {
+  async delete(id: string): Promise<void> {
     await this.transactionService.run(async (trx) => {
       const userRepo = this.userRepo.withTransaction(trx);
       const apiKeyRepo = this.apiKeyRepo.withTransaction(trx);
@@ -201,7 +204,7 @@ export default class UserService extends Service {
     await this.userCacheService.invalidateCachedUser(id);
   }
 
-  async setPassword(id: string, password: string) {
+  async setPassword(id: string, password: string): Promise<void> {
     const user = await this.userRepo.getUserById(id);
     if (!user || !user.isActive()) throw new NotFoundError('User not found');
 
@@ -216,7 +219,7 @@ export default class UserService extends Service {
     await this.userCacheService.invalidateCachedUser(id);
   }
 
-  async removeWebsiteAccess(websiteId: string) {
+  async removeWebsiteAccess(websiteId: string): Promise<void> {
     await this.userRepo.removeWebsiteAccess(websiteId);
   }
 }

@@ -40,51 +40,51 @@ export default class AppConfigProvider extends ConfigProvider {
     this.security = new SecurityConfigProvider(config.security);
   }
 
-  getPort() {
+  getPort(): number {
     return this.port;
   }
 
-  getSecret() {
+  getSecret(): string {
     return this.secret;
   }
 
-  getInstanceUrl() {
+  getInstanceUrl(): string {
     return this.instanceUrl;
   }
 
-  getTrustProxy() {
+  getTrustProxy(): any {
     return this.trustProxy;
   }
 
-  getSso() {
+  getSso(): SsoConfigProvider | null {
     return this.sso;
   }
 
-  getMedia() {
+  getMedia(): MediaConfigProvider | null {
     return this.media;
   }
 
-  getDatabase() {
+  getDatabase(): DatabaseConfigProvider {
     return this.database;
   }
 
-  getRedis() {
+  getRedis(): RedisClientOptions {
     return this.redis;
   }
 
-  getSmtp() {
+  getSmtp(): SmtpConfigProvider | null {
     return this.smtp;
   }
 
-  getSecurity() {
+  getSecurity(): SecurityConfigProvider {
     return this.security;
   }
 
-  isProduction() {
+  isProduction(): boolean {
     return this.IS_PRODUCTION;
   }
 
-  getClientPublicPath() {
+  getClientPublicPath(): string | undefined {
     return this.CLIENT_PUBLIC_PATH;
   }
 }

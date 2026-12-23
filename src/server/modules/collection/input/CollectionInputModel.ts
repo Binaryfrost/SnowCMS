@@ -31,35 +31,35 @@ export class CollectionInputModelWithoutOrder extends Model {
     this.inputConfig = inputConfig;
   }
 
-  getId() {
+  getId(): string {
     return this.id;
   }
 
-  getCollectionId() {
+  getCollectionId(): string {
     return this.collectionId;
   }
 
-  getInput() {
+  getInput(): string {
     return this.input;
   }
 
-  getName() {
+  getName(): string {
     return this.name;
   }
 
-  getFieldName() {
+  getFieldName(): string {
     return this.fieldName;
   }
 
-  getDescription() {
+  getDescription(): string {
     return this.description;
   }
 
-  isRequired() {
+  isRequired(): boolean {
     return this.required;
   }
 
-  getInputConfig() {
+  getInputConfig(): Record<string, any> {
     return this.inputConfig;
   }
 }
@@ -82,7 +82,7 @@ export default class CollectionInputModel extends CollectionInputModelWithoutOrd
     this.order = order;
   }
 
-  getOrder() {
+  getOrder(): number {
     return this.order;
   }
 }

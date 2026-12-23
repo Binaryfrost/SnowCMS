@@ -11,7 +11,7 @@ export default class Repository extends MvcObject {
     this.table = table;
   }
 
-  async exists(id: string, idColumn: string = 'id', table: string = this.table) {
+  async exists(id: string, idColumn: string = 'id', table: string = this.table): Promise<boolean> {
     const result = await this.db(table)
       .select(idColumn)
       .where({
@@ -20,7 +20,7 @@ export default class Repository extends MvcObject {
     return result.length > 0;
   }
 
-  withTransaction(trx: Knex.Transaction) {
+  withTransaction(trx: Knex.Transaction): this {
     const Ctor = this.constructor as new (db: Knex, table: string) => this;
     return new Ctor(trx, this.table);
   }

@@ -9,37 +9,37 @@ export default class RedisCacheService extends CacheService {
     this.redis = redis;
   }
 
-  async getCache(key: string) {
+  async getCache(key: string): Promise<string | null> {
     return this.redis.get(key);
   }
 
-  async setCache(key: string, data: string, ttl?: number) {
+  async setCache(key: string, data: string, ttl?: number): Promise<void> {
     await this.redis.set(key, data, {
       EX: ttl
     });
   }
 
-  async exists(key: string) {
+  async exists(key: string): Promise<boolean> {
     const result = await this.redis.exists(key);
     return result > 0;
   }
 
-  async expire(key: string, ttl: number) {
+  async expire(key: string, ttl: number): Promise<void> {
     await this.redis.expire(key, ttl, 'GT');
   }
 
-  async getAndDeleteCache(key: string) {
+  async getAndDeleteCache(key: string): Promise<string | null> {
     return this.redis.getDel(key);
   }
 
-  async clearCache(key: string) {
+  async clearCache(key: string): Promise<void> {
     await this.redis.del(key);
   }
 
   async clearAllCacheWithPrefix(
     prefix: string,
     filter?: (key: string) => boolean
-  ) {
+  ): Promise<void> {
     const batch: string[] = [];
     const BATCH_SIZE = 250;
 

@@ -45,7 +45,10 @@ export default class CollectionInputService extends Service {
     this.securityService = securityService;
   }
 
-  async getAllCollectionInputs(collectionId: string, websiteId?: string) {
+  async getAllCollectionInputs(
+    collectionId: string,
+    websiteId?: string
+  ): Promise<CollectionInputListDTO> {
     if (websiteId) {
       // The Collection must be loaded to verify the subtree; child rows have no
       // websiteId column.
@@ -61,7 +64,7 @@ export default class CollectionInputService extends Service {
     );
   }
 
-  async getCollectionInput(id: string, collectionId?: string) {
+  async getCollectionInput(id: string, collectionId?: string): Promise<CollectionInputDTO> {
     const input = collectionId ?
       await this.collectionInputRepo.getCollectionInputForCollection(id, collectionId) :
       await this.collectionInputRepo.getCollectionInput(id);
@@ -73,7 +76,7 @@ export default class CollectionInputService extends Service {
 
   private adaptInput(input: { getId(): string, getCollectionId(): string, getInput(): string,
     getName(): string, getFieldName(): string, getDescription(): string, isRequired(): boolean,
-    getInputConfig(): Record<string, any> }) {
+    getInputConfig(): Record<string, any> }): CollectionInputDTO {
     return new CollectionInputDTO(
       input.getId(),
       input.getCollectionId(),
@@ -92,7 +95,7 @@ export default class CollectionInputService extends Service {
     websiteId: string,
     collection: CollectionDTO,
     req: CollectionRequestContext
-  ) {
+  ): Promise<Record<string, any>> {
     const registryInput = InputRegistry.getInput(input);
     if (!registryInput) {
       throw new NotFoundError('Provided Input does not exist in Input Registry');
@@ -122,7 +125,7 @@ export default class CollectionInputService extends Service {
     collectionInput: CreateUpdateCollectionInputDTO,
     websiteId: string,
     req: CollectionRequestContext
-  ) {
+  ): Promise<string> {
     // The Collection must be loaded for input settings. Child rows have no
     // websiteId column, so the Collection verifies the subtree.
     const collection = await this.collectionService.getCollection(collectionId);
@@ -159,7 +162,7 @@ export default class CollectionInputService extends Service {
     return dto.id;
   }
 
-  private toModel(dto: CollectionInputDTO) {
+  private toModel(dto: CollectionInputDTO): CollectionInputModelWithoutOrder {
     return new CollectionInputModelWithoutOrder(
       dto.id,
       dto.collectionId,
@@ -178,7 +181,7 @@ export default class CollectionInputService extends Service {
     collectionInput: CreateUpdateCollectionInputDTO,
     websiteId: string,
     req: CollectionRequestContext
-  ) {
+  ): Promise<void> {
     // The Collection must be loaded for input settings and hook payloads.
     // Child rows have no websiteId column, so the Collection verifies the subtree.
     const collection = await this.collectionService.getCollection(collectionId);
@@ -235,7 +238,7 @@ export default class CollectionInputService extends Service {
     collectionId: string,
     websiteId: string,
     newPosition: number
-  ) {
+  ): Promise<void> {
     // The Collection must be loaded to verify the subtree; child rows have no
     // websiteId column.
     const collection = await this.collectionService.getCollection(collectionId);
@@ -246,7 +249,7 @@ export default class CollectionInputService extends Service {
     await this.collectionInputRepo.reorder(inputId, collectionId, newPosition);
   }
 
-  async delete(inputId: string, collectionId: string, websiteId: string) {
+  async delete(inputId: string, collectionId: string, websiteId: string): Promise<void> {
     // The Collection must be loaded for hook payloads. Child rows have no
     // websiteId column, so the Collection verifies the subtree.
     const collection = await this.collectionService.getCollection(collectionId);

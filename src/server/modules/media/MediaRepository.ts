@@ -21,7 +21,7 @@ export default class MediaRepository extends Repository {
     super(db, 'media');
   }
 
-  private convertMimeType(mime: string) {
+  private convertMimeType(mime: string): string {
     if (mime.endsWith('/*')) {
       return mime.replace('/*', '/%');
     }
@@ -87,7 +87,7 @@ export default class MediaRepository extends Repository {
     );
   }
 
-  private adaptMedia(row: MediaTable | undefined) {
+  private adaptMedia(row: MediaTable | undefined): MediaModel | null {
     if (!row) return null;
     return new MediaModel(
       row.id,
@@ -145,7 +145,7 @@ export default class MediaRepository extends Repository {
     return this.adaptMedia(query);
   }
 
-  async getUsedStorage(websiteId: string) {
+  async getUsedStorage(websiteId: string): Promise<number> {
     const result = await this.db<MediaTable>(this.table)
       .where({
         websiteId
@@ -159,7 +159,7 @@ export default class MediaRepository extends Repository {
     return parseInt(result.sum, 10) || 0;
   }
 
-  async deleteAllMediaForWebsite(websiteId: string) {
+  async deleteAllMediaForWebsite(websiteId: string): Promise<void> {
     await this.db<MediaTable>(this.table)
       .where({
         websiteId
@@ -167,7 +167,7 @@ export default class MediaRepository extends Repository {
       .delete();
   }
 
-  async createMedia(media: MediaModel) {
+  async createMedia(media: MediaModel): Promise<void> {
     if (await this.exists(media.getId())) {
       throw new ConflictError('Media already exists');
     }
@@ -185,7 +185,7 @@ export default class MediaRepository extends Repository {
       });
   }
 
-  async deleteMedia(id: string, websiteId: string) {
+  async deleteMedia(id: string, websiteId: string): Promise<void> {
     const deleted = await this.db<MediaTable>(this.table)
       .where({
         id,

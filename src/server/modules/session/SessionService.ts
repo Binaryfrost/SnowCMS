@@ -6,7 +6,7 @@ import RedisCacheService from '../common/RedisCacheService';
 import UserCacheService from '../user/UserCacheService';
 import UserService from '../user/UserService';
 import SessionCookieService from '../cookie/SessionCookieService';
-import { getAuthToken as getAuthTokenFromRequest } from './SessionUtils';
+import { type AuthToken, getAuthToken as getAuthTokenFromRequest } from './SessionUtils';
 
 export interface SessionData {
   user: string
@@ -32,7 +32,7 @@ export default class SessionService extends Service {
     this.sessionCookieService = sessionCookieService;
   }
 
-  async getAuthToken(req: Request) {
+  async getAuthToken(req: Request): Promise<AuthToken | null> {
     const cookieToken = await this.sessionCookieService.get(req);
     return getAuthTokenFromRequest(req, cookieToken);
   }
@@ -56,7 +56,7 @@ export default class SessionService extends Service {
     return this.userService.getUser(session.user);
   }
 
-  async createSession(userId: string, sso: boolean = false) {
+  async createSession(userId: string, sso: boolean = false): Promise<string> {
     const token = this.generateToken(userId, secureRandom(32, 'base64url'));
     const session: SessionData = {
       user: userId,
@@ -66,14 +66,14 @@ export default class SessionService extends Service {
     return token;
   }
 
-  async deleteSession(token: string) {
+  async deleteSession(token: string): Promise<void> {
     await this.redisService.clearCache(this.getRedisKey(token));
   }
 
   async deleteAllSessionsFor(
     userId: string,
     filter?: (key: string) => boolean
-  ) {
+  ): Promise<void> {
     const key = `${this.getRedisKey(userId)}:`;
     await this.redisService.clearAllCacheWithPrefix(key, filter);
   }
@@ -82,7 +82,7 @@ export default class SessionService extends Service {
     return `session:${token}`;
   }
 
-  private generateToken(id: string, random: string) {
+  private generateToken(id: string, random: string): string {
     return `${id}:${random}`;
   }
 }

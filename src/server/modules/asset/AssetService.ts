@@ -10,7 +10,7 @@ export default class AssetService extends Service {
     this.config = config;
   }
 
-  async getEmailLogoUrl() {
+  async getEmailLogoUrl(): Promise<string> {
     const manifest = await getManifest();
     const logo = manifest['logo.png'];
     const clientPublicPath = this.config.getClientPublicPath();

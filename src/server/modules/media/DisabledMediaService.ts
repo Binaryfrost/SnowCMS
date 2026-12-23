@@ -7,7 +7,7 @@ import Service from '../Service';
 import type { IMediaService } from './MediaService';
 
 export default class DisabledMediaService extends Service implements IMediaService {
-  isEnabled() {
+  isEnabled(): boolean {
     return false;
   }
 
@@ -39,7 +39,7 @@ export default class DisabledMediaService extends Service implements IMediaServi
     throw this.error();
   }
 
-  private error() {
+  private error(): NotImplementedError {
     return new NotImplementedError('Media features are disabled');
   }
 }

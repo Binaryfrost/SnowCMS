@@ -59,7 +59,7 @@ export default class MediaService extends Service implements IMediaService {
     this.time = time;
   }
 
-  isEnabled() {
+  isEnabled(): boolean {
     return true;
   }
 
@@ -68,12 +68,12 @@ export default class MediaService extends Service implements IMediaService {
     search?: string,
     mime?: string,
     opts?: PaginatedQueryOpts
-  ) {
+  ): Promise<MediaListDTO> {
     const media = await this.mediaRepo.getAllMedia(websiteId, search, mime, opts);
     return this.adaptMedia(opts?.page || 1, media);
   }
 
-  async getMedia(id: string, websiteId: string) {
+  async getMedia(id: string, websiteId: string): Promise<MediaWithUrlsDTO> {
     const media = await this.mediaRepo.getMediaForWebsite(id, websiteId);
     if (!media) {
       throw new NotFoundError('Media not found');
@@ -81,7 +81,7 @@ export default class MediaService extends Service implements IMediaService {
     return this.adaptMediumWithUrls(media);
   }
 
-  async getMediaConfig(websiteId: string) {
+  async getMediaConfig(websiteId: string): Promise<MediaConfigDTO> {
     return new MediaConfigDTO(
       this.config.getMaxSize(),
       this.config.getMaxStorage(),
@@ -89,7 +89,7 @@ export default class MediaService extends Service implements IMediaService {
     );
   }
 
-  private generateMediaUrl(websiteId: string, fileName: string) {
+  private generateMediaUrl(websiteId: string, fileName: string): string {
     const publicUrl = this.config.getS3PublicUrl();
     return new URL(`/media/${websiteId}/${fileName}`, publicUrl).toString();
   }
@@ -123,7 +123,10 @@ export default class MediaService extends Service implements IMediaService {
     );
   }
 
-  private async adaptMedia(page: number, paginatedClient: PaginatedQuery<MediaModel>) {
+  private async adaptMedia(
+    page: number,
+    paginatedClient: PaginatedQuery<MediaModel>
+  ): Promise<MediaListDTO> {
     const { pages } = await paginatedClient.metadata();
     const media = await paginatedClient.getPage(page);
 
@@ -134,7 +137,7 @@ export default class MediaService extends Service implements IMediaService {
     );
   }
 
-  private getUrlTimePart() {
+  private getUrlTimePart(): string {
     const date = new Date();
     const year = date.getUTCFullYear();
     // Month starts at 0
@@ -143,7 +146,7 @@ export default class MediaService extends Service implements IMediaService {
     return `${year}/${month.toString().padStart(2, '0')}`;
   }
 
-  private generateMediaUrlPath(websiteId: string, fileName: string) {
+  private generateMediaUrlPath(websiteId: string, fileName: string): string {
     return `media/${websiteId}/${fileName}`;
   }
 
@@ -154,13 +157,13 @@ export default class MediaService extends Service implements IMediaService {
     newFileName: string,
     size: number,
     type: string,
-    thumbnailName: string | null | undefined) {
+    thumbnailName: string | null | undefined): Promise<string> {
     return this.encrypt.hmac([
       id, websiteId, origFileName, newFileName, size, type, thumbnailName
     ].join('.'));
   }
 
-  async uploadMedia(websiteId: string, upload: UploadMediaDTO) {
+  async uploadMedia(websiteId: string, upload: UploadMediaDTO): Promise<UploadMediaResponseDTO> {
     const maxSize = this.config.getMaxSize();
     const maxStorage = this.config.getMaxStorage();
     const usedStorage = await this.mediaRepo.getUsedStorage(websiteId);
@@ -238,7 +241,7 @@ export default class MediaService extends Service implements IMediaService {
     return response;
   }
 
-  async confirmUploadMedia(websiteId: string, confirm: ConfirmMediaUploadDTO) {
+  async confirmUploadMedia(websiteId: string, confirm: ConfirmMediaUploadDTO): Promise<string> {
     const { id, data, hmac } = confirm;
     const { image, thumbnail } = data;
     const computedHmac = await this.generateHmac(
@@ -279,7 +282,7 @@ export default class MediaService extends Service implements IMediaService {
     return id;
   }
 
-  async deleteMedia(websiteId: string, id: string) {
+  async deleteMedia(websiteId: string, id: string): Promise<void> {
     const media = await this.mediaRepo.getMediaForWebsite(id, websiteId);
     if (!media) {
       throw new NotFoundError('Media not found');
@@ -305,7 +308,7 @@ export default class MediaService extends Service implements IMediaService {
     }
   }
 
-  async deleteAllMediaFilesForWebsite(websiteId: string) {
+  async deleteAllMediaFilesForWebsite(websiteId: string): Promise<void> {
     await this.s3.deleteFolder(`media/${websiteId}/`);
   }
 }

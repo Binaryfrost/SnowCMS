@@ -20,49 +20,49 @@ export default class ApiKeyModel extends Model {
     this.active = active;
   }
 
-  getId() {
+  getId(): string {
     return this.id;
   }
 
-  getKey() {
+  getKey(): string {
     return this.key;
   }
 
-  resetKey() {
+  resetKey(): string {
     const key = ApiKeyModel.generateKey();
     this.key = key;
     return key;
   }
 
-  static generateKey() {
+  static generateKey(): string {
     return secureRandom(32, 'base64url');
   }
 
-  getUserId() {
+  getUserId(): string {
     return this.userId;
   }
 
-  getName() {
+  getName(): string {
     return this.name;
   }
 
-  setName(name: string) {
+  setName(name: string): void {
     this.name = name;
   }
 
-  getRole() {
+  getRole(): Role {
     return this.role;
   }
 
-  setRole(role: Role) {
+  setRole(role: Role): void {
     this.role = role;
   }
 
-  isActive() {
+  isActive(): boolean {
     return this.active;
   }
 
-  setActive(active: boolean) {
+  setActive(active: boolean): void {
     this.active = active;
   }
 }

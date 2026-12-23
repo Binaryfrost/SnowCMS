@@ -18,23 +18,23 @@ export default class DatabaseConfigProvider extends ConfigProvider {
     this.password = this.validator(config.password, 'password').required().string().getValue();
   }
 
-  getHost() {
+  getHost(): string {
     return this.host;
   }
 
-  getPort() {
+  getPort(): number {
     return this.port;
   }
 
-  getDatabase() {
+  getDatabase(): string {
     return this.database;
   }
 
-  getUsername() {
+  getUsername(): string {
     return this.username;
   }
 
-  getPassword() {
+  getPassword(): string {
     return this.password;
   }
 }

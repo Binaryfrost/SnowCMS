@@ -39,7 +39,10 @@ export default class WebsiteRepository extends Repository {
     );
   }
 
-  async getWebsitesWithIds(ids: string[], opts?: PaginatedQueryOpts) {
+  async getWebsitesWithIds(
+    ids: string[],
+    opts?: PaginatedQueryOpts
+  ): Promise<PaginatedQuery<WebsiteModel>> {
     const query = this.db<WebsitesTable>(this.table)
       .select('id', 'name', 'hook')
       .whereIn('id', ids);
@@ -52,7 +55,7 @@ export default class WebsiteRepository extends Repository {
     );
   }
 
-  async create(website: WebsiteModel) {
+  async create(website: WebsiteModel): Promise<void> {
     await this.db<WebsitesTable>(this.table)
       .insert({
         id: website.getId(),
@@ -61,7 +64,7 @@ export default class WebsiteRepository extends Repository {
       });
   }
 
-  async update(website: WebsiteModel) {
+  async update(website: WebsiteModel): Promise<void> {
     if (!(await this.exists(website.getId()))) {
       throw new NotFoundError('Website not found');
     }
@@ -76,7 +79,7 @@ export default class WebsiteRepository extends Repository {
       });
   }
 
-  async delete(id: string) {
+  async delete(id: string): Promise<void> {
     if (!(await this.exists(id))) {
       throw new NotFoundError('Website not found');
     }

@@ -12,15 +12,15 @@ export class CollectionEntryInputModel extends Model {
     this.data = data;
   }
 
-  getEntryId() {
+  getEntryId(): string {
     return this.entryId;
   }
 
-  getInputId() {
+  getInputId(): string {
     return this.inputId;
   }
 
-  getData() {
+  getData(): string {
     return this.data;
   }
 }
@@ -39,19 +39,19 @@ export default class CollectionEntryModel extends Model {
     this.updatedAt = updatedAt;
   }
 
-  getId() {
+  getId(): string {
     return this.id;
   }
 
-  getCollectionId() {
+  getCollectionId(): string {
     return this.collectionId;
   }
 
-  getCreatedAt() {
+  getCreatedAt(): number {
     return this.createdAt;
   }
 
-  getUpdatedAt() {
+  getUpdatedAt(): number {
     return this.updatedAt;
   }
 }
@@ -73,11 +73,11 @@ export class CollectionEntryWithMetadataModel extends CollectionEntryModel {
     this.slug = slug;
   }
 
-  getTitle() {
+  getTitle(): string | null {
     return this.title;
   }
 
-  getSlug() {
+  getSlug(): string | null {
     return this.slug;
   }
 }

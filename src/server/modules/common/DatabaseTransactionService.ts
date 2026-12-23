@@ -9,7 +9,7 @@ export default class DatabaseTransactionService extends Service {
     this.db = db;
   }
 
-  async run<T>(callback: (trx: Knex.Transaction) => Promise<T>) {
+  async run<T>(callback: (trx: Knex.Transaction) => Promise<T>): Promise<T> {
     return this.db.transaction(callback);
   }
 }

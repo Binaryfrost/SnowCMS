@@ -29,7 +29,7 @@ export default class CollectionEntryRepository extends Repository {
     collectionId: string,
     search?: string,
     opts?: PaginatedQueryOpts
-  ) {
+  ): Promise<PaginatedQuery<CollectionEntryWithMetadataModel>> {
     const searchQuery = search ? `%${search}%` : undefined;
 
     const query = this.db
@@ -77,7 +77,7 @@ export default class CollectionEntryRepository extends Repository {
     );
   }
 
-  private adaptEntry(row: CollectionEntryTable | undefined) {
+  private adaptEntry(row: CollectionEntryTable | undefined): CollectionEntryModel | null {
     if (!row) return null;
     return new CollectionEntryModel(row.id, row.collectionId, row.createdAt, row.updatedAt);
   }
@@ -135,7 +135,7 @@ export default class CollectionEntryRepository extends Repository {
     return row?.entryId || null;
   }
 
-  async hasEntryWithSlug(inputId: string, slug: string, exceptEntryId?: string) {
+  async hasEntryWithSlug(inputId: string, slug: string, exceptEntryId?: string): Promise<boolean> {
     const query = this.db<CollectionEntryInputTable>('collection_entry_inputs')
       .select('entryId')
       .where({
@@ -153,7 +153,7 @@ export default class CollectionEntryRepository extends Repository {
     return !!row;
   }
 
-  async create(entry: CollectionEntryModel, inputs: CollectionEntryInputModel[]) {
+  async create(entry: CollectionEntryModel, inputs: CollectionEntryInputModel[]): Promise<void> {
     await this.db.transaction(async (trx) => {
       await trx<CollectionEntryTable>(this.table)
         .insert({
@@ -172,7 +172,7 @@ export default class CollectionEntryRepository extends Repository {
     });
   }
 
-  async update(entry: CollectionEntryModel, inputs: CollectionEntryInputModel[]) {
+  async update(entry: CollectionEntryModel, inputs: CollectionEntryInputModel[]): Promise<void> {
     await this.db.transaction(async (trx) => {
       const updated = await trx<CollectionEntryTable>(this.table)
         .update({
@@ -198,7 +198,7 @@ export default class CollectionEntryRepository extends Repository {
     });
   }
 
-  async delete(id: string, collectionId: string) {
+  async delete(id: string, collectionId: string): Promise<void> {
     await this.db.transaction(async (trx) => {
       await trx<CollectionEntryInputTable>('collection_entry_inputs')
         .where({
@@ -219,7 +219,7 @@ export default class CollectionEntryRepository extends Repository {
     });
   }
 
-  async deleteAllForCollection(collectionId: string) {
+  async deleteAllForCollection(collectionId: string): Promise<void> {
     await this.db<CollectionEntryInputTable>('collection_entry_inputs')
       .innerJoin('collection_entries', 'collection_entries.id', 'collection_entry_inputs.entryId')
       .where({

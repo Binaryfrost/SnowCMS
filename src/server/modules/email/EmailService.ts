@@ -15,7 +15,7 @@ export default class EmailService extends Service {
     this.config = config;
   }
 
-  async initialize() {
+  async initialize(): Promise<void> {
     if (!this.config) return;
 
     try {
@@ -27,11 +27,11 @@ export default class EmailService extends Service {
     }
   }
 
-  isEnabled() {
+  isEnabled(): boolean {
     return this.transport != null;
   }
 
-  async send(opts: EmailWithContentOpts) {
+  async send(opts: EmailWithContentOpts): Promise<void> {
     if (!this.transport || !this.config) return;
     if (!opts.to) throw new Error('Email must have a destination');
     if (!opts.subject) throw new Error('Email must have subject');

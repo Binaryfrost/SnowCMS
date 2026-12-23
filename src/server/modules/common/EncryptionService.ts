@@ -34,13 +34,13 @@ export default class EncryptionService extends Service {
     };
   }
 
-  async encryptAsString(payload: string) {
+  async encryptAsString(payload: string): Promise<string> {
     const encrypted = await this.encrypt(payload);
     return Buffer.from(JSON.stringify(encrypted), 'utf8')
       .toString('base64');
   }
 
-  isEncrypted(data: string) {
+  isEncrypted(data: string): boolean {
     try {
       const decoded: EncryptedData = JSON.parse(
         Buffer.from(data, 'base64').toString()
@@ -55,7 +55,7 @@ export default class EncryptionService extends Service {
     }
   }
 
-  async decrypt(encrypted: EncryptedData) {
+  async decrypt(encrypted: EncryptedData): Promise<string> {
     const { iv, enc, hmac: h } = encrypted;
 
     if (!iv || !enc || !h) {
@@ -71,39 +71,39 @@ export default class EncryptionService extends Service {
     return decipher.update(enc, 'base64', 'utf8') + decipher.final('utf8');
   }
 
-  async hmac(payload: string) {
+  async hmac(payload: string): Promise<string> {
     const h = crypto.createHmac('sha256', this.secret);
     h.update(payload);
     return h.digest().toString('hex');
   }
 
-  async hmacEncrypted(iv: string, enc: string) {
+  async hmacEncrypted(iv: string, enc: string): Promise<string> {
     return this.hmac(`${iv}.${enc}`);
   }
 
-  async secureCompare(s1: string, s2: string) {
+  async secureCompare(s1: string, s2: string): Promise<boolean> {
     return this.secureEquals(s1, s2);
   }
 
-  async verifyHmac(h: string, payload: string) {
+  async verifyHmac(h: string, payload: string): Promise<boolean> {
     const computedHmac = await this.hmac(payload);
     return this.secureCompare(h, computedHmac);
   }
 
-  async verifyHmacEncrypted(h: string, iv: string, enc: string) {
+  async verifyHmacEncrypted(h: string, iv: string, enc: string): Promise<boolean> {
     const computedHmac = await this.hmacEncrypted(iv, enc);
     return this.secureCompare(h, computedHmac);
   }
 
-  secureRandomBytes(bytes: number = 32) {
+  secureRandomBytes(bytes: number = 32): Buffer {
     return crypto.randomBytes(bytes);
   }
 
-  secureRandom(bytes: number = 32, encoding: BufferEncoding = 'base64url') {
+  secureRandom(bytes: number = 32, encoding: BufferEncoding = 'base64url'): string {
     return this.secureRandomBytes(bytes).toString(encoding);
   }
 
-  secureEquals(a: string, b: string) {
+  secureEquals(a: string, b: string): boolean {
     if (!a || !b) return false;
 
     const bufferA = Buffer.from(a);
@@ -114,7 +114,7 @@ export default class EncryptionService extends Service {
     return crypto.timingSafeEqual(bufferA, bufferB);
   }
 
-  private deriveKeyFromSecret() {
+  private deriveKeyFromSecret(): Buffer {
     return Buffer.from(
       crypto.createHash('sha256')
         .update(this.secret)
@@ -123,7 +123,7 @@ export default class EncryptionService extends Service {
     );
   }
 
-  private generateIv() {
+  private generateIv(): Buffer {
     return this.secureRandomBytes(16);
   }
 }

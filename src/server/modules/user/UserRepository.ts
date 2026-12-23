@@ -59,7 +59,7 @@ export default class UserRepository extends Repository {
     return new UserModel(id, email, password, role, Boolean(active));
   }
 
-  async create(user: UserModel) {
+  async create(user: UserModel): Promise<void> {
     await this.db<UsersTable>(this.table)
       .insert({
         id: user.getId(),
@@ -70,7 +70,7 @@ export default class UserRepository extends Repository {
       });
   }
 
-  async update(user: UserModel) {
+  async update(user: UserModel): Promise<void> {
     if (!(await this.exists(user.getId()))) {
       throw new NotFoundError('User not found');
     }
@@ -93,7 +93,7 @@ export default class UserRepository extends Repository {
       });
   }
 
-  async updatePassword(id: string, passwordHash: string) {
+  async updatePassword(id: string, passwordHash: string): Promise<void> {
     if (!(await this.exists(id))) {
       throw new NotFoundError('User not found');
     }
@@ -108,7 +108,7 @@ export default class UserRepository extends Repository {
       });
   }
 
-  async delete(id: string) {
+  async delete(id: string): Promise<void> {
     if (!(await this.exists(id))) {
       throw new NotFoundError('User not found');
     }
@@ -136,7 +136,7 @@ export default class UserRepository extends Repository {
     return rows.map((row) => row.userId);
   }
 
-  async removeWebsiteAccess(websiteId: string) {
+  async removeWebsiteAccess(websiteId: string): Promise<void> {
     await this.db<UserWebsitesTable>('user_websites')
       .where({
         websiteId
@@ -172,7 +172,7 @@ export default class UserRepository extends Repository {
     return query.map((q) => q.websiteId);
   }
 
-  async deleteUserWebsites(id: string, websites: string[]) {
+  async deleteUserWebsites(id: string, websites: string[]): Promise<void> {
     if (!(await this.exists(id))) {
       throw new NotFoundError('User not found');
     }
@@ -185,7 +185,7 @@ export default class UserRepository extends Repository {
       .delete();
   }
 
-  async addUserWebsites(id: string, websites: string[]) {
+  async addUserWebsites(id: string, websites: string[]): Promise<void> {
     if (!(await this.exists(id))) {
       throw new NotFoundError('User not found');
     }

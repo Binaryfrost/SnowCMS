@@ -24,7 +24,11 @@ export default class CookieService extends Service {
     });
   }
 
-  async createCookie(name: string, value: string, options: Partial<CookieOptions>) {
+  async createCookie(
+    name: string,
+    value: string,
+    options: Partial<CookieOptions>
+  ): Promise<Cookie> {
     return new Cookie(
       name,
       options.encrypt ? await this.encryption.encryptAsString(value) : value,
@@ -32,17 +36,17 @@ export default class CookieService extends Service {
     );
   }
 
-  setCookie(res: Response, cookie: Cookie) {
+  setCookie(res: Response, cookie: Cookie): void {
     res.cookie(cookie.getName(), cookie.getData(), cookie.getOpts());
   }
 
-  clearCookie(res: Response, name: string, opts?: HttpCookieOptions) {
+  clearCookie(res: Response, name: string, opts?: HttpCookieOptions): void {
     const cookieOpts = { ...(opts || this.DEFAULT_OPTS) };
     delete cookieOpts.maxAge;
     res.clearCookie(name, cookieOpts);
   }
 
-  async getCookie(req: Request, name: string) {
+  async getCookie(req: Request, name: string): Promise<string | null> {
     const raw = req.cookies[name];
     if (!raw) return null;
 
@@ -64,7 +68,7 @@ export default class CookieService extends Service {
     };
   }
 
-  async getDecryptedValue(data: string) {
+  async getDecryptedValue(data: string): Promise<string> {
     if (!this.encryption.isEncrypted(data)) return data;
     const decoded: EncryptedData = JSON.parse(
       Buffer.from(data, 'base64').toString()

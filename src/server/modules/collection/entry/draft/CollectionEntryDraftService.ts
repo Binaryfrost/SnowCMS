@@ -42,7 +42,7 @@ export default class CollectionEntryDraftService extends Service {
     search?: string,
     entryId?: string,
     opts?: { limit?: number, page?: number, sort?: 'asc' | 'desc' }
-  ) {
+  ): Promise<CollectionEntryDraftListDTO> {
     // The Collection must be loaded to verify the subtree; child rows have no
     // websiteId column.
     const collection = await this.collectionService.getCollection(collectionId);
@@ -71,7 +71,11 @@ export default class CollectionEntryDraftService extends Service {
     );
   }
 
-  async getDraft(id: string, collectionId: string, websiteId: string) {
+  async getDraft(
+    id: string,
+    collectionId: string,
+    websiteId: string
+  ): Promise<CollectionEntryDraftWithDataDTO> {
     // The Collection must be loaded for input settings. Child rows have no
     // websiteId column, so the Collection verifies the subtree.
     const collection = await this.collectionService.getCollection(collectionId);
@@ -101,7 +105,7 @@ export default class CollectionEntryDraftService extends Service {
     );
   }
 
-  private async getTitleFieldName(collectionId: string) {
+  private async getTitleFieldName(collectionId: string): Promise<string | undefined> {
     const collection = await this.collectionService.getCollection(collectionId);
     if (!collection?.title) return undefined;
 
@@ -109,7 +113,10 @@ export default class CollectionEntryDraftService extends Service {
     return inputs.inputs.find((input) => input.id === collection.title)?.fieldName;
   }
 
-  private async validateDataKeys(collectionId: string, data: Record<string, string>) {
+  private async validateDataKeys(
+    collectionId: string,
+    data: Record<string, string>
+  ): Promise<void> {
     const inputs = await this.collectionInputService.getAllCollectionInputs(collectionId);
     const fieldNames = inputs.inputs.map((input) => input.fieldName);
 
@@ -125,7 +132,7 @@ export default class CollectionEntryDraftService extends Service {
     websiteId: string,
     data: CreateUpdateCollectionEntryDraftDTO,
     existingEntryId?: string
-  ) {
+  ): Promise<string> {
     // The Collection must be loaded for input settings and hook payloads.
     // Child rows have no websiteId column, so the Collection verifies the subtree.
     const collection = await this.collectionService.getCollection(collectionId);
@@ -167,7 +174,7 @@ export default class CollectionEntryDraftService extends Service {
     collectionId: string,
     websiteId: string,
     data: CreateUpdateCollectionEntryDraftDTO
-  ) {
+  ): Promise<void> {
     // The Collection must be loaded for input settings and hook payloads.
     // Child rows have no websiteId column, so the Collection verifies the subtree.
     const collection = await this.collectionService.getCollection(collectionId);
@@ -196,7 +203,7 @@ export default class CollectionEntryDraftService extends Service {
     await this.callHook('afterCollectionEntryDraftModifyHook', { collectionEntryDraft: dto });
   }
 
-  private toModel(dto: CollectionEntryDraftDTO) {
+  private toModel(dto: CollectionEntryDraftDTO): CollectionEntryDraftModel {
     return new CollectionEntryDraftModel(
       dto.id,
       dto.entryId,
@@ -207,7 +214,7 @@ export default class CollectionEntryDraftService extends Service {
     );
   }
 
-  async delete(draftId: string, collectionId: string, websiteId: string) {
+  async delete(draftId: string, collectionId: string, websiteId: string): Promise<void> {
     // The Collection must be loaded for hook payloads. Child rows have no
     // websiteId column, so the Collection verifies the subtree.
     const collection = await this.collectionService.getCollection(collectionId);
@@ -226,7 +233,7 @@ export default class CollectionEntryDraftService extends Service {
     await this.callHook('afterCollectionEntryDraftDeleteHook', { collectionEntryDraft: dto });
   }
 
-  private adaptToDTO(draft: CollectionEntryDraftModel) {
+  private adaptToDTO(draft: CollectionEntryDraftModel): CollectionEntryDraftDTO {
     return new CollectionEntryDraftDTO(
       draft.getId(),
       draft.getEntryId(),

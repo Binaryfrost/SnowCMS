@@ -53,20 +53,20 @@ export default class WebsiteService extends Service {
     this.userCacheService = userCacheService;
   }
 
-  async getWebsite(id: string) {
+  async getWebsite(id: string): Promise<WebsiteDTO | null> {
     const website = await this.websiteRepo.getWebsite(id);
     if (!website) return null;
     return new WebsiteDTO(website.getId(), website.getName(), website.getHook());
   }
 
-  async getAllWebsites(opts?: PaginatedQueryOpts) {
+  async getAllWebsites(opts?: PaginatedQueryOpts): Promise<WebsiteListDTO> {
     const paginatedClient = await this.websiteRepo.getAllWebsites(opts);
     return this.adaptToDTO(opts?.page || 1, paginatedClient);
   }
 
   async getAllWebsitesAccessibleBy(
     user: UserDTO, opts?: PaginatedQueryOpts
-  ) {
+  ): Promise<WebsiteListDTO> {
     const { websites, role } = user;
 
     const paginatedClient = role === 'ADMIN' ?
@@ -76,7 +76,10 @@ export default class WebsiteService extends Service {
     return this.adaptToDTO(opts?.page || 1, paginatedClient);
   }
 
-  private async adaptToDTO(page: number, paginatedClient: PaginatedQuery<WebsiteModel>) {
+  private async adaptToDTO(
+    page: number,
+    paginatedClient: PaginatedQuery<WebsiteModel>
+  ): Promise<WebsiteListDTO> {
     const { pages } = await paginatedClient.metadata();
     const websites = await paginatedClient.getPage(page);
 
@@ -89,7 +92,7 @@ export default class WebsiteService extends Service {
     );
   }
 
-  async create(website: CreateUpdateWebsiteDTO) {
+  async create(website: CreateUpdateWebsiteDTO): Promise<string> {
     const dto = new WebsiteDTO(
       WebsiteModel.generateId(),
       website.name,
@@ -102,7 +105,7 @@ export default class WebsiteService extends Service {
     return dto.id;
   }
 
-  async update(id: string, website: CreateUpdateWebsiteDTO) {
+  async update(id: string, website: CreateUpdateWebsiteDTO): Promise<void> {
     const existing = await this.websiteRepo.getWebsite(id);
     if (!existing) {
       throw new NotFoundError('Website not found');
@@ -114,11 +117,11 @@ export default class WebsiteService extends Service {
     await this.callHook('afterWebsiteModifyHook', { website: dto });
   }
 
-  private toModel(dto: WebsiteDTO) {
+  private toModel(dto: WebsiteDTO): WebsiteModel {
     return new WebsiteModel(dto.id, dto.name, dto.hook);
   }
 
-  async delete(id: string) {
+  async delete(id: string): Promise<void> {
     const website = await this.websiteRepo.getWebsite(id);
     if (!website) {
       throw new NotFoundError('Website not found');

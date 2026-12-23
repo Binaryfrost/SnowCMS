@@ -17,18 +17,18 @@ export default class UserCacheService extends Service {
     return null;
   }
 
-  async setCachedUser(user: UserDTO) {
+  async setCachedUser(user: UserDTO): Promise<void> {
     const key = this.getCacheKey(user.id);
     const ttl = 10 * 60;
     await this.redisService.setCache(key, JSON.stringify(user.toJSON()), ttl);
   }
 
-  async invalidateCachedUser(id: string) {
+  async invalidateCachedUser(id: string): Promise<void> {
     const key = this.getCacheKey(id);
     await this.redisService.clearCache(key);
   }
 
-  private getCacheKey(id: string) {
+  private getCacheKey(id: string): string {
     return `user:${id}`;
   }
 }

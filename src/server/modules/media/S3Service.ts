@@ -29,7 +29,7 @@ export default class S3Service extends Service implements IS3Service {
 
   async createPreSignedUrl(
     filePath: string, type: string, size: number
-  ) {
+  ): Promise<string> {
     const command = new PutObjectCommand({
       Bucket: this.config.getS3Bucket(),
       Key: filePath,
@@ -42,7 +42,7 @@ export default class S3Service extends Service implements IS3Service {
     });
   }
 
-  async deleteFile(filePath: string) {
+  async deleteFile(filePath: string): Promise<void> {
     const command = new DeleteObjectCommand({
       Bucket: this.config.getS3Bucket(),
       Key: filePath
@@ -51,8 +51,8 @@ export default class S3Service extends Service implements IS3Service {
   }
 
   // https://www.codemzy.com/blog/delete-s3-folder-nodejs
-  async deleteFolder(prefix: string) {
-    const recursiveDelete = async (token?: string) => {
+  async deleteFolder(prefix: string): Promise<void> {
+    const recursiveDelete = async (token?: string): Promise<void> => {
       const listCommand = new ListObjectsV2Command({
         Bucket: this.config.getS3Bucket(),
         Prefix: prefix,

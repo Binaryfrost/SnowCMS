@@ -20,11 +20,11 @@ export default class CsrfCookieService extends CookieService {
     });
   }
 
-  get(req: Request) {
+  get(req: Request): Promise<string | null> {
     return super.getCookie(req, CsrfCookieService.COOKIE_NAME);
   }
 
-  clear(res: Response) {
+  clear(res: Response): void {
     super.clearCookie(res, CsrfCookieService.COOKIE_NAME);
   }
 
@@ -37,7 +37,7 @@ export default class CsrfCookieService extends CookieService {
    * @param cookie The cookie
    * @param token The user provided token
    */
-  async verifyCsrfCookie(sessionId: string, cookie: string, token: string) {
+  async verifyCsrfCookie(sessionId: string, cookie: string, token: string): Promise<boolean> {
     const [tokenHmac, random] = this.parseCookie(cookie);
     if (!tokenHmac || !random) return false;
 
@@ -49,11 +49,11 @@ export default class CsrfCookieService extends CookieService {
     return this.encryption.secureEquals(cookie, token);
   }
 
-  private formatHmacPayload(sessionId: string, random: string) {
+  private formatHmacPayload(sessionId: string, random: string): string {
     return `${sessionId}.${random}`;
   }
 
-  private formatCookie(tokenHmac: string, random: string) {
+  private formatCookie(tokenHmac: string, random: string): string {
     return `${tokenHmac}.${random}`;
   }
 

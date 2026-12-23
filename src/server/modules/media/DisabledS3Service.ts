@@ -15,7 +15,7 @@ export default class DisabledS3Service extends Service implements IS3Service {
     throw this.error();
   }
 
-  private error() {
+  private error(): NotImplementedError {
     return new NotImplementedError('S3 features disabled');
   }
 }

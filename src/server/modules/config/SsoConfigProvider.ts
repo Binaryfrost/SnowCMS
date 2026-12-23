@@ -28,31 +28,31 @@ export default class SsoConfigProvider extends ConfigProvider {
     this.buttonText = this.validator(config.buttonText, 'buttonText').string().getValue();
   }
 
-  getClientId() {
+  getClientId(): string {
     return this.clientId;
   }
 
-  getClientSecret() {
+  getClientSecret(): string {
     return this.clientSecret;
   }
 
-  getIssuer() {
+  getIssuer(): string {
     return this.issuer;
   }
 
-  getCallbackUrl() {
+  getCallbackUrl(): string {
     return this.callbackUrl;
   }
 
-  isSsoForced() {
+  isSsoForced(): boolean {
     return this.forceSso;
   }
 
-  getDefaultRole() {
+  getDefaultRole(): Role {
     return this.defaultRole;
   }
 
-  getButtonText() {
+  getButtonText(): string {
     return this.buttonText;
   }
 }

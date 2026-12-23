@@ -1,7 +1,7 @@
 import { isIP, BlockList } from 'net';
 import SecurityConfigProvider from '../config/SecurityConfigProvider';
 import Service from '../Service';
-import { UnsafeIpFunction } from '../../ssrf';
+import { SafeUrlResult, UnsafeIpFunction } from '../../ssrf';
 import { lookup } from '../../dns';
 
 export default class SecurityService extends Service {
@@ -24,7 +24,7 @@ export default class SecurityService extends Service {
     });
   }
 
-  async shouldBlockUrl(url: string) {
+  async shouldBlockUrl(url: string): Promise<SafeUrlResult> {
     if (!this.securityConfigProvider.isSsrfEnabled()) {
       return {
         safe: true
@@ -47,7 +47,7 @@ export default class SecurityService extends Service {
     }
   }
 
-  private normalizeIp(ip: string) {
+  private normalizeIp(ip: string): string {
     if (ip.charAt(0) === '[' && ip.charAt(ip.length - 1) === ']') {
       return ip.substring(1, ip.length - 1);
     }
@@ -55,7 +55,7 @@ export default class SecurityService extends Service {
     return ip;
   }
 
-  private isSafeIp(ip: string) {
+  private isSafeIp(ip: string): boolean {
     const normalizedIp = this.normalizeIp(ip);
     const family = isIP(normalizedIp) === 4 ? 'ipv4' : 'ipv6';
     const safe = !this.ipBlocklist.check(normalizedIp, family);
@@ -63,14 +63,14 @@ export default class SecurityService extends Service {
     return this.unsafeIpFunctions.every((fn) => !fn(normalizedIp));
   }
 
-  private async isSafeDomain(domain: string) {
+  private async isSafeDomain(domain: string): Promise<boolean> {
     const addresses = await lookup(domain);
     return addresses
       .map((addr) => this.isSafeIp(addr.address))
       .every(Boolean);
   }
 
-  private isDomain(hostname: string) {
+  private isDomain(hostname: string): boolean {
     return isIP(this.normalizeIp(hostname)) === 0;
   }
 }

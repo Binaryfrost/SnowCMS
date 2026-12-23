@@ -25,18 +25,24 @@ export default class ApiKeyService extends Service {
     this.apiKeyRepo = apiKeyRepo;
   }
 
-  async getAllApiKeys(opts?: PaginatedQueryOpts) {
+  async getAllApiKeys(opts?: PaginatedQueryOpts): Promise<ApiKeyListDTO> {
     const query = await this.apiKeyRepo.getApiKeys(opts);
     return this.adaptToDTO(opts?.page || 1, query);
   }
 
-  async getAllUserApiKeys(user: UserDTO | string, opts?: PaginatedQueryOpts) {
+  async getAllUserApiKeys(
+    user: UserDTO | string,
+    opts?: PaginatedQueryOpts
+  ): Promise<ApiKeyListDTO> {
     const userId = typeof user === 'string' ? user : user.id;
     const query = await this.apiKeyRepo.getUserApiKeys(userId, opts);
     return this.adaptToDTO(opts?.page || 1, query);
   }
 
-  private async adaptToDTO(page: number, paginatedClient: PaginatedQuery<ApiKeyModel>) {
+  private async adaptToDTO(
+    page: number,
+    paginatedClient: PaginatedQuery<ApiKeyModel>
+  ): Promise<ApiKeyListDTO> {
     const { pages } = await paginatedClient.metadata();
     const apiKeys = await paginatedClient.getPage(page);
     const websites = await this.apiKeyRepo.getWebsitesForApiKeys(
@@ -57,7 +63,7 @@ export default class ApiKeyService extends Service {
     );
   }
 
-  async getApiKey(id: string) {
+  async getApiKey(id: string): Promise<ApiKeyDTO> {
     const apiKey = await this.apiKeyRepo.getApiKeyById(id);
     if (!apiKey) throw new NotFoundError('API key does not exist');
 
@@ -71,7 +77,7 @@ export default class ApiKeyService extends Service {
     );
   }
 
-  async getApiKeyForUser(userId: string, id: string) {
+  async getApiKeyForUser(userId: string, id: string): Promise<ApiKeyDTO> {
     const apiKey = await this.getOwnedApiKey(id, userId);
     return new ApiKeyDTO(
       apiKey.getId(),
@@ -83,7 +89,7 @@ export default class ApiKeyService extends Service {
     );
   }
 
-  private async getOwnedApiKey(id: string, userId: string) {
+  private async getOwnedApiKey(id: string, userId: string): Promise<ApiKeyModel> {
     const apiKey = await this.apiKeyRepo.getApiKeyById(id);
     if (!apiKey || apiKey.getUserId() !== userId) {
       throw new NotFoundError('API key does not exist');
@@ -92,13 +98,13 @@ export default class ApiKeyService extends Service {
     return apiKey;
   }
 
-  async validateSecret(id: string, secret: string) {
+  async validateSecret(id: string, secret: string): Promise<boolean> {
     const apiKey = await this.apiKeyRepo.getApiKeyById(id);
     if (!apiKey) return false;
     return this.secureCompare(secret, apiKey.getKey());
   }
 
-  private secureCompare(a: string, b: string) {
+  private secureCompare(a: string, b: string): boolean {
     if (!a || !b) return false;
 
     const bufferA = Buffer.from(a);
@@ -113,7 +119,7 @@ export default class ApiKeyService extends Service {
    * Parses the API key ID from a full API key in the format `a:${id}.${secret}`.
    * @param apiKey Full API key
    */
-  parseIdFromKey(apiKey: string) {
+  parseIdFromKey(apiKey: string): string {
     const apiKeyParts = apiKey.split(':');
     if (apiKeyParts.length !== 2 || apiKeyParts[0] !== 'a') {
       throw new InvalidApiKeyFormatError();
@@ -125,7 +131,7 @@ export default class ApiKeyService extends Service {
     return id;
   }
 
-  parseSecretFromKey(apiKey: string) {
+  parseSecretFromKey(apiKey: string): string {
     const apiKeyParts = apiKey.split(':');
     if (apiKeyParts.length !== 2 || apiKeyParts[0] !== 'a') {
       throw new InvalidApiKeyFormatError();
@@ -137,12 +143,12 @@ export default class ApiKeyService extends Service {
     return secret;
   }
 
-  async getApiKeyWebsites(apiKey: string) {
+  async getApiKeyWebsites(apiKey: string): Promise<string[]> {
     const id = await this.parseIdFromKey(apiKey);
     return this.apiKeyRepo.getApiKeyWebsites(id);
   }
 
-  async changeApiKeyWebsites(apiKeyId: string, websites: string[]) {
+  async changeApiKeyWebsites(apiKeyId: string, websites: string[]): Promise<void> {
     const userWebsites = await this.apiKeyRepo.getApiKeyWebsites(apiKeyId);
     const websitesToAdd = websites.filter((website) => !userWebsites.includes(website));
     const websitesToRemove = userWebsites.filter((website) => !websites.includes(website));
@@ -156,7 +162,7 @@ export default class ApiKeyService extends Service {
     }
   }
 
-  async validateWebsites(user: UserDTO, websites: string[]) {
+  async validateWebsites(user: UserDTO, websites: string[]): Promise<void> {
     if (!Array.isArray(websites)) {
       throw new BadRequestError('Websites must be an array');
     }
@@ -171,7 +177,7 @@ export default class ApiKeyService extends Service {
     accountUser: UserDTO,
     loggedInUser: UserDTO,
     apiKey: CreateUpdateApiKeyDTO
-  ) {
+  ): Promise<CreateApiKeyResponseDTO> {
     if (!(apiKey.role in ROLE_HIERARCHY)) {
       throw new BadRequestError('Invalid role');
     }
@@ -203,7 +209,7 @@ export default class ApiKeyService extends Service {
     accountUser: UserDTO,
     loggedInUser: UserDTO,
     apiKey: CreateUpdateApiKeyDTO
-  ) {
+  ): Promise<void> {
     await this.getOwnedApiKey(id, userId);
 
     if (!(apiKey.role in ROLE_HIERARCHY)) {
@@ -229,7 +235,7 @@ export default class ApiKeyService extends Service {
     await this.changeApiKeyWebsites(id, apiKey.websites);
   }
 
-  async resetApiKey(id: string, userId: string) {
+  async resetApiKey(id: string, userId: string): Promise<ResetApiKeyResponseDTO> {
     await this.getOwnedApiKey(id, userId);
 
     const newKey = ApiKeyModel.generateKey();
@@ -237,12 +243,12 @@ export default class ApiKeyService extends Service {
     return new ResetApiKeyResponseDTO('Reset API key', id, newKey);
   }
 
-  async delete(id: string, userId: string) {
+  async delete(id: string, userId: string): Promise<void> {
     await this.getOwnedApiKey(id, userId);
     await this.apiKeyRepo.delete(id);
   }
 
-  async removeWebsiteAccess(websiteId: string) {
+  async removeWebsiteAccess(websiteId: string): Promise<void> {
     await this.apiKeyRepo.removeWebsiteAccess(websiteId);
   }
 }

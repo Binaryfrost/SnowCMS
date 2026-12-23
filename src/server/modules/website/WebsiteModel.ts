@@ -12,23 +12,23 @@ export default class WebsiteModel extends Model {
     this.hook = hook;
   }
 
-  getId() {
+  getId(): string {
     return this.id;
   }
 
-  getName() {
+  getName(): string {
     return this.name;
   }
 
-  setName(name: string) {
+  setName(name: string): void {
     this.name = name;
   }
 
-  getHook() {
+  getHook(): string {
     return this.hook;
   }
 
-  setHook(hook: string) {
+  setHook(hook: string): void {
     this.hook = hook;
   }
 }

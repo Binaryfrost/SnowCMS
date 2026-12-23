@@ -24,7 +24,7 @@ export default class CollectionEntryDraftRepository extends Repository {
     titleFieldName?: string,
     entryId?: string,
     opts?: PaginatedQueryOpts
-  ) {
+  ): Promise<PaginatedQuery<CollectionEntryDraftSummaryModel>> {
     const searchQuery = search ? `%${search}%` : undefined;
 
     const query = this.db<CollectionEntryDraftTable>(this.table)
@@ -77,7 +77,7 @@ export default class CollectionEntryDraftRepository extends Repository {
     );
   }
 
-  private adaptDraft(row: CollectionEntryDraftTable | undefined) {
+  private adaptDraft(row: CollectionEntryDraftTable | undefined): CollectionEntryDraftModel | null {
     if (!row) return null;
     const data = typeof row.data === 'string' ? JSON.parse(row.data) : row.data;
     return new CollectionEntryDraftModel(
@@ -122,7 +122,7 @@ export default class CollectionEntryDraftRepository extends Repository {
     return this.adaptDraft(row);
   }
 
-  async create(draft: CollectionEntryDraftModel) {
+  async create(draft: CollectionEntryDraftModel): Promise<void> {
     await this.db<CollectionEntryDraftTable>(this.table)
       .insert({
         id: draft.getId(),
@@ -134,7 +134,7 @@ export default class CollectionEntryDraftRepository extends Repository {
       });
   }
 
-  async update(draft: CollectionEntryDraftModel) {
+  async update(draft: CollectionEntryDraftModel): Promise<void> {
     const updated = await this.db<CollectionEntryDraftTable>(this.table)
       .update({
         entryId: draft.getEntryId(),
@@ -151,7 +151,7 @@ export default class CollectionEntryDraftRepository extends Repository {
     }
   }
 
-  async delete(id: string, collectionId: string) {
+  async delete(id: string, collectionId: string): Promise<void> {
     const deleted = await this.db<CollectionEntryDraftTable>(this.table)
       .where({
         id,
@@ -164,7 +164,7 @@ export default class CollectionEntryDraftRepository extends Repository {
     }
   }
 
-  async deleteByEntryId(entryId: string) {
+  async deleteByEntryId(entryId: string): Promise<void> {
     await this.db<CollectionEntryDraftTable>(this.table)
       .where({
         entryId
@@ -172,7 +172,7 @@ export default class CollectionEntryDraftRepository extends Repository {
       .delete();
   }
 
-  async deleteAllForCollection(collectionId: string) {
+  async deleteAllForCollection(collectionId: string): Promise<void> {
     await this.db<CollectionEntryDraftTable>(this.table)
       .where({
         collectionId

@@ -43,18 +43,18 @@ export default class CollectionService extends Service {
   async getAllCollections(
     websiteId: string,
     opts?: PaginatedQueryOpts
-  ) {
+  ): Promise<CollectionListDTO> {
     const query = await this.collectionRepo.getAllCollections(websiteId, opts);
     return this.adaptCollections(opts?.page || 1, query);
   }
 
-  async getCollection(collectionId: string) {
+  async getCollection(collectionId: string): Promise<CollectionDTO | null> {
     const collection = await this.collectionRepo.getCollection(collectionId);
     if (!collection) return null;
     return this.adaptCollection(collection);
   }
 
-  async getCollectionForWebsite(collectionId: string, websiteId: string) {
+  async getCollectionForWebsite(collectionId: string, websiteId: string): Promise<CollectionDTO> {
     const collection = await this.collectionRepo.getCollectionForWebsite(collectionId, websiteId);
     if (!collection) {
       throw new NotFoundError('Collection not found');
@@ -62,7 +62,7 @@ export default class CollectionService extends Service {
     return this.adaptCollection(collection);
   }
 
-  private adaptCollection(collection: CollectionModel) {
+  private adaptCollection(collection: CollectionModel): CollectionDTO {
     return new CollectionDTO(
       collection.getId(),
       collection.getWebsiteId(),
@@ -74,7 +74,10 @@ export default class CollectionService extends Service {
     );
   }
 
-  private async adaptCollections(page: number, paginatedClient: PaginatedQuery<CollectionModel>) {
+  private async adaptCollections(
+    page: number,
+    paginatedClient: PaginatedQuery<CollectionModel>
+  ): Promise<CollectionListDTO> {
     const { pages } = await paginatedClient.metadata();
     const collections = await paginatedClient.getPage(page);
 
@@ -85,7 +88,7 @@ export default class CollectionService extends Service {
     );
   }
 
-  async create(websiteId: string, create: CreateCollectionDTO) {
+  async create(websiteId: string, create: CreateCollectionDTO): Promise<string> {
     const dto = new CollectionDTO(
       CollectionModel.generateId(),
       websiteId,
@@ -102,7 +105,7 @@ export default class CollectionService extends Service {
     return dto.id;
   }
 
-  async update(id: string, update: UpdateCollectionDTO, websiteId?: string) {
+  async update(id: string, update: UpdateCollectionDTO, websiteId?: string): Promise<void> {
     // websiteId is a direct column here; writes are scoped via the repository,
     // but the model-level check stays for paths where the collection is loaded.
     const collection = await this.collectionRepo.getCollection(id);
@@ -124,7 +127,7 @@ export default class CollectionService extends Service {
     await this.callHook('afterCollectionModifyHook', { collection: dto });
   }
 
-  private toModel(dto: CollectionDTO) {
+  private toModel(dto: CollectionDTO): CollectionModel {
     return new CollectionModel(
       dto.id,
       dto.websiteId,
@@ -136,7 +139,7 @@ export default class CollectionService extends Service {
     );
   }
 
-  async delete(id: string, websiteId?: string) {
+  async delete(id: string, websiteId?: string): Promise<void> {
     const dto = await this.transactionService.run(
       (trx) => this.deleteInTransaction(trx, id, websiteId)
     );
@@ -151,7 +154,11 @@ export default class CollectionService extends Service {
    * @param id Collection ID
    * @param websiteId Expected owning website ID, if known
    */
-  async deleteInTransaction(trx: Knex.Transaction, id: string, websiteId?: string) {
+  async deleteInTransaction(
+    trx: Knex.Transaction,
+    id: string,
+    websiteId?: string
+  ): Promise<CollectionDTO> {
     const collectionRepo = this.collectionRepo.withTransaction(trx);
     // websiteId is a direct column here; the delete is scoped via the
     // repository, but the model-level check stays for paths where the

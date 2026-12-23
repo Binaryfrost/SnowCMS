@@ -15,11 +15,11 @@ export default class SessionCookieService extends CookieService {
     });
   }
 
-  get(req: Request) {
+  get(req: Request): Promise<string | null> {
     return super.getCookie(req, SessionCookieService.COOKIE_NAME);
   }
 
-  clear(res: Response) {
+  clear(res: Response): void {
     super.clearCookie(res, SessionCookieService.COOKIE_NAME);
   }
 }

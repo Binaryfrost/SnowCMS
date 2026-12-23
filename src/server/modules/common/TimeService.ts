@@ -5,11 +5,11 @@ import Service from '../Service';
 export default class TimeService extends Service {
   private timezones!: string[];
 
-  timestampSec() {
+  timestampSec(): number {
     return Math.floor(Date.now() / 1000);
   }
 
-  getTimezones() {
+  getTimezones(): string[] {
     if (this.timezones) return this.timezones;
 
     const ALL_TIMEZONES = Object.keys(getAllTimezones())

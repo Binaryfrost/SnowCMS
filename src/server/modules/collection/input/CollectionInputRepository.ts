@@ -20,7 +20,7 @@ export default class CollectionInputRepository extends Repository {
     super(db, 'collection_inputs');
   }
 
-  private parseInputConfig(inputConfig: Record<string, any> | string) {
+  private parseInputConfig(inputConfig: Record<string, any> | string): Record<string, any> {
     if (typeof inputConfig === 'string') {
       return JSON.parse(inputConfig);
     }
@@ -28,7 +28,7 @@ export default class CollectionInputRepository extends Repository {
     return inputConfig || {};
   }
 
-  async getAllCollectionInputs(collectionId: string) {
+  async getAllCollectionInputs(collectionId: string): Promise<CollectionInputModel[]> {
     const results = await this.db<CollectionInputTable>(this.table)
       .select(
         'id',
@@ -47,7 +47,7 @@ export default class CollectionInputRepository extends Repository {
     return results.map((result) => this.adaptInput(result));
   }
 
-  private adaptInput(result: CollectionInputTable) {
+  private adaptInput(result: CollectionInputTable): CollectionInputModel {
     return new CollectionInputModel(
       result.id,
       result.collectionId,
@@ -67,7 +67,7 @@ export default class CollectionInputRepository extends Repository {
    * possible.
    * @param id Input ID
    */
-  async getCollectionInput(id: string) {
+  async getCollectionInput(id: string): Promise<CollectionInputModel> {
     const result = await this.db<CollectionInputTable>(this.table)
       .select(
         'id',
@@ -119,7 +119,7 @@ export default class CollectionInputRepository extends Repository {
     return this.adaptInput(result);
   }
 
-  async create(input: CollectionInputModelWithoutOrder) {
+  async create(input: CollectionInputModelWithoutOrder): Promise<void> {
     await this.db.transaction(async (trx) => {
       const lastRecordOrder = (
         (
@@ -149,7 +149,7 @@ export default class CollectionInputRepository extends Repository {
     });
   }
 
-  async update(input: CollectionInputModelWithoutOrder) {
+  async update(input: CollectionInputModelWithoutOrder): Promise<void> {
     // Order intentionally excluded from update. Use reorder() method instead.
     const updateData: Partial<CollectionInputTable> = {
       name: input.getName(),
@@ -172,7 +172,7 @@ export default class CollectionInputRepository extends Repository {
     }
   }
 
-  async reorder(inputId: string, collectionId: string, newPosition: number) {
+  async reorder(inputId: string, collectionId: string, newPosition: number): Promise<void> {
     const oldPositionResult = await this.db<CollectionInputTable>(this.table)
       .select('order')
       .where({
@@ -228,7 +228,7 @@ export default class CollectionInputRepository extends Repository {
    * Deletes all Collection Inputs for a Collection.
    * @param collectionId Collection ID
    */
-  async deleteAllForCollection(collectionId: string) {
+  async deleteAllForCollection(collectionId: string): Promise<void> {
     await this.db('collection_entry_inputs')
       .innerJoin('collection_inputs', 'collection_inputs.id', 'collection_entry_inputs.inputId')
       .where({
@@ -250,7 +250,7 @@ export default class CollectionInputRepository extends Repository {
    * @param id Input ID
    * @param collectionId Collection ID
    */
-  async delete(id: string, collectionId: string) {
+  async delete(id: string, collectionId: string): Promise<void> {
     const input = await this.getCollectionInputForCollection(id, collectionId);
     if (!input) {
       throw new NotFoundError('Collection Input not found');

@@ -25,39 +25,39 @@ export default class CollectionEntryDraftModel extends Model {
     this.data = data;
   }
 
-  getId() {
+  getId(): string {
     return this.id;
   }
 
-  getEntryId() {
+  getEntryId(): string | null {
     return this.entryId;
   }
 
-  setEntryId(entryId: string | null) {
+  setEntryId(entryId: string | null): void {
     this.entryId = entryId;
   }
 
-  getCollectionId() {
+  getCollectionId(): string {
     return this.collectionId;
   }
 
-  getCreatedAt() {
+  getCreatedAt(): number {
     return this.createdAt;
   }
 
-  getUpdatedAt() {
+  getUpdatedAt(): number {
     return this.updatedAt;
   }
 
-  setUpdatedAt(updatedAt: number) {
+  setUpdatedAt(updatedAt: number): void {
     this.updatedAt = updatedAt;
   }
 
-  getData() {
+  getData(): Record<string, string> {
     return this.data;
   }
 
-  setData(data: Record<string, string>) {
+  setData(data: Record<string, string>): void {
     this.data = data;
   }
 }
@@ -87,27 +87,27 @@ export class CollectionEntryDraftSummaryModel extends Model {
     this.title = title;
   }
 
-  getId() {
+  getId(): string {
     return this.id;
   }
 
-  getEntryId() {
+  getEntryId(): string | null {
     return this.entryId;
   }
 
-  getCollectionId() {
+  getCollectionId(): string {
     return this.collectionId;
   }
 
-  getCreatedAt() {
+  getCreatedAt(): number {
     return this.createdAt;
   }
 
-  getUpdatedAt() {
+  getUpdatedAt(): number {
     return this.updatedAt;
   }
 
-  getTitle() {
+  getTitle(): string | null {
     return this.title;
   }
 }
