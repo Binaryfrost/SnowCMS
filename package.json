@@ -1,6 +1,6 @@
 {
   "name": "@binaryfrost/snowcms",
-  "version": "0.0.42",
+  "version": "0.1.0",
   "publishConfig": {
     "access": "public"
   },
@@ -17,13 +17,29 @@
       "types": "./src/lib/server.ts",
       "default": "./src/lib/server.ts"
     },
-    "./types/*": "./src/common/types/*.d.ts"
+    "./server/services": {
+      "types": "./src/lib/services.ts",
+      "default": "./src/lib/services.ts"
+    },
+    "./server/models": {
+      "types": "./src/lib/models.ts",
+      "default": "./src/lib/models.ts"
+    },
+    "./server/providers": {
+      "types": "./src/lib/providers.ts",
+      "default": "./src/lib/providers.ts"
+    },
+    "./server/repositories": {
+      "types": "./src/lib/repositories.ts",
+      "default": "./src/lib/repositories.ts"
+    }
   },
   "engines": {
     "node": ">=20"
   },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "repository": {
     "type": "git",
@@ -130,9 +146,14 @@
     "eslint": "^8.2.0",
     "eslint-config-airbnb": "^19.0.4",
     "eslint-plugin-import": "^2.25.3",
+    "eslint-plugin-jsdoc": "^61.7.1",
     "eslint-plugin-jsx-a11y": "^6.5.1",
     "eslint-plugin-react": "^7.28.0",
-    "eslint-plugin-react-hooks": "^4.3.0"
+    "eslint-plugin-react-hooks": "^4.3.0",
+    "vitest": "^5.1.2"
+  },
+  "peerDependencies": {
+    "@binaryfrost/snowcms-client": "^0.1.0"
   },
   "overrides": {
     "html-minifier": "npm:html-minifier-next@4.19.1",

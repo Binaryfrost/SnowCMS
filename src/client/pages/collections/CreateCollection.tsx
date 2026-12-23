@@ -1,9 +1,11 @@
+import CreateCollectionDTO from '@binaryfrost/snowcms-client/dto/collection/CreateCollectionDTO';
+import CreateCollectionResponseDTO from '@binaryfrost/snowcms-client/dto/collection/CreateCollectionResponseDTO';
 import { useContext, useEffect } from 'react';
 import { Title } from '@mantine/core';
 import { useActionData, useNavigate, useParams, type ActionFunctionArgs } from 'react-router-dom';
 import Page from '../../components/Page';
 import CollectionForm, { prepareData } from '../../components/forms/CollectionForm';
-import { HttpResponse, post } from '../../util/api';
+import { HttpResponse, postDTO } from '../../util/api';
 import { formDataToObject, handleFormResponseNotification } from '../../util/form';
 import { CollectionsContext } from '../../context/CollectionsContext';
 
@@ -33,7 +35,11 @@ export function Component() {
 }
 
 export async function action(args: ActionFunctionArgs) {
-  return post(`/api/websites/${args.params.websiteId}/collections`,
-    prepareData(await formDataToObject(args.request))
+  const data = prepareData(await formDataToObject(args.request));
+
+  return postDTO(
+    `/api/websites/${args.params.websiteId}/collections`,
+    CreateCollectionResponseDTO,
+    () => new CreateCollectionDTO(data.name, data.callHook)
   );
 }

@@ -2,16 +2,20 @@ import { Box, Modal, Progress, Stack, Text, rem } from '@mantine/core';
 import { Dropzone, MIME_TYPES } from '@mantine/dropzone';
 import { IconFileUpload, IconUpload, IconX } from '@tabler/icons-react';
 import { useRef, useState } from 'react';
-import { FileUploadConfirmation, FileUploadResponse, type FileMetadata, type MediaConfig } from '../../../common/types/Media';
+import UploadMediaResponseDTO from '@binaryfrost/snowcms-client/dto/media/UploadMediaResponseDTO';
+import UploadMediaDTO from '@binaryfrost/snowcms-client/dto/media/UploadMediaDTO';
+import ConfirmMediaUploadDTO from '@binaryfrost/snowcms-client/dto/media/ConfirmMediaUploadDTO';
+import ConfirmMediaUploadResponseDTO from '@binaryfrost/snowcms-client/dto/media/ConfirmMediaUploadResponseDTO';
+import type MediaConfigDTO from '@binaryfrost/snowcms-client/dto/media/MediaConfigDTO';
 import { bytesToReadableUnits, generateThumbnail } from '../../util/media';
-import { post, s3Upload } from '../../util/api';
+import { postDTO, s3Upload } from '../../util/api';
 import { handleFormResponseNotification } from '../../util/form';
 import { BLOCKED_MIME_TYPES } from '../../../common/blocked-mime-types';
 import MediaStorageUsage from '../MediaStorageUsage';
 
 export interface MediaUploadFormProps {
   websiteId: string
-  config: MediaConfig
+  config: MediaConfigDTO
   opened: boolean
   mimeTypes?: string[]
   close: () => void
@@ -35,8 +39,7 @@ function calculateUploadProgress(
   const uploadThumbnailBytes = uploadProgress.thumbnail || 0;
 
   const combinedSize = fileSize + thumbnailSize;
-  const calculatePercentage = (file: number, progress: number) =>
-      Math.min((file / combinedSize) * progress, 1);
+  const calculatePercentage = (file: number, progress: number) => Math.min((file / combinedSize) * progress, 1);
   const fileSizePercentage = calculatePercentage(fileSize, uploadFileBytes);
   const thumbnailSizePercentage = calculatePercentage(thumbnailSize, uploadThumbnailBytes);
   return Math.min(fileSizePercentage + thumbnailSizePercentage, 1) * 100;
@@ -88,18 +91,15 @@ export default function MediaUploadForm({
               const thumbnail = generateThumbnailFor.includes(fileType as any) &&
                 await generateThumbnail(file);
 
-              const metadata: FileMetadata = {
-                name: file.name,
-                size: file.size,
-                type: fileType,
-                thumbnail: thumbnail && {
-                  size: thumbnail.size,
-                  type: 'image/png'
-                }
-              };
-
-              const resp = await post<FileUploadResponse>(
-                `/api/websites/${websiteId}/media/upload`, metadata
+              const resp = await postDTO(
+                `/api/websites/${websiteId}/media/upload`,
+                UploadMediaResponseDTO,
+                () => new UploadMediaDTO(
+                  file.name,
+                  file.size,
+                  fileType,
+                  thumbnail ? { size: thumbnail.size, type: 'image/png' } : null
+                )
               );
 
               if (resp.status !== 200) {
@@ -115,13 +115,13 @@ export default function MediaUploadForm({
 
               const uploads = [
                 s3Upload(
-                  resp.body.upload.image.url,
+                  resp.body.image.url,
                   fileType,
                   file,
                   (p) => handleUploadProgress('file', p)
                 ),
-                thumbnail && s3Upload(
-                  resp.body.upload.thumbnail.url,
+                thumbnail && resp.body.thumbnail && s3Upload(
+                  resp.body.thumbnail.url,
                   thumbnail.type,
                   thumbnail,
                   (p) => handleUploadProgress('thumbnail', p)
@@ -130,7 +130,7 @@ export default function MediaUploadForm({
 
               uploadBytes.current = {
                 file: file.size,
-                thumbnail: thumbnail.size
+                thumbnail: thumbnail ? thumbnail.size : 0
               };
 
               const uploaded = await Promise.all(uploads);
@@ -138,23 +138,27 @@ export default function MediaUploadForm({
                 throw new Error('Failed to upload file');
               }
 
-              const confirmData: FileUploadConfirmation = {
+              const confirmData = {
                 id: resp.body.id,
                 data: {
                   image: {
-                    name: file.name,
-                    s3Name: resp.body.upload.image.name,
+                    name: resp.body.image.origFileName,
+                    s3Name: resp.body.image.name,
                     size: file.size,
                     type: fileType
                   },
-                  thumbnail: thumbnail && {
-                    s3Name: resp.body.upload.thumbnail.name
+                  thumbnail: thumbnail && resp.body.thumbnail && {
+                    s3Name: resp.body.thumbnail.name
                   }
                 },
                 hmac: resp.body.hmac
               };
-              const confirmResp = await post(
-                `/api/websites/${websiteId}/media/upload/confirm`, confirmData
+              const confirmResp = await postDTO(
+                `/api/websites/${websiteId}/media/upload/confirm`,
+                ConfirmMediaUploadResponseDTO,
+                () => new ConfirmMediaUploadDTO(
+                  confirmData.id, confirmData.data, confirmData.hmac
+                )
               );
 
               if (confirmResp.status === 200) {

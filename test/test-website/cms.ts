@@ -1,5 +1,6 @@
 import SnowCMSClient from '../../src/lib/client/index';
-import type CollectionEntry from '../../src/lib/client/types/CollectionEntry.d.ts';
+import type CollectionEntryWithMetadataDTO from '../../src/lib/client/dto/collection/entry/CollectionEntryWithMetadataDTO';
+import type CollectionEntryWithRenderedDataDTO from '../../src/lib/client/dto/collection/entry/CollectionEntryWithRenderedDataDTO';
 
 import { CMS_API, CMS_API_KEY, CMS_WEBSITE, CMS_COLLECTION } from 'astro:env/server';
 
@@ -18,7 +19,7 @@ export async function getAllEntries() {
 }
 
 export async function getEntryData(id: string) {
-  return client.getCollectionEntry(CMS_COLLECTION, id) as Promise<CollectionEntry.CollectionEntryWithRenderedData>;
+  return client.getCollectionEntry(CMS_COLLECTION, id) as Promise<CollectionEntryWithRenderedDataDTO>;
 }
 
-export { type CollectionEntry }
+export type { CollectionEntryWithMetadataDTO, CollectionEntryWithRenderedDataDTO };

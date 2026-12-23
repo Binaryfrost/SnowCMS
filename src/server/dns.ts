@@ -15,6 +15,7 @@ const lru = new QuickLRU<string, dns.LookupAddress[]>({
  * asynchronous, it does not have a cache and does not take `/etc/hosts` into account, which could
  * have unexpected results. To work around these issues, we wrap `dns.lookup()` with a
  * function that caches the result.
+ * @param hostname
  */
 export function lookup(hostname: string) {
   return new Promise<dns.LookupAddress[]>((resolve, reject) => {

@@ -2,15 +2,15 @@ import { Form } from 'react-router-dom';
 import { Button, Checkbox, Select, Stack, TextInput } from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { IconDeviceFloppy } from '@tabler/icons-react';
-import type { Collection } from '../../../common/types/Collection';
+import type CollectionDTO from '@binaryfrost/snowcms-client/dto/collection/CollectionDTO';
+import type CollectionInputDTO from '@binaryfrost/snowcms-client/dto/collection/input/CollectionInputDTO';
 import { onSubmit } from '../../util/form';
 import IconButton from '../IconButton';
-import { CollectionInput } from '../../../common/types/CollectionInputs';
 import { isTemporaryInput } from '../CollectionInputListItem';
 
 interface Props {
-  collection?: Collection
-  collectionInputs?: CollectionInput[]
+  collection?: CollectionDTO
+  collectionInputs?: CollectionInputDTO[]
 }
 
 export default function CollectionForm({ collection, collectionInputs }: Props) {
@@ -75,7 +75,7 @@ export default function CollectionForm({ collection, collectionInputs }: Props) 
   );
 }
 
-export function prepareData(data: Record<string, any>) {
+export function prepareData(data: Record<string, any>): Record<string, any> {
   return {
     ...data,
     callHook: data.callHook === 'on',

@@ -1,6 +1,5 @@
-import { defineHookPlugin } from '../../../../src/config';
-import { ExpressError } from '../../../../src/lib';
-import { WebsiteHookCallReasons } from '../../../../src/lib/server';
+import { defineHookPlugin, WebsiteHookCallReasons } from '@binaryfrost/snowcms/server';
+import { ExpressError } from '@binaryfrost/snowcms';
 
 export default defineHookPlugin({
   name: 'test-hooks',
