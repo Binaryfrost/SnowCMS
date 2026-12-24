@@ -1,6 +1,8 @@
 import DTO from '../../../DTO';
 
-export default class CollectionEntryDraftDTO<T = Record<string, string>> extends DTO {
+export default class CollectionEntryDraftDTO<
+  T extends Record<string, any> = Record<string, string>
+> extends DTO {
   get id(): string;
   get entryId(): string | null;
   set entryId(value: string | null);
@@ -19,7 +21,10 @@ export default class CollectionEntryDraftDTO<T = Record<string, string>> extends
     data: T
   );
 
-  static fromJSON<U = Record<string, string>>(json: any): CollectionEntryDraftDTO<U>;
+  static fromJSON<U extends Record<string, any> = Record<string, string>>(
+    json: any
+  ): CollectionEntryDraftDTO<U>;
+
   clone(): CollectionEntryDraftDTO<T>;
   toJSON(): {
     id: string

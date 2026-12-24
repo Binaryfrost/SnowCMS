@@ -66,3 +66,26 @@ describe('SnowCMSClient types', () => {
       .toEqualTypeOf<Record<string, any>>();
   });
 });
+
+export function assertRejectsPrimitiveData() {
+  // @ts-expect-error data must be an object
+  const rendered = new CollectionEntryWithRenderedDataDTO('e1', 'c1', 100, 200, 'text');
+  // @ts-expect-error generic data must be an object
+  CollectionEntryWithRenderedDataDTO.fromJSON<'text'>(json);
+  // @ts-expect-error data must be an object
+  const entry = new CreateUpdateCollectionEntryDTO('text');
+  // @ts-expect-error generic data must be an object
+  CreateUpdateCollectionEntryDTO.fromJSON<'text'>(json);
+  // @ts-expect-error data must be an object
+  const draft = new CollectionEntryDraftDTO('d1', null, 'c1', 100, 200, 'text');
+  // @ts-expect-error generic data must be an object
+  CollectionEntryDraftDTO.fromJSON<'text'>(json);
+  // @ts-expect-error data must be an object
+  const draftInput = new CreateUpdateCollectionEntryDraftDTO('text');
+  // @ts-expect-error generic data must be an object
+  CreateUpdateCollectionEntryDraftDTO.fromJSON<'text'>(json);
+  // @ts-expect-error entry data must be an object
+  client.getCollectionEntriesData<'text'>([]);
+
+  return [rendered, entry, draft, draftInput];
+}

@@ -166,7 +166,7 @@ export default class SnowCMSClient extends BaseClient {
     entryId: string
   ): Promise<DTOJson<DeleteCollectionEntryResponseDTO>>;
 
-  getCollectionEntriesData<T = Record<string, any>>(
+  getCollectionEntriesData<T extends Record<string, any> = Record<string, any>>(
     entries: DTOPayload<CollectionEntryDTO>[]
   ): Promise<DTOJson<CollectionEntryWithRenderedDataDTO<T>>[]>;
 
