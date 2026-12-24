@@ -1,23 +1,24 @@
 import CollectionEntryDTO from './CollectionEntryDTO';
 
-export default class CollectionEntryWithRenderedDataDTO extends CollectionEntryDTO {
-  readonly data: Record<string, any>;
+export default class CollectionEntryWithRenderedDataDTO<T = Record<string, any>>
+  extends CollectionEntryDTO {
+  readonly data: T;
 
   constructor(
     id: string,
     collectionId: string,
     createdAt: number,
     updatedAt: number,
-    data: Record<string, any>
+    data: T
   );
 
-  static fromJSON(json: any): CollectionEntryWithRenderedDataDTO;
-  clone(): CollectionEntryWithRenderedDataDTO;
+  static fromJSON<U = Record<string, any>>(json: any): CollectionEntryWithRenderedDataDTO<U>;
+  clone(): CollectionEntryWithRenderedDataDTO<T>;
   toJSON(): {
     id: string
     collectionId: string
     createdAt: number
     updatedAt: number
-    data: Record<string, any>
+    data: T
   };
 }

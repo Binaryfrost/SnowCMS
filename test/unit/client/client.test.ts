@@ -1,5 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import SnowCMSClient from '@binaryfrost/snowcms-client';
+import CollectionEntryWithRenderedDataDTO from '@binaryfrost/snowcms-client/dto/collection/entry/CollectionEntryWithRenderedDataDTO';
+import CreateUpdateCollectionEntryDTO from '@binaryfrost/snowcms-client/dto/collection/entry/CreateUpdateCollectionEntryDTO';
+import CollectionEntryDraftDTO from '@binaryfrost/snowcms-client/dto/collection/entry/draft/CollectionEntryDraftDTO';
+import CreateUpdateCollectionEntryDraftDTO from '@binaryfrost/snowcms-client/dto/collection/entry/draft/CreateUpdateCollectionEntryDraftDTO';
 
 const BASE_URL = 'https://cms.example.com';
 const WEBSITE_ID = 'w1';
@@ -408,3 +412,38 @@ async function assertRenderedEntryType(client: SnowCMSClient) {
   entry.clone();
 }
 export { assertRenderedEntryType };
+
+interface TypedEntryData {
+  title: string
+  views: number
+}
+
+export async function assertTypedEntriesData(client: SnowCMSClient) {
+  const entries = await client.getCollectionEntriesData<TypedEntryData>([]);
+  const { data }: { data: TypedEntryData } = entries[0];
+  // @ts-expect-error typed data is not a string
+  const { data: wrong }: { data: string } = entries[0];
+  return [data, wrong];
+}
+
+export async function assertDefaultEntriesData(client: SnowCMSClient) {
+  const entries = await client.getCollectionEntriesData([]);
+  const { data }: { data: Record<string, any> } = entries[0];
+  return data;
+}
+
+export function assertGenericDtoTypes(json: any) {
+  const rendered = CollectionEntryWithRenderedDataDTO.fromJSON<TypedEntryData>(json);
+  const renderedData: TypedEntryData = rendered.toJSON().data;
+
+  const entry = CreateUpdateCollectionEntryDTO.fromJSON<TypedEntryData>(json);
+  const entryData: TypedEntryData = entry.toJSON().data;
+
+  const draft = CollectionEntryDraftDTO.fromJSON<TypedEntryData>(json);
+  const draftData: TypedEntryData = draft.toJSON().data;
+
+  const draftInput = CreateUpdateCollectionEntryDraftDTO.fromJSON<TypedEntryData>(json);
+  const draftInputData: TypedEntryData = draftInput.toJSON().data;
+
+  return [renderedData, entryData, draftData, draftInputData];
+}

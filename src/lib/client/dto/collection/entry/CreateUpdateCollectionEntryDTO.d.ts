@@ -1,12 +1,13 @@
 import DTO from '../../DTO';
-export default class CreateUpdateCollectionEntryDTO extends DTO {
-  data: Record<string, string>;
 
-  constructor(data: Record<string, string>);
+export default class CreateUpdateCollectionEntryDTO<T = Record<string, string>> extends DTO {
+  data: T;
 
-  static fromJSON(json: any): CreateUpdateCollectionEntryDTO;
-  clone(): CreateUpdateCollectionEntryDTO;
+  constructor(data: T);
+
+  static fromJSON<U = Record<string, string>>(json: any): CreateUpdateCollectionEntryDTO<U>;
+  clone(): CreateUpdateCollectionEntryDTO<T>;
   toJSON(): {
-    data: Record<string, string>
+    data: T
   };
 }
