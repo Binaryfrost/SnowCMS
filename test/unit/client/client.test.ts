@@ -112,6 +112,7 @@ describe('SnowCMSClient', () => {
       `${BASE_URL}/api/websites/${WEBSITE_ID}/collections/c1/entries/e1?render=true`
     );
     expect(init.method).toBe('GET');
+    expect(init.redirect).toBe('error');
     expect(headers.Authorization).toBe(`Bearer ${API_KEY}`);
     expect(result).toEqual(rendered);
   });
@@ -202,6 +203,41 @@ describe('SnowCMSClient', () => {
     fetchMock.mockResolvedValue(mockResponse({ message: 'Collection Entry deleted' }));
     await client.deleteCollectionEntry('c1', 'e1');
     expect(lastCall(fetchMock).init.method).toBe('DELETE');
+  });
+
+  it('fetches collection entries data using each entry collection', async () => {
+    const rendered1 = {
+      id: 'e1',
+      collectionId: 'c1',
+      createdAt: 100,
+      updatedAt: 200,
+      data: { title: 'One' }
+    };
+    const rendered2 = {
+      id: 'e2',
+      collectionId: 'c2',
+      createdAt: 100,
+      updatedAt: 200,
+      data: { title: 'Two' }
+    };
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(mockResponse(rendered1))
+      .mockResolvedValueOnce(mockResponse(rendered2));
+    vi.stubGlobal('fetch', fetchMock);
+
+    const result = await client.getCollectionEntriesData([
+      {
+        id: 'e1', collectionId: 'c1', createdAt: 100, updatedAt: 200
+      },
+      {
+        id: 'e2', collectionId: 'c2', createdAt: 100, updatedAt: 200
+      }
+    ]);
+
+    expect(result).toEqual([rendered1, rendered2]);
+    expect(fetchMock.mock.calls[0][0]).toContain('/collections/c1/entries/e1');
+    expect(fetchMock.mock.calls[1][0]).toContain('/collections/c2/entries/e2');
+    await expect(client.getCollectionEntriesData([])).resolves.toEqual([]);
   });
 
   it('handles draft routes', async () => {

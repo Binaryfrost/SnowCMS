@@ -273,8 +273,9 @@ export default class SnowCMSClient extends BaseClient {
   async getCollectionEntriesData(entries) {
     if (entries.length === 0) return [];
 
-    const collection = entries[0].collectionId;
-    return Promise.all(entries.map((e) => this.getCollectionEntry(collection, e.id)));
+    return Promise.all(
+      entries.map((entry) => this.getCollectionEntry(entry.collectionId, entry.id))
+    );
   }
 
   // Collection Entry Drafts
@@ -441,6 +442,10 @@ export default class SnowCMSClient extends BaseClient {
     return parseDto(UserDTO, raw);
   }
 
+  /**
+   * Creates an account. Requires admin authority.
+   * @param {object} account
+   */
   async createAccount(account) {
     const body = serializeDto(CreateUserDTO, account);
     const raw = await this.request('POST', '/api/accounts', { body });
@@ -448,7 +453,9 @@ export default class SnowCMSClient extends BaseClient {
   }
 
   /**
-   * Updates an account. Non-admin API keys may only update their principal.
+   * Updates a user account. Requires admin authority, or dashboard-session
+   * authority for a user updating their own account. Non-admin API keys cannot
+   * update user accounts.
    * @param {string} userId
    * @param {object} account
    */
@@ -530,6 +537,11 @@ export default class SnowCMSClient extends BaseClient {
 
   /**
    * Resets an API key secret. Non-admin API keys cannot manage account keys.
+   *
+   * The server replaces the stored secret before responding and reset is not
+   * idempotent. Preserve independent authorized recovery access before rotating
+   * a key used by an integration; if the response is lost, the old secret is no
+   * longer valid and another authorized reset is required.
    * @param {string} userId
    * @param {string} keyId
    */

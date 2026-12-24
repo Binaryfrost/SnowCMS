@@ -74,7 +74,8 @@ export default class BaseClient {
     const resp = await fetch(reqUrl, {
       method,
       headers,
-      body
+      body,
+      redirect: 'error'
     });
 
     const text = await resp.text();

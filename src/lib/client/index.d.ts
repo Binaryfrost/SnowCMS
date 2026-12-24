@@ -236,10 +236,15 @@ export default class SnowCMSClient extends BaseClient {
    * Fetches an account by ID. Non-admin API keys cannot manage accounts.
    */
   getAccount(userId: string): Promise<DTOJson<UserDTO>>;
+  /**
+   * Creates an account. Requires admin authority.
+   */
   createAccount(account: DTOPayload<CreateUserDTO>): Promise<DTOJson<CreateUserResponseDTO>>;
 
   /**
-   * Updates an account. Non-admin API keys may only update their principal.
+   * Updates a user account. Requires admin authority, or dashboard-session
+   * authority for a user updating their own account. Non-admin API keys cannot
+   * update user accounts.
    */
   updateAccount(
     userId: string,
@@ -285,6 +290,11 @@ export default class SnowCMSClient extends BaseClient {
 
   /**
    * Resets an API key secret. Non-admin API keys cannot manage account keys.
+   *
+   * The server replaces the stored secret before responding and reset is not
+   * idempotent. Preserve independent authorized recovery access before rotating
+   * a key used by an integration; if the response is lost, the old secret is no
+   * longer valid and another authorized reset is required.
    */
   resetApiKey(userId: string, keyId: string): Promise<DTOJson<ResetApiKeyResponseDTO>>;
 
