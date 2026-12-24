@@ -22,12 +22,33 @@ function appendQuery(path, query) {
 }
 
 export default class BaseClient {
-  #url;
+  #origin;
+  #basePath;
   #apiKey;
 
   constructor(url, apiKey) {
-    this.#url = url.replace(/\/+$/, '');
+    const parsed = new URL(url);
+    this.#origin = parsed.origin;
+    this.#basePath = parsed.pathname.replace(/\/+$/, '');
     this.#apiKey = apiKey;
+  }
+
+  #resolveUrl(path, query) {
+    if (typeof path !== 'string' || !path.startsWith('/api/')) {
+      throw new Error('Request path must target the CMS API');
+    }
+
+    const requestPath = appendQuery(path, query);
+    const resolved = new URL(`${this.#basePath}${requestPath}`, this.#origin);
+
+    if (
+      resolved.origin !== this.#origin ||
+      !resolved.pathname.startsWith(`${this.#basePath}/api/`)
+    ) {
+      throw new Error('Request path must stay within the CMS API');
+    }
+
+    return resolved.toString();
   }
 
   /**
@@ -38,7 +59,7 @@ export default class BaseClient {
    * @returns {Promise<unknown>}
    */
   async request(method, path, opts = {}) {
-    const reqUrl = `${this.#url}${appendQuery(path, opts.query)}`;
+    const reqUrl = this.#resolveUrl(path, opts.query);
 
     const headers = {
       Authorization: `Bearer ${this.#apiKey}`

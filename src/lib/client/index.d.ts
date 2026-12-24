@@ -1,4 +1,5 @@
 import type { PaginatedQueryClient, PaginatedQueryOpts } from './PaginatedQueryClient';
+import type BaseClient from './BaseClient';
 import type DTO from './dto/DTO';
 import type {
   ApiKeyDTO,
@@ -63,7 +64,7 @@ export type { PaginatedQueryOpts } from './PaginatedQueryClient';
 type DTOJson<T extends DTO> = ReturnType<T['toJSON']>;
 type DTOPayload<T extends DTO> = T | DTOJson<T>;
 
-export default class SnowCMSClient {
+export default class SnowCMSClient extends BaseClient {
   constructor(url: string, websiteId: string, apiKey: string);
 
   // System
@@ -111,7 +112,8 @@ export default class SnowCMSClient {
 
   // Collection Entries
   getCollectionEntry<
-    T extends CollectionEntryWithRenderedDataDTO = CollectionEntryWithRenderedDataDTO
+    T extends DTOJson<CollectionEntryWithRenderedDataDTO> =
+      DTOJson<CollectionEntryWithRenderedDataDTO>
   >(collection: string, entry: string, opts?: { render?: true }): Promise<T>;
 
   getCollectionEntry(
@@ -127,7 +129,8 @@ export default class SnowCMSClient {
   ): Promise<DTOJson<CollectionEntryWithRenderedDataDTO> | DTOJson<CollectionEntryWithDataDTO>>;
 
   getCollectionEntryBySlug<
-    T extends CollectionEntryWithRenderedDataDTO = CollectionEntryWithRenderedDataDTO
+    T extends DTOJson<CollectionEntryWithRenderedDataDTO> =
+      DTOJson<CollectionEntryWithRenderedDataDTO>
   >(collection: string, slug: string, opts?: { render?: true }): Promise<T>;
 
   getCollectionEntryBySlug(
@@ -143,7 +146,7 @@ export default class SnowCMSClient {
   ): Promise<DTOJson<CollectionEntryWithRenderedDataDTO> | DTOJson<CollectionEntryWithDataDTO>>;
 
   getCollectionEntries<
-    T extends CollectionEntryWithMetadataDTO = CollectionEntryWithMetadataDTO
+    T extends DTOJson<CollectionEntryWithMetadataDTO> = DTOJson<CollectionEntryWithMetadataDTO>
   >(collection: string, opts?: PaginatedQueryOpts): PaginatedQueryClient<T>;
 
   createCollectionEntry(
@@ -164,8 +167,8 @@ export default class SnowCMSClient {
   ): Promise<DTOJson<DeleteCollectionEntryResponseDTO>>;
 
   getCollectionEntriesData(
-    entries: CollectionEntryDTO[]
-  ): Promise<CollectionEntryWithRenderedDataDTO[]>;
+    entries: DTOPayload<CollectionEntryDTO>[]
+  ): Promise<DTOJson<CollectionEntryWithRenderedDataDTO>[]>;
 
   // Collection Entry Drafts
   getCollectionEntryDrafts(
@@ -222,30 +225,71 @@ export default class SnowCMSClient {
 
   // Accounts
   getAccounts(opts?: PaginatedQueryOpts): PaginatedQueryClient<DTOJson<UserDTO>>;
-  getCurrentAccount(): Promise<DTOJson<UserDTO>>;
+
+  /**
+   * Fetches the authenticated principal. With API-key authentication this is
+   * the key's synthetic principal, not the owning user account.
+   */
+  getCurrentPrincipal(): Promise<DTOJson<UserDTO>>;
+
+  /**
+   * Fetches an account by ID. Non-admin API keys cannot manage accounts.
+   */
   getAccount(userId: string): Promise<DTOJson<UserDTO>>;
   createAccount(account: DTOPayload<CreateUserDTO>): Promise<DTOJson<CreateUserResponseDTO>>;
+
+  /**
+   * Updates an account. Non-admin API keys may only update their principal.
+   */
   updateAccount(
     userId: string,
     account: DTOPayload<UpdateUserDTO>
   ): Promise<DTOJson<UpdateUserResponseDTO>>;
 
+  /**
+   * Deletes an account. Requires admin authority.
+   */
   deleteAccount(userId: string): Promise<DTOJson<DeleteUserResponseDTO>>;
 
   // API Keys
-  getApiKeys(userId: string, opts?: PaginatedQueryOpts): PaginatedQueryClient<DTOJson<ApiKeyDTO>>;
+
+  /**
+   * Lists API keys for an account. Non-admin API keys cannot manage account keys.
+   */
+  getApiKeys(
+    userId: string,
+    opts?: PaginatedQueryOpts
+  ): PaginatedQueryClient<DTOJson<ApiKeyDTO>>;
+
+  /**
+   * Fetches an API key. Non-admin API keys cannot manage account keys.
+   */
   getApiKey(userId: string, keyId: string): Promise<DTOJson<ApiKeyDTO>>;
+
+  /**
+   * Creates an API key. Non-admin API keys cannot manage account keys.
+   */
   createApiKey(
     userId: string,
     apiKey: DTOPayload<CreateUpdateApiKeyDTO>
   ): Promise<DTOJson<CreateApiKeyResponseDTO>>;
 
+  /**
+   * Updates an API key. Non-admin API keys cannot manage account keys.
+   */
   updateApiKey(
     userId: string,
     keyId: string,
     apiKey: DTOPayload<CreateUpdateApiKeyDTO>
   ): Promise<DTOJson<UpdateApiKeyResponseDTO>>;
 
+  /**
+   * Resets an API key secret. Non-admin API keys cannot manage account keys.
+   */
   resetApiKey(userId: string, keyId: string): Promise<DTOJson<ResetApiKeyResponseDTO>>;
+
+  /**
+   * Deletes an API key. Non-admin API keys cannot manage account keys.
+   */
   deleteApiKey(userId: string, keyId: string): Promise<DTOJson<DeleteApiKeyResponseDTO>>;
 }

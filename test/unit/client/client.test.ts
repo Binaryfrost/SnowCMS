@@ -45,10 +45,10 @@ const website = {
   hook: null
 };
 
-const user = {
-  id: 'u1',
-  email: 'user@example.com',
-  role: 'ADMIN',
+const principal = {
+  id: 'k1',
+  email: 'apikey@snowcms',
+  role: 'USER',
   active: true,
   websites: [WEBSITE_ID]
 };
@@ -261,10 +261,10 @@ describe('SnowCMSClient', () => {
     expect(lastCall(fetchMock).url).toBe(`${BASE_URL}/api/websites/w1`);
     expect(gotWebsite).toEqual(website);
 
-    fetchMock.mockResolvedValue(mockResponse({ ...user }));
-    const account = await client.getCurrentAccount();
+    fetchMock.mockResolvedValue(mockResponse({ ...principal }));
+    const current = await client.getCurrentPrincipal();
     expect(lastCall(fetchMock).url).toBe(`${BASE_URL}/api/accounts/me`);
-    expect(account).toEqual(user);
+    expect(current).toEqual(principal);
 
     fetchMock.mockResolvedValue(mockResponse({ message: 'Created account', id: 'u1' }));
     const createdAccount = await client.createAccount({
@@ -347,4 +347,28 @@ describe('SnowCMSClient', () => {
     fetchMock.mockResolvedValue(mockResponse({ error: 'Not found' }, 404));
     await expect(client.getMediaConfig()).rejects.toThrow('Failed to fetch data from CMS: Not found');
   });
+
+  it('rejects request paths outside the configured CMS API before fetching', async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(client.request('GET', 'https://evil.example/api/accounts'))
+      .rejects.toThrow('Request path must target the CMS API');
+    await expect(client.request('GET', '//evil.example/api/accounts'))
+      .rejects.toThrow('Request path must target the CMS API');
+    await expect(client.request('GET', '/healthcheck'))
+      .rejects.toThrow('Request path must target the CMS API');
+    await expect(client.request('GET', '/api/../../outside'))
+      .rejects.toThrow('Request path must stay within the CMS API');
+
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
 });
+
+// Compile-time check: rendered entries resolve to plain JSON, not DTO instances.
+async function assertRenderedEntryType(client: SnowCMSClient) {
+  const entry = await client.getCollectionEntry('c1', 'e1');
+  // @ts-expect-error returned value is JSON produced by toJSON(), without DTO methods
+  entry.clone();
+}
+export { assertRenderedEntryType };

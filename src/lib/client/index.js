@@ -423,11 +423,19 @@ export default class SnowCMSClient extends BaseClient {
     );
   }
 
-  async getCurrentAccount() {
+  /**
+   * Fetches the authenticated principal. With API-key authentication this is
+   * the key's synthetic principal, not the owning user account.
+   */
+  async getCurrentPrincipal() {
     const raw = await this.request('GET', '/api/accounts/me');
     return parseDto(UserDTO, raw);
   }
 
+  /**
+   * Fetches an account by ID. Non-admin API keys cannot manage accounts.
+   * @param {string} userId
+   */
   async getAccount(userId) {
     const raw = await this.request('GET', `/api/accounts/${seg(userId)}`);
     return parseDto(UserDTO, raw);
@@ -439,12 +447,21 @@ export default class SnowCMSClient extends BaseClient {
     return parseDto(CreateUserResponseDTO, raw);
   }
 
+  /**
+   * Updates an account. Non-admin API keys may only update their principal.
+   * @param {string} userId
+   * @param {object} account
+   */
   async updateAccount(userId, account) {
     const body = serializeDto(UpdateUserDTO, account);
     const raw = await this.request('PUT', `/api/accounts/${seg(userId)}`, { body });
     return parseDto(UpdateUserResponseDTO, raw);
   }
 
+  /**
+   * Deletes an account. Requires admin authority.
+   * @param {string} userId
+   */
   async deleteAccount(userId) {
     const raw = await this.request('DELETE', `/api/accounts/${seg(userId)}`);
     return parseDto(DeleteUserResponseDTO, raw);
@@ -452,6 +469,11 @@ export default class SnowCMSClient extends BaseClient {
 
   // API Keys
 
+  /**
+   * Lists API keys for an account. Non-admin API keys cannot manage account keys.
+   * @param {string} userId
+   * @param {object} [opts]
+   */
   getApiKeys(userId, opts) {
     return new PaginatedQueryClient(
       this,
@@ -462,6 +484,11 @@ export default class SnowCMSClient extends BaseClient {
     );
   }
 
+  /**
+   * Fetches an API key. Non-admin API keys cannot manage account keys.
+   * @param {string} userId
+   * @param {string} keyId
+   */
   async getApiKey(userId, keyId) {
     const raw = await this.request(
       'GET',
@@ -470,6 +497,11 @@ export default class SnowCMSClient extends BaseClient {
     return parseDto(ApiKeyDTO, raw);
   }
 
+  /**
+   * Creates an API key. Non-admin API keys cannot manage account keys.
+   * @param {string} userId
+   * @param {object} apiKey
+   */
   async createApiKey(userId, apiKey) {
     const body = serializeDto(CreateUpdateApiKeyDTO, apiKey);
     const raw = await this.request(
@@ -480,6 +512,12 @@ export default class SnowCMSClient extends BaseClient {
     return parseDto(CreateApiKeyResponseDTO, raw);
   }
 
+  /**
+   * Updates an API key. Non-admin API keys cannot manage account keys.
+   * @param {string} userId
+   * @param {string} keyId
+   * @param {object} apiKey
+   */
   async updateApiKey(userId, keyId, apiKey) {
     const body = serializeDto(CreateUpdateApiKeyDTO, apiKey);
     const raw = await this.request(
@@ -490,6 +528,11 @@ export default class SnowCMSClient extends BaseClient {
     return parseDto(UpdateApiKeyResponseDTO, raw);
   }
 
+  /**
+   * Resets an API key secret. Non-admin API keys cannot manage account keys.
+   * @param {string} userId
+   * @param {string} keyId
+   */
   async resetApiKey(userId, keyId) {
     const raw = await this.request(
       'POST',
@@ -498,6 +541,11 @@ export default class SnowCMSClient extends BaseClient {
     return parseDto(ResetApiKeyResponseDTO, raw);
   }
 
+  /**
+   * Deletes an API key. Non-admin API keys cannot manage account keys.
+   * @param {string} userId
+   * @param {string} keyId
+   */
   async deleteApiKey(userId, keyId) {
     const raw = await this.request(
       'DELETE',
