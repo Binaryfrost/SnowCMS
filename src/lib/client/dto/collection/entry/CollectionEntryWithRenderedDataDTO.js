@@ -1,6 +1,11 @@
 import CollectionEntryDTO from './CollectionEntryDTO.js';
 
+/**
+ * @template [T=Record<string, any>]
+ * 
+ */
 export default class CollectionEntryWithRenderedDataDTO extends CollectionEntryDTO {
+  /** @type {T} */
   #data;
 
   /**
@@ -8,7 +13,7 @@ export default class CollectionEntryWithRenderedDataDTO extends CollectionEntryD
    * @param {string} collectionId
    * @param {number} createdAt
    * @param {number} updatedAt
-   * @param {Record<string, any>} data
+   * @param {T} data
    */
   constructor(id, collectionId, createdAt, updatedAt, data) {
     super(id, collectionId, createdAt, updatedAt);

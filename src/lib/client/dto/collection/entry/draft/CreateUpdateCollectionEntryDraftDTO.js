@@ -1,10 +1,14 @@
 import DTO from '../../../DTO.js';
 
+/**
+ * @template [T=Record<string, string>]
+ */
 export default class CreateUpdateCollectionEntryDraftDTO extends DTO {
+  /** @template {T} */
   #data;
 
   /**
-   * @param {Record<string, string>} data Input values, keyed by field name
+   * @param {T} data Input values, keyed by field name
    */
   constructor(data) {
     super();
