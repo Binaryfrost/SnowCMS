@@ -1,4 +1,5 @@
 import DTO from '../../DTO.js';
+import CollectionInputDTO from './CollectionInputDTO.js';
 
 export default class CollectionInputListDTO extends DTO {
   #inputs;
@@ -20,7 +21,9 @@ export default class CollectionInputListDTO extends DTO {
   }
 
   static fromJSON(json) {
-    return new CollectionInputListDTO(json.inputs);
+    return new CollectionInputListDTO(
+      json.inputs.map((input) => CollectionInputDTO.fromJSON(input))
+    );
   }
 
   toJSON() {

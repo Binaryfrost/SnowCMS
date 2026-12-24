@@ -1,5 +1,10 @@
-export default class BaseClient {
-  constructor(url: string, websiteId: string, apiKey: string);
+export interface RequestOptions {
+  query?: Record<string, unknown>;
+  body?: unknown;
+}
 
-  fetchFromCms<T>(path: string): Promise<T>;
+export default class BaseClient {
+  constructor(url: string, apiKey: string);
+
+  request<T>(method: string, path: string, opts?: RequestOptions): Promise<T>;
 }

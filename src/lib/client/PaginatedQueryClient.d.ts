@@ -1,14 +1,21 @@
 import BaseClient from './BaseClient';
+import type DTO from './dto/DTO';
 
 export interface PaginatedQueryOpts {
   page?: number
   limit?: number
   sort?: 'asc' | 'desc'
-  query?: Record<string, string>
+  query?: Record<string, string | number | boolean | null | undefined>
 }
 
 export class PaginatedQueryClient<T> {
-  constructor(client: BaseClient, route: string, opts: PaginatedQueryOpts, listKey: string);
+  constructor(
+    client: BaseClient,
+    route: string,
+    opts: PaginatedQueryOpts,
+    listKey: string,
+    listDto: { fromJSON(json: any): DTO }
+  );
 
   /** Fetches the current page */
   fetch(): Promise<T[]>;

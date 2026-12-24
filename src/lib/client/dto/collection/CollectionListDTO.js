@@ -30,7 +30,7 @@ export default class CollectionListDTO extends PaginatedDTO {
     return new CollectionListDTO(
       json._metadata.page,
       json._metadata.pages,
-      json.collections
+      json.collections.map((collection) => CollectionDTO.fromJSON(collection))
     );
   }
 
