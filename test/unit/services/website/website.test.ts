@@ -1,9 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 import CreateUpdateWebsiteDTO from '@binaryfrost/snowcms-client/dto/website/CreateUpdateWebsiteDTO';
 import WebsiteService from '../../../../src/server/modules/website/WebsiteService';
+import EncryptionService from '../../../../src/server/modules/common/EncryptionService';
 import { HookRegistry } from '../../../../src/server/plugins/hooks';
 import { collectionDto, userDto, websiteModel } from '../../helpers/builders';
-import { paged } from '../../helpers/mocks';
+import { mockConfig, paged } from '../../helpers/mocks';
 
 function setup() {
   const websiteRepo = {
@@ -27,6 +28,7 @@ function setup() {
   const apiKeyRepo = { removeWebsiteAccess: vi.fn(), withTransaction: vi.fn() };
   const transaction = { run: vi.fn(async (cb: any) => cb('trx')) };
   const userCache = { invalidateCachedUser: vi.fn().mockResolvedValue(undefined) };
+  const encryption = new EncryptionService(mockConfig());
   websiteRepo.withTransaction.mockReturnValue(websiteRepo);
   mediaRepo.withTransaction.mockReturnValue(mediaRepo);
   userRepo.withTransaction.mockReturnValue(userRepo);
@@ -39,9 +41,11 @@ function setup() {
     userRepo as any,
     apiKeyRepo as any,
     transaction as any,
-    userCache as any
+    userCache as any,
+    encryption
   );
   return {
+    encryption,
     service,
     websiteRepo,
     collectionService,
@@ -56,7 +60,7 @@ function setup() {
 
 describe('WebsiteService', () => {
   it('gets and maps websites and paginated lists', async () => {
-    const { service, websiteRepo } = setup();
+    const { service, websiteRepo, encryption } = setup();
     websiteRepo.getWebsite.mockResolvedValue(null);
     await expect(service.getWebsite('w1')).resolves.toBeNull();
 
@@ -65,12 +69,38 @@ describe('WebsiteService', () => {
       id: 'w1', name: 'Site', hook: 'https://hook'
     });
 
+    const encryptedHook = await encryption.encryptAsString('https://encrypted-hook');
+    websiteRepo.getWebsite.mockResolvedValue(websiteModel('w1', 'Site', encryptedHook));
+    await expect(service.getWebsite('w1')).resolves.toMatchObject({
+      id: 'w1', name: 'Site', hook: 'https://encrypted-hook'
+    });
+
     websiteRepo.getAllWebsites.mockResolvedValue(paged([websiteModel()], 2));
     const result = await service.getAllWebsites({ page: 2 });
     expect(result.toJSON()).toEqual({
       _metadata: { page: 2, pages: 2 },
       websites: [{ id: 'w1', name: 'Website', hook: undefined }]
     });
+  });
+
+  it('returns null and logs an error when a hook cannot be decrypted', async () => {
+    const { service, websiteRepo } = setup();
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const otherEncryption = new EncryptionService(mockConfig({
+      getSecret: vi.fn().mockReturnValue('other-secret')
+    }));
+    const encryptedHook = await otherEncryption.encryptAsString('https://hook');
+    websiteRepo.getWebsite.mockResolvedValue(websiteModel('w1', 'Site', encryptedHook));
+
+    await expect(service.getWebsite('w1')).resolves.toMatchObject({
+      id: 'w1', name: 'Site', hook: null
+    });
+    expect(error).toHaveBeenCalledWith(
+      'Failed to decrypt website hook:',
+      expect.any(Error)
+    );
+
+    error.mockRestore();
   });
 
   it('lists all websites for admins and only accessible websites for other roles', async () => {
@@ -86,7 +116,7 @@ describe('WebsiteService', () => {
   });
 
   it('creates a website with before/after hooks', async () => {
-    const { service, websiteRepo } = setup();
+    const { service, websiteRepo, encryption } = setup();
     const events: string[] = [];
     HookRegistry.set('beforeWebsiteCreateHook', [({ website }: any) => {
       events.push('before');
@@ -103,7 +133,8 @@ describe('WebsiteService', () => {
     expect(events).toEqual(['before', 'after']);
     const model = websiteRepo.create.mock.calls[0][0];
     expect(model.getName()).toBe('Changed');
-    expect(model.getHook()).toBe('https://hook');
+    expect(model.getHook()).not.toBe('https://hook');
+    await expect(encryption.decryptIfEncrypted(model.getHook())).resolves.toBe('https://hook');
   });
 
   it('updates existing websites and rejects missing ones', async () => {

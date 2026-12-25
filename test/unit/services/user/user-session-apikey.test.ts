@@ -6,9 +6,10 @@ import CreateUpdateApiKeyDTO from '@binaryfrost/snowcms-client/dto/user/api-key/
 import UserService from '../../../../src/server/modules/user/UserService';
 import UserCacheService from '../../../../src/server/modules/user/UserCacheService';
 import ApiKeyService from '../../../../src/server/modules/user/api-key/ApiKeyService';
+import EncryptionService from '../../../../src/server/modules/common/EncryptionService';
 import SessionService from '../../../../src/server/modules/session/SessionService';
 import { apiKeyModel, userDto, userModel } from '../../helpers/builders';
-import { mockRequest, paged } from '../../helpers/mocks';
+import { mockConfig, mockRequest, paged } from '../../helpers/mocks';
 
 vi.mock('bcrypt', () => ({
   hash: vi.fn(),
@@ -279,7 +280,8 @@ describe('ApiKeyService', () => {
       update: vi.fn(),
       removeWebsiteAccess: vi.fn()
     };
-    return { service: new ApiKeyService(repo as any), repo };
+    const encryption = new EncryptionService(mockConfig());
+    return { service: new ApiKeyService(repo as any, encryption), repo, encryption };
   }
 
   it('lists API keys with websites', async () => {
@@ -357,7 +359,7 @@ describe('ApiKeyService', () => {
   });
 
   it('creates, updates, resets, and deletes API keys with permission checks', async () => {
-    const { service, repo } = setup();
+    const { service, repo, encryption } = setup();
     const admin = userDto({ id: 'admin', role: 'ADMIN', websites: [] });
     const createDto = new CreateUpdateApiKeyDTO('My Key', 'VIEWER', true, ['w1']);
 
@@ -366,6 +368,9 @@ describe('ApiKeyService', () => {
       message: 'Created API key', id: expect.any(String), key: expect.any(String)
     }));
     expect(repo.create).toHaveBeenCalled();
+    const storedModel = repo.create.mock.calls[0][0];
+    expect(storedModel.getKey()).not.toBe(created.key);
+    await expect(encryption.decryptIfEncrypted(storedModel.getKey())).resolves.toBe(created.key);
     expect(repo.addApiKeyWebsites).toHaveBeenCalledWith(created.id, ['w1']);
 
     await expect(service.create('user-1', userDto(), admin, new CreateUpdateApiKeyDTO('K', 'BAD' as any, true, [])))
@@ -389,6 +394,9 @@ describe('ApiKeyService', () => {
       message: 'Reset API key', id: 'key-1', key: expect.any(String)
     }));
     expect(repo.updateKey).toHaveBeenCalledWith('key-1', expect.any(String));
+    const storedKey = repo.updateKey.mock.calls[0][1];
+    expect(storedKey).not.toBe(reset.key);
+    await expect(encryption.decryptIfEncrypted(storedKey)).resolves.toBe(reset.key);
 
     await service.delete('key-1', 'user-1');
     expect(repo.delete).toHaveBeenCalledWith('key-1');
