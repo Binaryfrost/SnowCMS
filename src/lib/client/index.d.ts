@@ -112,9 +112,8 @@ export default class SnowCMSClient extends BaseClient {
 
   // Collection Entries
   getCollectionEntry<
-    T extends DTOJson<CollectionEntryWithRenderedDataDTO> =
-      DTOJson<CollectionEntryWithRenderedDataDTO>
-  >(collection: string, entry: string, opts?: { render?: true }): Promise<T>;
+    T extends Record<string, any> = Record<string, any>
+  >(collection: string, entry: string, opts?: { render?: true }): Promise<DTOJson<CollectionEntryWithRenderedDataDTO<T>>>;
 
   getCollectionEntry(
     collection: string,
@@ -122,16 +121,17 @@ export default class SnowCMSClient extends BaseClient {
     opts: { render: false }
   ): Promise<DTOJson<CollectionEntryWithDataDTO>>;
 
-  getCollectionEntry(
+  getCollectionEntry<
+    T extends Record<string, any> = Record<string, any>
+  >(
     collection: string,
     entry: string,
     opts: { render: boolean }
-  ): Promise<DTOJson<CollectionEntryWithRenderedDataDTO> | DTOJson<CollectionEntryWithDataDTO>>;
+  ): Promise<DTOJson<CollectionEntryWithRenderedDataDTO<T>> | DTOJson<CollectionEntryWithDataDTO>>;
 
   getCollectionEntryBySlug<
-    T extends DTOJson<CollectionEntryWithRenderedDataDTO> =
-      DTOJson<CollectionEntryWithRenderedDataDTO>
-  >(collection: string, slug: string, opts?: { render?: true }): Promise<T>;
+    T extends Record<string, any> = Record<string, any>
+  >(collection: string, slug: string, opts?: { render?: true }): Promise<DTOJson<CollectionEntryWithRenderedDataDTO<T>>>;
 
   getCollectionEntryBySlug(
     collection: string,
@@ -139,26 +139,32 @@ export default class SnowCMSClient extends BaseClient {
     opts: { render: false }
   ): Promise<DTOJson<CollectionEntryWithDataDTO>>;
 
-  getCollectionEntryBySlug(
+  getCollectionEntryBySlug<
+    T extends Record<string, any> = Record<string, any>
+  >(
     collection: string,
     slug: string,
     opts: { render: boolean }
-  ): Promise<DTOJson<CollectionEntryWithRenderedDataDTO> | DTOJson<CollectionEntryWithDataDTO>>;
+  ): Promise<DTOJson<CollectionEntryWithRenderedDataDTO<T>> | DTOJson<CollectionEntryWithDataDTO>>;
 
   getCollectionEntries<
     T extends DTOJson<CollectionEntryWithMetadataDTO> = DTOJson<CollectionEntryWithMetadataDTO>
   >(collection: string, opts?: PaginatedQueryOpts): PaginatedQueryClient<T>;
 
-  createCollectionEntry(
+  createCollectionEntry<
+    T extends Record<string, any> = Record<string, any>
+  >(
     collection: string,
-    entry: DTOPayload<CreateUpdateCollectionEntryDTO>,
+    entry: DTOPayload<CreateUpdateCollectionEntryDTO<T>>,
     opts?: { createdAt?: string | number }
   ): Promise<DTOJson<CreateCollectionEntryResponseDTO>>;
 
-  updateCollectionEntry(
+  updateCollectionEntry<
+    T extends Record<string, any> = Record<string, any>
+  >(
     collection: string,
     entryId: string,
-    entry: DTOPayload<CreateUpdateCollectionEntryDTO>
+    entry: DTOPayload<CreateUpdateCollectionEntryDTO<T>>
   ): Promise<DTOJson<UpdateCollectionEntryResponseDTO>>;
 
   deleteCollectionEntry(
@@ -181,16 +187,20 @@ export default class SnowCMSClient extends BaseClient {
     draftId: string
   ): Promise<DTOJson<CollectionEntryDraftWithDataDTO>>;
 
-  createCollectionEntryDraft(
+  createCollectionEntryDraft<
+    T extends Record<string, any> = Record<string, any>
+  >(
     collection: string,
-    draft: DTOPayload<CreateUpdateCollectionEntryDraftDTO>,
+    draft: DTOPayload<CreateUpdateCollectionEntryDraftDTO<T>>,
     opts?: { entry?: string }
   ): Promise<DTOJson<CreateCollectionEntryDraftResponseDTO>>;
 
-  updateCollectionEntryDraft(
+  updateCollectionEntryDraft<
+    T extends Record<string, any> = Record<string, any>
+  >(
     collection: string,
     draftId: string,
-    draft: DTOPayload<CreateUpdateCollectionEntryDraftDTO>
+    draft: DTOPayload<CreateUpdateCollectionEntryDraftDTO<T>>
   ): Promise<DTOJson<UpdateCollectionEntryDraftResponseDTO>>;
 
   deleteCollectionEntryDraft(
