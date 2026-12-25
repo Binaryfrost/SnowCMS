@@ -58,6 +58,8 @@ To keep code clean, stable, and testable a few rules apply:
 - Repositories, Services, Controllers, and Middleware should be registered in `container.ts`.
 - Repositories, Services, Controllers, and Middleware should extend `MvcObject`.
 - Models should not contain business logic. Static helper methods (e.g. generating an ID) are allowed.
+- Services and Controllers must never be passed to Repositories.
+- Controllers must never be passed to Services.
 - Service interfaces should be used sparingly:
   - For disableable services (e.g. media), the service should expose and implement a service interface which the no-op service can implement and consuming services can use as a type.
   - Other types of extending services should not use service interfaces unless there is a clear benefit. This rule ensures that work isn't done in multiple places unnecessarily which could impact developer experience.
