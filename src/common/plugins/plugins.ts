@@ -34,17 +34,21 @@ export function loadPlugins<T>(config: PluginConfig<T>, type: PluginTypes,
 
     const pluginName = `${type}/${plugin.name}`;
 
-    const logger = new Logger(pluginName);
+    try {
+      const logger = new Logger(pluginName);
 
-    if (Array.isArray(plugin.plugin)) {
-      plugin.plugin.forEach((p) => {
-        cb(p({ logger }));
-      });
-    } else {
-      cb(plugin.plugin({ logger }));
+      if (Array.isArray(plugin.plugin)) {
+        plugin.plugin.forEach((p) => {
+          cb(p({ logger }));
+        });
+      } else {
+        cb(plugin.plugin({ logger }));
+      }
+
+      console.log(`Loaded plugin ${pluginName}`);
+    } catch(e) {
+      console.log(`Failed to load plugin ${pluginName}`, e);
     }
-
-    console.log(`Loaded plugin ${pluginName}`);
   });
 }
 
