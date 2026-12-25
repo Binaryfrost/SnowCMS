@@ -83,6 +83,26 @@ describe('WebsiteService', () => {
     });
   });
 
+  it('returns null and logs an error when a hook cannot be decrypted', async () => {
+    const { service, websiteRepo } = setup();
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const otherEncryption = new EncryptionService(mockConfig({
+      getSecret: vi.fn().mockReturnValue('other-secret')
+    }));
+    const encryptedHook = await otherEncryption.encryptAsString('https://hook');
+    websiteRepo.getWebsite.mockResolvedValue(websiteModel('w1', 'Site', encryptedHook));
+
+    await expect(service.getWebsite('w1')).resolves.toMatchObject({
+      id: 'w1', name: 'Site', hook: null
+    });
+    expect(error).toHaveBeenCalledWith(
+      'Failed to decrypt website hook:',
+      expect.any(Error)
+    );
+
+    error.mockRestore();
+  });
+
   it('lists all websites for admins and only accessible websites for other roles', async () => {
     const { service, websiteRepo } = setup();
     websiteRepo.getAllWebsites.mockResolvedValue(paged([websiteModel()]));

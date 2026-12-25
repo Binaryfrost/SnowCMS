@@ -138,7 +138,13 @@ export default class WebsiteService extends Service {
 
   private async decryptHook(hook?: string | null): Promise<string | null | undefined> {
     if (!hook) return hook;
-    return this.encryption.decryptIfEncrypted(hook);
+
+    try {
+      return await this.encryption.decryptIfEncrypted(hook);
+    } catch (e) {
+      console.error('Failed to decrypt website hook:', e);
+      return null;
+    }
   }
 
   async delete(id: string): Promise<void> {
