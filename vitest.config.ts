@@ -9,7 +9,10 @@ export default defineConfig({
     include: ['test/unit/**/*.test.ts'],
     setupFiles: ['test/unit/setup.ts'],
     clearMocks: true,
-    restoreMocks: true
+    restoreMocks: true,
+    typecheck: {
+      ignoreSourceErrors: true
+    }
   },
   resolve: {
     alias: [

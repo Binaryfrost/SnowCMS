@@ -5,12 +5,22 @@ const DEFAULT_OPTS = {
   query: {}
 };
 
-/** @param {Record<string, string>} params */
+/** @param {Record<string, unknown>} params */
 function stringifyParams(params) {
-  return Object.entries(params)
-    .map(([key, value]) => (value ? `${key}=${value}` : null))
-    .filter(Boolean)
-    .join('&');
+  const search = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value === undefined || value === null || value === '') continue;
+
+    if (Array.isArray(value)) {
+      for (const item of value) {
+        if (item === undefined || item === null || item === '') continue;
+        search.append(key, String(item));
+      }
+    } else {
+      search.append(key, String(value));
+    }
+  }
+  return search.toString();
 }
 
 export class PaginatedQueryClient {
@@ -22,6 +32,8 @@ export class PaginatedQueryClient {
   #opts;
   /** @type {string} */
   #listKey;
+  /** @type {typeof import('./dto/DTO').default} */
+  #listDto;
   /** @type {number} */
   #pages;
 
@@ -30,8 +42,9 @@ export class PaginatedQueryClient {
    * @param {string} route
    * @param {import('./PaginatedQueryClient').PaginatedQueryOpts} opts
    * @param {string} listKey The property of the paginated response that holds the list
+   * @param {typeof import('./dto/DTO').default} listDto DTO used to parse the response
    */
-  constructor(client, route, opts, listKey) {
+  constructor(client, route, opts, listKey, listDto) {
     if (route.includes('?')) {
       throw new Error('Do not add query parameters to the route for paginated requests. ' +
         'Pass them in the opts instead');
@@ -44,6 +57,7 @@ export class PaginatedQueryClient {
       ...opts
     };
     this.#listKey = listKey || 'data';
+    this.#listDto = listDto;
   }
 
   async fetch() {
@@ -54,13 +68,15 @@ export class PaginatedQueryClient {
       ...query
     };
 
-    /** @type {import('./dto/PaginatedDTO').default} */
-    const resp = await this.#client.fetchFromCms(`${this.#route}?${stringifyParams(params)}`);
+    const queryString = stringifyParams(params);
+    const path = queryString ? `${this.#route}?${queryString}` : this.#route;
+    const raw = await this.#client.request('GET', path);
+    const json = this.#listDto.fromJSON(raw).toJSON();
 
-    this.#opts.page = resp._metadata.page;
-    this.#pages = resp._metadata.pages;
+    this.#opts.page = json._metadata.page;
+    this.#pages = json._metadata.pages;
 
-    return resp[this.#listKey];
+    return json[this.#listKey];
   }
 
   get currentPage() {
