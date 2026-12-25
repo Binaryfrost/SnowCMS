@@ -118,7 +118,7 @@ function createServices(
     repositories.apiKey,
     transaction
   );
-  const apiKey = new ApiKeyService(repositories.apiKey);
+  const apiKey = new ApiKeyService(repositories.apiKey, encrypt);
   const collection = new CollectionService(
     repositories.collection,
     repositories.collectionInput,
@@ -143,7 +143,8 @@ function createServices(
     repositories.user,
     repositories.apiKey,
     transaction,
-    userCache
+    userCache,
+    encrypt
   );
 
   const collectionInput = new CollectionInputService(

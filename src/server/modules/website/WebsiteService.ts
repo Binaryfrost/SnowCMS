@@ -7,6 +7,7 @@ import NotFoundError from '../../../common/errors/base/NotFoundError';
 import PaginatedQuery, { PaginatedQueryOpts } from '../../database/PaginatedQuery';
 import Service from '../Service';
 import DatabaseTransactionService from '../common/DatabaseTransactionService';
+import EncryptionService from '../common/EncryptionService';
 import type { IMediaService } from '../media/MediaService';
 import MediaRepository from '../media/MediaRepository';
 import ApiKeyRepository from '../user/api-key/ApiKeyRepository';
@@ -25,6 +26,7 @@ export default class WebsiteService extends Service {
   private apiKeyRepo: ApiKeyRepository;
   private transactionService: DatabaseTransactionService;
   private userCacheService: UserCacheService;
+  private encryption: EncryptionService;
 
   /*
    * The Media, User, and API Key repositories are used to delete a website's
@@ -40,7 +42,8 @@ export default class WebsiteService extends Service {
     userRepo: UserRepository,
     apiKeyRepo: ApiKeyRepository,
     transactionService: DatabaseTransactionService,
-    userCacheService: UserCacheService
+    userCacheService: UserCacheService,
+    encryption: EncryptionService
   ) {
     super();
     this.websiteRepo = websiteRepo;
@@ -51,12 +54,17 @@ export default class WebsiteService extends Service {
     this.apiKeyRepo = apiKeyRepo;
     this.transactionService = transactionService;
     this.userCacheService = userCacheService;
+    this.encryption = encryption;
   }
 
   async getWebsite(id: string): Promise<WebsiteDTO | null> {
     const website = await this.websiteRepo.getWebsite(id);
     if (!website) return null;
-    return new WebsiteDTO(website.getId(), website.getName(), website.getHook());
+    return new WebsiteDTO(
+      website.getId(),
+      website.getName(),
+      await this.decryptHook(website.getHook())
+    );
   }
 
   async getAllWebsites(opts?: PaginatedQueryOpts): Promise<WebsiteListDTO> {
@@ -86,9 +94,11 @@ export default class WebsiteService extends Service {
     return new WebsiteListDTO(
       page,
       pages,
-      websites.map(
-        (website) => new WebsiteDTO(website.getId(), website.getName(), website.getHook())
-      )
+      await Promise.all(websites.map(async (website) => new WebsiteDTO(
+        website.getId(),
+        website.getName(),
+        await this.decryptHook(website.getHook())
+      )))
     );
   }
 
@@ -100,7 +110,7 @@ export default class WebsiteService extends Service {
     );
 
     await this.callHook('beforeWebsiteCreateHook', { website: dto });
-    await this.websiteRepo.create(this.toModel(dto));
+    await this.websiteRepo.create(await this.toModel(dto));
     await this.callHook('afterWebsiteCreateHook', { website: dto });
     return dto.id;
   }
@@ -113,12 +123,22 @@ export default class WebsiteService extends Service {
 
     const dto = new WebsiteDTO(id, website.name, website.hook);
     await this.callHook('beforeWebsiteModifyHook', { website: dto });
-    await this.websiteRepo.update(this.toModel(dto));
+    await this.websiteRepo.update(await this.toModel(dto));
     await this.callHook('afterWebsiteModifyHook', { website: dto });
   }
 
-  private toModel(dto: WebsiteDTO): WebsiteModel {
-    return new WebsiteModel(dto.id, dto.name, dto.hook);
+  private async toModel(dto: WebsiteDTO): Promise<WebsiteModel> {
+    return new WebsiteModel(dto.id, dto.name, await this.encryptHook(dto.hook));
+  }
+
+  private async encryptHook(hook?: string | null): Promise<string | null | undefined> {
+    if (!hook) return hook;
+    return this.encryption.encryptAsString(hook);
+  }
+
+  private async decryptHook(hook?: string | null): Promise<string | null | undefined> {
+    if (!hook) return hook;
+    return this.encryption.decryptIfEncrypted(hook);
   }
 
   async delete(id: string): Promise<void> {
@@ -127,7 +147,11 @@ export default class WebsiteService extends Service {
       throw new NotFoundError('Website not found');
     }
 
-    const dto = new WebsiteDTO(id, website.getName(), website.getHook());
+    const dto = new WebsiteDTO(
+      id,
+      website.getName(),
+      await this.decryptHook(website.getHook())
+    );
     await this.callHook('beforeWebsiteDeleteHook', { website: dto });
 
     const collectionIds: string[] = [];

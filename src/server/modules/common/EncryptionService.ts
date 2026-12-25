@@ -55,6 +55,15 @@ export default class EncryptionService extends Service {
     }
   }
 
+  async decryptIfEncrypted(data: string): Promise<string> {
+    if (!this.isEncrypted(data)) return data;
+
+    const encrypted: EncryptedData = JSON.parse(
+      Buffer.from(data, 'base64').toString()
+    );
+    return this.decrypt(encrypted);
+  }
+
   async decrypt(encrypted: EncryptedData): Promise<string> {
     const { iv, enc, hmac: h } = encrypted;
 

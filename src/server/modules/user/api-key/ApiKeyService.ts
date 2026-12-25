@@ -13,16 +13,19 @@ import BadRequestError from '../../../../common/errors/base/BadRequestError';
 import InvalidApiKeyFormatError from '../../../../common/errors/InvalidApiKeyFormatError';
 import PaginatedQuery, { PaginatedQueryOpts } from '../../../database/PaginatedQuery';
 import Service from '../../Service';
+import EncryptionService from '../../common/EncryptionService';
 import { Role } from '../UserRepository';
 import ApiKeyModel from './ApiKeyModel';
 import ApiKeyRepository from './ApiKeyRepository';
 
 export default class ApiKeyService extends Service {
   private apiKeyRepo: ApiKeyRepository;
+  private encryption: EncryptionService;
 
-  constructor(apiKeyRepo: ApiKeyRepository) {
+  constructor(apiKeyRepo: ApiKeyRepository, encryption: EncryptionService) {
     super();
     this.apiKeyRepo = apiKeyRepo;
+    this.encryption = encryption;
   }
 
   async getAllApiKeys(opts?: PaginatedQueryOpts): Promise<ApiKeyListDTO> {
@@ -101,7 +104,19 @@ export default class ApiKeyService extends Service {
   async validateSecret(id: string, secret: string): Promise<boolean> {
     const apiKey = await this.apiKeyRepo.getApiKeyById(id);
     if (!apiKey) return false;
-    return this.secureCompare(secret, apiKey.getKey());
+
+    const key = await this.decryptKey(apiKey.getKey());
+    if (!key) return false;
+    return this.secureCompare(secret, key);
+  }
+
+  private async encryptKey(key: string): Promise<string> {
+    return this.encryption.encryptAsString(key);
+  }
+
+  private async decryptKey(key?: string | null): Promise<string | null | undefined> {
+    if (!key) return key;
+    return this.encryption.decryptIfEncrypted(key);
   }
 
   private secureCompare(a: string, b: string): boolean {
@@ -192,7 +207,7 @@ export default class ApiKeyService extends Service {
     const key = ApiKeyModel.generateKey();
     const model = new ApiKeyModel(
       apiKeyId,
-      key,
+      await this.encryptKey(key),
       userId,
       apiKey.name,
       apiKey.role as Role,
@@ -239,7 +254,7 @@ export default class ApiKeyService extends Service {
     await this.getOwnedApiKey(id, userId);
 
     const newKey = ApiKeyModel.generateKey();
-    await this.apiKeyRepo.updateKey(id, newKey);
+    await this.apiKeyRepo.updateKey(id, await this.encryptKey(newKey));
     return new ResetApiKeyResponseDTO('Reset API key', id, newKey);
   }
 

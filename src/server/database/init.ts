@@ -14,7 +14,7 @@ export default async function init(knex: Knex) {
     await knex.schema.createTable('websites', (table) => {
       table.string('id').primary();
       table.string('name').notNullable();
-      table.string('hook').nullable();
+      table.text('hook').nullable();
     });
   }
 
@@ -169,7 +169,7 @@ export default async function init(knex: Knex) {
     console.log('Creating apikeys table');
     await knex.schema.createTable('apikeys', (table) => {
       table.string('id').primary();
-      table.string('key');
+      table.text('key');
       table.string('userId');
       table.string('name');
       table.string('role');
