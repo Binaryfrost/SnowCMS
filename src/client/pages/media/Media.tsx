@@ -48,6 +48,8 @@ export function Component() {
 
   useEffect(() => {
     let cancelled = false;
+    setConfig(null);
+    setMediaDisabled(false);
     setMediaFilter(null);
 
     getMediaConfig(websiteId).then((m) => {

@@ -1,8 +1,9 @@
 import { useEffect, useReducer, useState } from 'react';
 import { Box, Button } from '@mantine/core';
-import { useDisclosure, useSetState } from '@mantine/hooks';
+import { useDisclosure } from '@mantine/hooks';
 import { IconUpload } from '@tabler/icons-react';
 import { notifications } from '@mantine/notifications';
+import type MediaConfigDTO from '@binaryfrost/snowcms-client/dto/media/MediaConfigDTO';
 import type MediaFilterDTO from '@binaryfrost/snowcms-client/dto/media/MediaFilterDTO';
 import MediaGallery, { type MediaGalleryProps } from './MediaGallery';
 import { getMediaConfig, getMediaSettings } from '../pages/media/Media';
@@ -20,7 +21,7 @@ export default function SelectMedia({ websiteId, mimeTypes, select }: SelectMedi
   */
   const [key, forceUpdate] = useReducer((x) => x + 1, 0);
   const [search, setSearch] = useState('');
-  const [config, setConfig] = useSetState(null);
+  const [config, setConfig] = useState<MediaConfigDTO>(null);
   const [mediaFilter, setMediaFilter] = useState<MediaFilterDTO>(null);
   const [opened, { open, close }] = useDisclosure(false);
   const [mediaDisabled, setMediaDisabled] = useState(false);
@@ -28,6 +29,8 @@ export default function SelectMedia({ websiteId, mimeTypes, select }: SelectMedi
 
   useEffect(() => {
     let cancelled = false;
+    setConfig(null);
+    setMediaDisabled(false);
     setMediaFilter(null);
 
     getMediaConfig(websiteId).then((m) => {
