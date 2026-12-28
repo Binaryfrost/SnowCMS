@@ -37,6 +37,7 @@ import {
   DeleteWebsiteResponseDTO,
   MediaConfigDTO,
   MediaListDTO,
+  MediaSettingsDTO,
   MediaWithUrlsDTO,
   ReorderCollectionInputDTO,
   ReorderCollectionInputResponseDTO,
@@ -49,6 +50,8 @@ import {
   UpdateCollectionEntryResponseDTO,
   UpdateCollectionInputResponseDTO,
   UpdateCollectionResponseDTO,
+  UpdateMediaSettingsDTO,
+  UpdateMediaSettingsResponseDTO,
   UpdateUserDTO,
   UpdateUserResponseDTO,
   UpdateWebsiteResponseDTO,
@@ -346,6 +349,20 @@ export default class SnowCMSClient extends BaseClient {
   async getMediaConfig() {
     const raw = await this.#websiteRequest('/media/config');
     return parseDto(MediaConfigDTO, raw);
+  }
+
+  async getMediaSettings() {
+    const raw = await this.#websiteRequest('/media/settings');
+    return parseDto(MediaSettingsDTO, raw);
+  }
+
+  async updateMediaSettings(settings) {
+    const body = serializeDto(UpdateMediaSettingsDTO, settings);
+    const raw = await this.#websiteRequest('/media/settings', {
+      method: 'PUT',
+      body
+    });
+    return parseDto(UpdateMediaSettingsResponseDTO, raw);
   }
 
   async getMedia(mediaId) {

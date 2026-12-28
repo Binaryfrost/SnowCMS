@@ -36,6 +36,7 @@ import type {
   DeleteUserResponseDTO,
   DeleteWebsiteResponseDTO,
   MediaConfigDTO,
+  MediaSettingsDTO,
   MediaWithUrlsDTO,
   ReorderCollectionInputDTO,
   ReorderCollectionInputResponseDTO,
@@ -48,6 +49,8 @@ import type {
   UpdateCollectionEntryResponseDTO,
   UpdateCollectionInputResponseDTO,
   UpdateCollectionResponseDTO,
+  UpdateMediaSettingsDTO,
+  UpdateMediaSettingsResponseDTO,
   UpdateUserDTO,
   UpdateUserResponseDTO,
   UpdateWebsiteResponseDTO,
@@ -211,6 +214,10 @@ export default class SnowCMSClient extends BaseClient {
   // Media
   getMediaList(opts?: PaginatedQueryOpts): PaginatedQueryClient<DTOJson<MediaWithUrlsDTO>>;
   getMediaConfig(): Promise<DTOJson<MediaConfigDTO>>;
+  getMediaSettings(): Promise<DTOJson<MediaSettingsDTO>>;
+  updateMediaSettings(
+    settings: DTOPayload<UpdateMediaSettingsDTO>
+  ): Promise<DTOJson<UpdateMediaSettingsResponseDTO>>;
   getMedia(mediaId: string): Promise<DTOJson<MediaWithUrlsDTO>>;
   uploadMedia(media: DTOPayload<UploadMediaDTO>): Promise<DTOJson<UploadMediaResponseDTO>>;
   confirmMediaUpload(

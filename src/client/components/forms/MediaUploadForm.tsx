@@ -7,10 +7,11 @@ import UploadMediaDTO from '@binaryfrost/snowcms-client/dto/media/UploadMediaDTO
 import ConfirmMediaUploadDTO from '@binaryfrost/snowcms-client/dto/media/ConfirmMediaUploadDTO';
 import ConfirmMediaUploadResponseDTO from '@binaryfrost/snowcms-client/dto/media/ConfirmMediaUploadResponseDTO';
 import type MediaConfigDTO from '@binaryfrost/snowcms-client/dto/media/MediaConfigDTO';
+import type MediaFilterDTO from '@binaryfrost/snowcms-client/dto/media/MediaFilterDTO';
 import { bytesToReadableUnits, generateThumbnail } from '../../util/media';
 import { postDTO, s3Upload } from '../../util/api';
 import { handleFormResponseNotification } from '../../util/form';
-import { BLOCKED_MIME_TYPES } from '../../../common/blocked-mime-types';
+import { isMimeTypeAllowedByMediaFilter } from '../../../common/util';
 import MediaStorageUsage from '../MediaStorageUsage';
 
 export interface MediaUploadFormProps {
@@ -18,6 +19,7 @@ export interface MediaUploadFormProps {
   config: MediaConfigDTO
   opened: boolean
   mimeTypes?: string[]
+  mediaFilter?: MediaFilterDTO | null
   close: () => void
 }
 
@@ -46,7 +48,7 @@ function calculateUploadProgress(
 }
 
 export default function MediaUploadForm({
-  websiteId, config, opened, mimeTypes, close
+  websiteId, config, opened, mimeTypes, mediaFilter, close
 }: MediaUploadFormProps) {
   const [usedStorage, setUsedStorage] = useState(config.usedStorage);
   const [error, setError] = useState(null);
@@ -65,7 +67,9 @@ export default function MediaUploadForm({
         }} />
         {error && <Text c="red">{error}</Text>}
         <Dropzone
-          multiple={false} loading={uploading} accept={mimeTypes}
+          multiple={false} loading={uploading}
+          accept={mediaFilter?.type === 'allow' && mediaFilter.mimeTypes.length > 0 ?
+            mediaFilter.mimeTypes : mimeTypes}
           onDrop={async (files) => {
             try {
               const file = files[0];
@@ -75,7 +79,7 @@ export default function MediaUploadForm({
                 throw new Error('Unable to upload file without exceeding allocated storage');
               }
 
-              if (BLOCKED_MIME_TYPES.includes(fileType)) {
+              if (!isMimeTypeAllowedByMediaFilter(fileType, mediaFilter)) {
                 throw new Error(`File type ${fileType} is not allowed`);
               }
 

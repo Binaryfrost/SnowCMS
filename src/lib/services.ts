@@ -21,6 +21,7 @@ export { default as LoginService } from '../server/modules/login/LoginService';
 export { default as PasswordResetService } from '../server/modules/login/PasswordResetService';
 export { default as MediaService } from '../server/modules/media/MediaService';
 export type { IMediaService } from '../server/modules/media/MediaService';
+export { default as MediaSettingsService } from '../server/modules/media/MediaSettingsService';
 export { default as DisabledMediaService } from '../server/modules/media/DisabledMediaService';
 export { default as S3Service } from '../server/modules/media/S3Service';
 export type { IS3Service } from '../server/modules/media/S3Service';

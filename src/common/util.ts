@@ -1,3 +1,5 @@
+import { BLOCKED_MIME_TYPES } from './blocked-mime-types';
+
 export function random(length: number, charset: string) {
   let output = '';
 
@@ -19,4 +21,29 @@ export function mimeTypeMatch(imageMime: string, filterMime: string) {
   }
 
   return filterMime === imageMime;
+}
+
+export interface MediaFilterLike {
+  type: 'allow' | 'block'
+  mimeTypes: string[]
+}
+
+export function isMimeTypeBlocked(mimeType: string) {
+  return BLOCKED_MIME_TYPES.some((blocked) => mimeTypeMatch(mimeType, blocked));
+}
+
+export function isMimeTypeAllowedByMediaFilter(
+  mimeType: string,
+  filter?: MediaFilterLike | null
+) {
+  if (isMimeTypeBlocked(mimeType)) {
+    return false;
+  }
+
+  if (!filter || filter.mimeTypes.length === 0) {
+    return true;
+  }
+
+  const matches = filter.mimeTypes.some((type) => mimeTypeMatch(mimeType, type));
+  return filter.type === 'allow' ? matches : !matches;
 }

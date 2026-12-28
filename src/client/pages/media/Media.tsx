@@ -5,6 +5,8 @@ import { notifications } from '@mantine/notifications';
 import { useDisclosure } from '@mantine/hooks';
 import { IconUpload } from '@tabler/icons-react';
 import MediaConfigDTO from '@binaryfrost/snowcms-client/dto/media/MediaConfigDTO';
+import MediaSettingsDTO from '@binaryfrost/snowcms-client/dto/media/MediaSettingsDTO';
+import type MediaFilterDTO from '@binaryfrost/snowcms-client/dto/media/MediaFilterDTO';
 import HeaderWithAddButton from '../../components/HeaderWithAddButton';
 import Page from '../../components/Page';
 import { getDTO } from '../../util/api';
@@ -35,6 +37,7 @@ export function Component() {
   const refresh = useRefresh();
   const [search, setSearch] = useState('');
   const [config, setConfig] = useState<MediaConfigDTO>(null);
+  const [mediaFilter, setMediaFilter] = useState<MediaFilterDTO>(null);
   const [opened, { open, close }] = useDisclosure(false);
   const [mediaDisabled, setMediaDisabled] = useState(false);
 
@@ -46,6 +49,12 @@ export function Component() {
       }
 
       setConfig(m);
+    });
+
+    getDTO(`/api/websites/${websiteId}/media/settings`, MediaSettingsDTO).then((resp) => {
+      if (resp.status === 200) {
+        setMediaFilter(resp.body.mediaFilter);
+      }
     });
   }, []);
 
@@ -75,7 +84,7 @@ export function Component() {
       </Stack>
 
       {config && (
-        <MediaUploadForm websiteId={websiteId} config={config} opened={opened} close={() => {
+        <MediaUploadForm websiteId={websiteId} config={config} opened={opened} mediaFilter={mediaFilter} close={() => {
           close();
           setTimeout(() => {
             refresh();

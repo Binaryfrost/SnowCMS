@@ -48,7 +48,9 @@ export { default as LogoutResponseDTO } from './login/LogoutResponseDTO';
 export { default as MediaConfigDTO } from './media/MediaConfigDTO';
 export { default as MediaCreateDTO } from './media/MediaCreateDTO';
 export { default as MediaDTO } from './media/MediaDTO';
+export { default as MediaFilterDTO } from './media/MediaFilterDTO';
 export { default as MediaListDTO } from './media/MediaListDTO';
+export { default as MediaSettingsDTO } from './media/MediaSettingsDTO';
 export { default as MediaWithUrlsDTO } from './media/MediaWithUrlsDTO';
 export { default as PaginatedDTO } from './PaginatedDTO';
 export { default as PasswordResetRequestDTO } from './login/PasswordResetRequestDTO';
@@ -69,6 +71,8 @@ export { default as UpdateCollectionEntryDraftResponseDTO } from './collection/e
 export { default as UpdateCollectionEntryResponseDTO } from './collection/entry/UpdateCollectionEntryResponseDTO';
 export { default as UpdateCollectionInputResponseDTO } from './collection/input/UpdateCollectionInputResponseDTO';
 export { default as UpdateCollectionResponseDTO } from './collection/UpdateCollectionResponseDTO';
+export { default as UpdateMediaSettingsDTO } from './media/UpdateMediaSettingsDTO';
+export { default as UpdateMediaSettingsResponseDTO } from './media/UpdateMediaSettingsResponseDTO';
 export { default as UpdateUserDTO } from './user/UpdateUserDTO';
 export { default as UpdateUserResponseDTO } from './user/UpdateUserResponseDTO';
 export { default as UpdateWebsiteResponseDTO } from './website/UpdateWebsiteResponseDTO';

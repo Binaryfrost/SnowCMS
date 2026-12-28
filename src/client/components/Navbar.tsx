@@ -1,7 +1,7 @@
 /* eslint-disable no-nested-ternary */
 import { useContext, useEffect } from 'react';
 import { ActionIcon, Anchor, Box, Divider, Group, Stack, Text } from '@mantine/core';
-import { IconPlus } from '@tabler/icons-react';
+import { IconPlus, IconSettings } from '@tabler/icons-react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import NavbarCollection from './NavbarCollection';
 import NavbarWebsite from './NavbarWebsite';
@@ -70,7 +70,15 @@ export default function Navbar() {
                 )}
               </CollectionsGetter>
             </Box>
-            <Anchor fw="bold" to={`/websites/${websiteId}/media`} component={Link}>Media</Anchor>
+            <Group justify="space-between">
+              <Anchor fw="bold" to={`/websites/${websiteId}/media`} component={Link}>Media</Anchor>
+              <IconButton label="Media Settings" role="SUPERUSER">
+                <ActionIcon component={Link}
+                  to={`/websites/${websiteId}/media/settings`}>
+                  <IconSettings />
+                </ActionIcon>
+              </IconButton>
+            </Group>
           </>
         )
       )}

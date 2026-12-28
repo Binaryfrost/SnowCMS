@@ -60,6 +60,9 @@ export const router = createBrowserRouter([{
     path: '/websites/:websiteId/media',
     lazy: () => import('./pages/media/Media')
   }, {
+    path: '/websites/:websiteId/media/settings',
+    lazy: () => import('./pages/media/MediaSettings')
+  }, {
     path: '/accounts',
     lazy: () => import('./pages/accounts/Accounts')
   }, {
