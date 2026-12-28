@@ -28,7 +28,7 @@ export default class WebsiteService extends Service {
   private transactionService: DatabaseTransactionService;
   private userCacheService: UserCacheService;
   private encryption: EncryptionService;
-  private mediaSettingsRepo: MediaSettingsRepository | undefined;
+  private mediaSettingsRepo: MediaSettingsRepository;
 
   /*
    * The Media, Media Settings, User, and API Key repositories are used to
@@ -46,7 +46,7 @@ export default class WebsiteService extends Service {
     transactionService: DatabaseTransactionService,
     userCacheService: UserCacheService,
     encryption: EncryptionService,
-    mediaSettingsRepo?: MediaSettingsRepository
+    mediaSettingsRepo: MediaSettingsRepository
   ) {
     super();
     this.websiteRepo = websiteRepo;
@@ -191,7 +191,7 @@ export default class WebsiteService extends Service {
       affectedUserIds = await this.userRepo.withTransaction(trx).getUserIdsForWebsite(id);
 
       await this.mediaRepo.withTransaction(trx).deleteAllMediaForWebsite(id);
-      await this.mediaSettingsRepo?.withTransaction(trx).deleteMediaSettingsForWebsite(id);
+      await this.mediaSettingsRepo.withTransaction(trx).deleteMediaSettingsForWebsite(id);
       await this.userRepo.withTransaction(trx).removeWebsiteAccess(id);
       await this.apiKeyRepo.withTransaction(trx).removeWebsiteAccess(id);
       await this.websiteRepo.withTransaction(trx).delete(id);

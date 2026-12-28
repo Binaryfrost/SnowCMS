@@ -11,7 +11,11 @@ import type MediaFilterDTO from '@binaryfrost/snowcms-client/dto/media/MediaFilt
 import { bytesToReadableUnits, generateThumbnail } from '../../util/media';
 import { postDTO, s3Upload } from '../../util/api';
 import { handleFormResponseNotification } from '../../util/form';
-import { isMimeTypeAllowedByMediaFilter } from '../../../common/util';
+import {
+  isMimeTypeAllowedByMediaFilter,
+  isMimeTypeBlocked,
+  mimeTypeMatch
+} from '../../../common/util';
 import MediaStorageUsage from '../MediaStorageUsage';
 
 export interface MediaUploadFormProps {
@@ -56,6 +60,14 @@ export default function MediaUploadForm({
   const [uploadProgress, setUploadProgress] = useState<UploadMetadata>(null);
   const uploadBytes = useRef<UploadMetadata>(null);
 
+  const hasMimeTypeSettings = !!mimeTypes && mimeTypes.length > 0;
+  let accept: string[] | undefined;
+  if (hasMimeTypeSettings) {
+    accept = mimeTypes;
+  } else if (mediaFilter?.type === 'allow' && mediaFilter.mimeTypes.length > 0) {
+    accept = mediaFilter.mimeTypes;
+  }
+
   return (
     <Modal opened={opened} title="Upload Media" zIndex={300}
       closeOnClickOutside={!uploading} closeOnEscape={!uploading} withCloseButton={!uploading}
@@ -67,9 +79,7 @@ export default function MediaUploadForm({
         }} />
         {error && <Text c="red">{error}</Text>}
         <Dropzone
-          multiple={false} loading={uploading}
-          accept={mediaFilter?.type === 'allow' && mediaFilter.mimeTypes.length > 0 ?
-            mediaFilter.mimeTypes : mimeTypes}
+          multiple={false} loading={uploading} accept={accept}
           onDrop={async (files) => {
             try {
               const file = files[0];
@@ -79,7 +89,11 @@ export default function MediaUploadForm({
                 throw new Error('Unable to upload file without exceeding allocated storage');
               }
 
-              if (!isMimeTypeAllowedByMediaFilter(fileType, mediaFilter)) {
+              const mimeTypeAllowed = hasMimeTypeSettings ?
+                !isMimeTypeBlocked(fileType) &&
+                  mimeTypes.some((type) => mimeTypeMatch(fileType, type)) :
+                isMimeTypeAllowedByMediaFilter(fileType, mediaFilter);
+              if (!mimeTypeAllowed) {
                 throw new Error(`File type ${fileType} is not allowed`);
               }
 

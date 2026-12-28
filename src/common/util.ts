@@ -1,3 +1,4 @@
+import type MediaFilterDTO from '@binaryfrost/snowcms-client/dto/media/MediaFilterDTO';
 import { BLOCKED_MIME_TYPES } from './blocked-mime-types';
 
 export function random(length: number, charset: string) {
@@ -23,10 +24,7 @@ export function mimeTypeMatch(imageMime: string, filterMime: string) {
   return filterMime === imageMime;
 }
 
-export interface MediaFilterLike {
-  type: 'allow' | 'block'
-  mimeTypes: string[]
-}
+export type MediaFilterLike = ReturnType<MediaFilterDTO['toJSON']>;
 
 export function isMimeTypeBlocked(mimeType: string) {
   return BLOCKED_MIME_TYPES.some((blocked) => mimeTypeMatch(mimeType, blocked));

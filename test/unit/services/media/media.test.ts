@@ -30,10 +30,16 @@ function setup() {
     secureCompare: vi.fn(async (a: string, b: string) => a === b)
   };
   const time = { timestampSec: vi.fn(() => 999) };
+  const mediaSettings = { isMimeTypeAllowed: vi.fn().mockResolvedValue(true) };
   const service = new MediaService(
-    mediaRepo as any, config as any, s3 as any, encrypt as any, time as any
+    mediaRepo as any,
+    config as any,
+    s3 as any,
+    encrypt as any,
+    time as any,
+    mediaSettings as any
   );
-  return { service, mediaRepo, config, s3, encrypt, time };
+  return { service, mediaRepo, config, s3, encrypt, time, mediaSettings };
 }
 
 function upload(overrides: Record<string, any> = {}) {

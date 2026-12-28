@@ -64,6 +64,11 @@ describe('MediaSettingsService', () => {
     await expect(service.isMimeTypeAllowed('w1', 'text/html')).resolves.toBe(false);
 
     settingsRepo.getMediaSettingsForWebsite.mockResolvedValue(
+      new MediaSettingsModel('w1', { type: 'allow', mimeTypes: ['text/html'] })
+    );
+    await expect(service.isMimeTypeAllowed('w1', 'text/html')).resolves.toBe(false);
+
+    settingsRepo.getMediaSettingsForWebsite.mockResolvedValue(
       new MediaSettingsModel('w1', { type: 'block', mimeTypes: ['image/*'] })
     );
     await expect(service.isMimeTypeAllowed('w1', 'image/png')).resolves.toBe(false);

@@ -27,7 +27,7 @@ export default class UpdateMediaSettingsDTO extends DTO {
       return;
     }
 
-    this.validator(mediaFilter, 'mediaFilter').required().object().getValue();
+    this.validator(mediaFilter, 'mediaFilter').required().object();
     this.#mediaFilter = MediaFilterDTO.fromJSON(mediaFilter);
   }
 

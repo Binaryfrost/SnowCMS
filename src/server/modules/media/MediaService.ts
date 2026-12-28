@@ -44,7 +44,7 @@ export default class MediaService extends Service implements IMediaService {
   private s3: IS3Service;
   private encrypt: EncryptionService;
   private time: TimeService;
-  private mediaSettings: MediaSettingsService | undefined;
+  private mediaSettings: MediaSettingsService;
 
   constructor(
     mediaRepo: MediaRepository,
@@ -52,7 +52,7 @@ export default class MediaService extends Service implements IMediaService {
     s3: IS3Service,
     encrypt: EncryptionService,
     time: TimeService,
-    mediaSettings?: MediaSettingsService
+    mediaSettings: MediaSettingsService
   ) {
     super();
     this.mediaRepo = mediaRepo;
@@ -183,7 +183,7 @@ export default class MediaService extends Service implements IMediaService {
       throw new BadRequestError(`File type ${upload.type} is not allowed`);
     }
 
-    if (this.mediaSettings && !(await this.mediaSettings.isMimeTypeAllowed(websiteId, upload.type))) {
+    if (!(await this.mediaSettings.isMimeTypeAllowed(websiteId, upload.type))) {
       throw new BadRequestError(`File type ${upload.type} is not allowed`);
     }
 
