@@ -70,6 +70,7 @@ export function Component() {
     <Page title="Media Settings">
       <Title>Media Settings</Title>
       <DataGetter<MediaSettingsDTO>
+        key={websiteId}
         dto={MediaSettingsDTO}
         url={`/api/websites/${websiteId}/media/settings`}
         skeletonComponent={<FormSkeleton inputs={2} />}

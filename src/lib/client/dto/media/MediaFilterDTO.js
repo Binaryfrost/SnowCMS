@@ -2,7 +2,7 @@ import ValidationError from '../errors/ValidationError.js';
 import DTO from '../DTO.js';
 
 const FILTER_TYPES = ['allow', 'block'];
-const MIME_REGEX = /^[a-z]+\/(?:\*|[^*]+)$/;
+const MIME_REGEX = /^[a-z0-9][a-z0-9!#$&^_.+-]*\/(?:\*|[a-z0-9][a-z0-9!#$&^_.+-]*)$/i;
 
 export default class MediaFilterDTO extends DTO {
   #type;

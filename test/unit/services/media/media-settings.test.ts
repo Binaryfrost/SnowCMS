@@ -5,6 +5,7 @@ import UploadMediaDTO from '@binaryfrost/snowcms-client/dto/media/UploadMediaDTO
 import MediaSettingsModel from '../../../../src/server/modules/media/MediaSettingsModel';
 import MediaSettingsService from '../../../../src/server/modules/media/MediaSettingsService';
 import MediaService from '../../../../src/server/modules/media/MediaService';
+import { mimeTypeMatch } from '../../../../src/common/util';
 
 function setupSettings() {
   const settingsRepo = {
@@ -72,7 +73,25 @@ describe('MediaSettingsService', () => {
       new MediaSettingsModel('w1', { type: 'block', mimeTypes: ['image/*'] })
     );
     await expect(service.isMimeTypeAllowed('w1', 'image/png')).resolves.toBe(false);
+    await expect(service.isMimeTypeAllowed('w1', 'imagefoo/png')).resolves.toBe(true);
     await expect(service.isMimeTypeAllowed('w1', 'application/pdf')).resolves.toBe(true);
+
+    settingsRepo.getMediaSettingsForWebsite.mockResolvedValue(
+      new MediaSettingsModel('w1', { type: 'block', mimeTypes: ['application/pdf'] })
+    );
+    await expect(service.isMimeTypeAllowed('w1', 'application/PDF')).resolves.toBe(false);
+    await expect(
+      service.isMimeTypeAllowed('w1', 'application/pdf; charset=binary')
+    ).resolves.toBe(false);
+    await expect(service.isMimeTypeAllowed('w1', 'application/json')).resolves.toBe(true);
+
+    settingsRepo.getMediaSettingsForWebsite.mockResolvedValue(
+      new MediaSettingsModel('w1', { type: 'allow', mimeTypes: ['application/pdf'] })
+    );
+    await expect(service.isMimeTypeAllowed('w1', 'application/PDF')).resolves.toBe(true);
+    await expect(
+      service.isMimeTypeAllowed('w1', 'text/html; charset=utf-8')
+    ).resolves.toBe(false);
 
     settingsRepo.getMediaSettingsForWebsite.mockResolvedValue(
       new MediaSettingsModel('w1', { type: 'allow', mimeTypes: [] })
@@ -80,12 +99,26 @@ describe('MediaSettingsService', () => {
     await expect(service.isMimeTypeAllowed('w1', 'application/pdf')).resolves.toBe(true);
   });
 
+  it('normalizes MIME values and respects wildcard boundaries', () => {
+    expect(mimeTypeMatch('image/png', 'image/*')).toBe(true);
+    expect(mimeTypeMatch('imagefoo/png', 'image/*')).toBe(false);
+    expect(mimeTypeMatch('image/', 'image/*')).toBe(false);
+    expect(mimeTypeMatch('application/PDF', 'application/pdf')).toBe(true);
+    expect(mimeTypeMatch('application/pdf; charset=binary', 'application/pdf')).toBe(true);
+  });
+
   it('validates filter types and mime types in DTOs', () => {
     expect(() => new MediaFilterDTO('invalid' as any, [])).toThrow();
     expect(() => new MediaFilterDTO('allow', ['invalid'])).toThrow();
+    expect(() => new MediaFilterDTO('allow', ['image/ '])).toThrow();
+    expect(() => new MediaFilterDTO('allow', ['image//png'])).toThrow();
+    expect(() => new MediaFilterDTO('allow', ['application/pdf'])).not.toThrow();
     expect(new MediaFilterDTO('block', ['image/*']).toJSON()).toEqual({
       type: 'block',
       mimeTypes: ['image/*']
+    });
+    expect(UpdateMediaSettingsDTO.fromJSON({}).toJSON()).toEqual({
+      mediaFilter: null
     });
   });
 });

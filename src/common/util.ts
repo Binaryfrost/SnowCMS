@@ -15,13 +15,25 @@ export function randomHex(length: number) {
   return random(length, '0123456789abcdef');
 }
 
+function normalizeMimeType(mimeType: string): string {
+  return mimeType.split(';', 1)[0].trim().toLowerCase();
+}
+
 export function mimeTypeMatch(imageMime: string, filterMime: string) {
-  if (filterMime.endsWith('/*')) {
-    const wildcardType = filterMime.replace('/*', '');
-    return imageMime.startsWith(wildcardType);
+  const normalizedMime = normalizeMimeType(imageMime);
+  const normalizedFilter = normalizeMimeType(filterMime);
+
+  if (!normalizedMime || !normalizedFilter) {
+    return false;
   }
 
-  return filterMime === imageMime;
+  if (normalizedFilter.endsWith('/*')) {
+    const wildcardPrefix = normalizedFilter.slice(0, -1);
+    return normalizedMime.startsWith(wildcardPrefix) &&
+      normalizedMime.length > wildcardPrefix.length;
+  }
+
+  return normalizedFilter === normalizedMime;
 }
 
 export type MediaFilterLike = ReturnType<MediaFilterDTO['toJSON']>;

@@ -32,6 +32,11 @@ export async function getMediaConfig(websiteId: string): Promise<MediaConfigDTO>
   return resp.body;
 }
 
+export async function getMediaSettings(websiteId: string): Promise<MediaSettingsDTO | null> {
+  const resp = await getDTO(`/api/websites/${websiteId}/media/settings`, MediaSettingsDTO);
+  return resp.status === 200 ? resp.body : null;
+}
+
 export function Component() {
   const { websiteId } = useParams();
   const refresh = useRefresh();
@@ -42,7 +47,12 @@ export function Component() {
   const [mediaDisabled, setMediaDisabled] = useState(false);
 
   useEffect(() => {
+    let cancelled = false;
+    setMediaFilter(null);
+
     getMediaConfig(websiteId).then((m) => {
+      if (cancelled) return;
+
       if (!m) {
         setMediaDisabled(true);
         return;
@@ -51,12 +61,16 @@ export function Component() {
       setConfig(m);
     });
 
-    getDTO(`/api/websites/${websiteId}/media/settings`, MediaSettingsDTO).then((resp) => {
-      if (resp.status === 200) {
-        setMediaFilter(resp.body.mediaFilter);
+    getMediaSettings(websiteId).then((settings) => {
+      if (!cancelled && settings) {
+        setMediaFilter(settings.mediaFilter);
       }
     });
-  }, []);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [websiteId]);
 
   const storagePercentage = config ? (config.usedStorage / config.maxStorage) * 100 : 0;
   const warnPercentage = 90;
