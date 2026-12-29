@@ -282,6 +282,18 @@ export default function router() {
         websiteId
       }
     }),
+    route('GET', '/api/websites/:websiteId/media/settings', controllers.mediaSettings, 'get', {
+      authorize: {
+        role: 'VIEWER',
+        websiteId
+      }
+    }),
+    route('PUT', '/api/websites/:websiteId/media/settings', controllers.mediaSettings, 'update', {
+      authorize: {
+        role: 'SUPERUSER',
+        websiteId
+      }
+    }),
     route('POST', '/api/websites/:websiteId/media/upload', controllers.media, 'upload', {
       authorize: {
         role: 'USER',

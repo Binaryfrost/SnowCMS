@@ -13,6 +13,9 @@ import DisabledS3Service from './media/DisabledS3Service';
 import MediaController from './media/MediaController';
 import MediaRepository from './media/MediaRepository';
 import MediaService from './media/MediaService';
+import MediaSettingsController from './media/MediaSettingsController';
+import MediaSettingsRepository from './media/MediaSettingsRepository';
+import MediaSettingsService from './media/MediaSettingsService';
 import S3Service from './media/S3Service';
 import SessionService from './session/SessionService';
 import UserCacheService from './user/UserCacheService';
@@ -65,6 +68,7 @@ function createRepositories(database: ReturnType<typeof db>) {
   const apiKey = new ApiKeyRepository(database);
   const website = new WebsiteRepository(database);
   const media = new MediaRepository(database);
+  const mediaSettings = new MediaSettingsRepository(database);
   const collection = new CollectionRepository(database);
   const collectionInput = new CollectionInputRepository(database);
   const collectionEntry = new CollectionEntryRepository(database);
@@ -75,6 +79,7 @@ function createRepositories(database: ReturnType<typeof db>) {
     apiKey,
     website,
     media,
+    mediaSettings,
     collection,
     collectionInput,
     collectionEntry,
@@ -131,8 +136,9 @@ function createServices(
   const s3 = mediaConfigProvider ?
     new S3Service(mediaConfigProvider) :
     new DisabledS3Service();
+  const mediaSettings = new MediaSettingsService(repositories.mediaSettings);
   const media = mediaConfigProvider ?
-    new MediaService(repositories.media, mediaConfigProvider, s3, encrypt, time) :
+    new MediaService(repositories.media, mediaConfigProvider, s3, encrypt, time, mediaSettings) :
     new DisabledMediaService();
 
   const website = new WebsiteService(
@@ -144,7 +150,8 @@ function createServices(
     repositories.apiKey,
     transaction,
     userCache,
-    encrypt
+    encrypt,
+    repositories.mediaSettings
   );
 
   const collectionInput = new CollectionInputService(
@@ -196,6 +203,7 @@ function createServices(
     apiKey,
     website,
     media,
+    mediaSettings,
     collection,
     collectionInput,
     collectionEntry,
@@ -222,6 +230,7 @@ function createControllers(services: Services) {
   const collectionEntry = new CollectionEntryController(services.collectionEntry);
   const collectionEntryDraft = new CollectionEntryDraftController(services.collectionEntryDraft);
   const media = new MediaController(services.media);
+  const mediaSettings = new MediaSettingsController(services.mediaSettings);
   const user = new UserController(services.user, services.session);
   const apiKey = new ApiKeyController(services.apiKey, services.user);
   const login = new LoginController(
@@ -244,6 +253,7 @@ function createControllers(services: Services) {
     collectionEntry,
     collectionEntryDraft,
     media,
+    mediaSettings,
     user,
     apiKey,
     login,

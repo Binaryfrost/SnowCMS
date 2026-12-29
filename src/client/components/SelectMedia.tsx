@@ -1,10 +1,12 @@
 import { useEffect, useReducer, useState } from 'react';
 import { Box, Button } from '@mantine/core';
-import { useDisclosure, useSetState } from '@mantine/hooks';
+import { useDisclosure } from '@mantine/hooks';
 import { IconUpload } from '@tabler/icons-react';
 import { notifications } from '@mantine/notifications';
+import type MediaConfigDTO from '@binaryfrost/snowcms-client/dto/media/MediaConfigDTO';
+import type MediaFilterDTO from '@binaryfrost/snowcms-client/dto/media/MediaFilterDTO';
 import MediaGallery, { type MediaGalleryProps } from './MediaGallery';
-import { getMediaConfig } from '../pages/media/Media';
+import { getMediaConfig, getMediaSettings } from '../pages/media/Media';
 import MediaUploadForm from './forms/MediaUploadForm';
 import SearchInput from './SearchInput';
 import { useIsMobile } from '../util/mobile';
@@ -19,13 +21,21 @@ export default function SelectMedia({ websiteId, mimeTypes, select }: SelectMedi
   */
   const [key, forceUpdate] = useReducer((x) => x + 1, 0);
   const [search, setSearch] = useState('');
-  const [config, setConfig] = useSetState(null);
+  const [config, setConfig] = useState<MediaConfigDTO>(null);
+  const [mediaFilter, setMediaFilter] = useState<MediaFilterDTO>(null);
   const [opened, { open, close }] = useDisclosure(false);
   const [mediaDisabled, setMediaDisabled] = useState(false);
   const isMobile = useIsMobile();
 
   useEffect(() => {
+    let cancelled = false;
+    setConfig(null);
+    setMediaDisabled(false);
+    setMediaFilter(null);
+
     getMediaConfig(websiteId).then((m) => {
+      if (cancelled) return;
+
       if (!m) {
         setMediaDisabled(true);
         return;
@@ -33,7 +43,17 @@ export default function SelectMedia({ websiteId, mimeTypes, select }: SelectMedi
 
       setConfig(m);
     });
-  }, []);
+
+    getMediaSettings(websiteId).then((settings) => {
+      if (!cancelled && settings) {
+        setMediaFilter(settings.mediaFilter);
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [websiteId]);
 
   return (
     <Box>
@@ -60,7 +80,7 @@ export default function SelectMedia({ websiteId, mimeTypes, select }: SelectMedi
 
       {config && (
         <MediaUploadForm websiteId={websiteId} config={config}
-          opened={opened} mimeTypes={mimeTypes} close={() => {
+          opened={opened} mimeTypes={mimeTypes} mediaFilter={mediaFilter} close={() => {
             close();
             forceUpdate();
           }} />

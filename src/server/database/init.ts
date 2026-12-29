@@ -118,6 +118,16 @@ export default async function init(knex: Knex) {
     });
   }
 
+  if (!await knex.schema.hasTable('media_settings')) {
+    console.log('Creating media_settings table');
+    await knex.schema.createTable('media_settings', (table) => {
+      table.string('websiteId').primary();
+      table.json('mediaFilter').nullable();
+
+      table.foreign('websiteId').references('websites.id');
+    });
+  }
+
   if (!await knex.schema.hasTable('users')) {
     console.log('Creating users table');
     await knex.schema.createTable('users', (table) => {

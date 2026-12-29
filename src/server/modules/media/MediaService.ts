@@ -13,6 +13,7 @@ import PaginatedQuery, { PaginatedQueryOpts } from '../../database/PaginatedQuer
 import Service from '../Service';
 import MediaModel from './MediaModel';
 import MediaRepository from './MediaRepository';
+import type MediaSettingsService from './MediaSettingsService';
 import EncryptionService from '../common/EncryptionService';
 import MediaConfigProvider from '../config/MediaConfigProvider';
 import { BLOCKED_MIME_TYPES } from '../../../common/blocked-mime-types';
@@ -43,13 +44,15 @@ export default class MediaService extends Service implements IMediaService {
   private s3: IS3Service;
   private encrypt: EncryptionService;
   private time: TimeService;
+  private mediaSettings: MediaSettingsService;
 
   constructor(
     mediaRepo: MediaRepository,
     config: MediaConfigProvider,
     s3: IS3Service,
     encrypt: EncryptionService,
-    time: TimeService
+    time: TimeService,
+    mediaSettings: MediaSettingsService
   ) {
     super();
     this.mediaRepo = mediaRepo;
@@ -57,6 +60,7 @@ export default class MediaService extends Service implements IMediaService {
     this.s3 = s3;
     this.encrypt = encrypt;
     this.time = time;
+    this.mediaSettings = mediaSettings;
   }
 
   isEnabled(): boolean {
@@ -176,6 +180,10 @@ export default class MediaService extends Service implements IMediaService {
     }
 
     if (BLOCKED_MIME_TYPES.includes(upload.type)) {
+      throw new BadRequestError(`File type ${upload.type} is not allowed`);
+    }
+
+    if (!(await this.mediaSettings.isMimeTypeAllowed(websiteId, upload.type))) {
       throw new BadRequestError(`File type ${upload.type} is not allowed`);
     }
 

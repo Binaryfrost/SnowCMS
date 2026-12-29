@@ -7,10 +7,15 @@ import UploadMediaDTO from '@binaryfrost/snowcms-client/dto/media/UploadMediaDTO
 import ConfirmMediaUploadDTO from '@binaryfrost/snowcms-client/dto/media/ConfirmMediaUploadDTO';
 import ConfirmMediaUploadResponseDTO from '@binaryfrost/snowcms-client/dto/media/ConfirmMediaUploadResponseDTO';
 import type MediaConfigDTO from '@binaryfrost/snowcms-client/dto/media/MediaConfigDTO';
+import type MediaFilterDTO from '@binaryfrost/snowcms-client/dto/media/MediaFilterDTO';
 import { bytesToReadableUnits, generateThumbnail } from '../../util/media';
 import { postDTO, s3Upload } from '../../util/api';
 import { handleFormResponseNotification } from '../../util/form';
-import { BLOCKED_MIME_TYPES } from '../../../common/blocked-mime-types';
+import {
+  isMimeTypeAllowedByMediaFilter,
+  isMimeTypeBlocked,
+  mimeTypeMatch
+} from '../../../common/util';
 import MediaStorageUsage from '../MediaStorageUsage';
 
 export interface MediaUploadFormProps {
@@ -18,6 +23,7 @@ export interface MediaUploadFormProps {
   config: MediaConfigDTO
   opened: boolean
   mimeTypes?: string[]
+  mediaFilter?: MediaFilterDTO | null
   close: () => void
 }
 
@@ -46,13 +52,35 @@ function calculateUploadProgress(
 }
 
 export default function MediaUploadForm({
-  websiteId, config, opened, mimeTypes, close
+  websiteId, config, opened, mimeTypes, mediaFilter, close
 }: MediaUploadFormProps) {
   const [usedStorage, setUsedStorage] = useState(config.usedStorage);
   const [error, setError] = useState(null);
   const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState<UploadMetadata>(null);
   const uploadBytes = useRef<UploadMetadata>(null);
+
+  const hasMimeTypeSettings = !!mimeTypes && mimeTypes.length > 0;
+  let accept: string[] | undefined;
+  if (hasMimeTypeSettings) {
+    accept = mimeTypes;
+  } else if (mediaFilter?.type === 'allow' && mediaFilter.mimeTypes.length > 0) {
+    accept = mediaFilter.mimeTypes;
+  }
+
+  /*
+   * Browsers only accept some wildcard mime types. This causes UX issues if other mime
+   * types (e.g. `application/*` are used). Since the accept filter is purely client-side
+   * UX instead of validation (which is performed on drop and on server), we unset the
+   * accept filter to allow the file selector dialog to show all files.
+   */
+  const BROWSER_ALLOWED_WILDCARDS = ['image/*', 'audio/*', 'video/*'];
+  if (accept) {
+    const acceptHasUnallowedWildcard = accept.some((mime) => (
+      mime.endsWith('/*') && !BROWSER_ALLOWED_WILDCARDS.includes(mime)
+    ));
+    if (acceptHasUnallowedWildcard) accept = undefined;
+  }
 
   return (
     <Modal opened={opened} title="Upload Media" zIndex={300}
@@ -65,7 +93,7 @@ export default function MediaUploadForm({
         }} />
         {error && <Text c="red">{error}</Text>}
         <Dropzone
-          multiple={false} loading={uploading} accept={mimeTypes}
+          multiple={false} loading={uploading} accept={accept}
           onDrop={async (files) => {
             try {
               const file = files[0];
@@ -75,7 +103,11 @@ export default function MediaUploadForm({
                 throw new Error('Unable to upload file without exceeding allocated storage');
               }
 
-              if (BLOCKED_MIME_TYPES.includes(fileType)) {
+              const mimeTypeAllowed = hasMimeTypeSettings ?
+                !isMimeTypeBlocked(fileType) &&
+                  mimeTypes.some((type) => mimeTypeMatch(fileType, type)) :
+                isMimeTypeAllowedByMediaFilter(fileType, mediaFilter);
+              if (!mimeTypeAllowed) {
                 throw new Error(`File type ${fileType} is not allowed`);
               }
 
@@ -138,26 +170,23 @@ export default function MediaUploadForm({
                 throw new Error('Failed to upload file');
               }
 
-              const confirmData = {
-                id: resp.body.id,
-                data: {
-                  image: {
-                    name: resp.body.image.origFileName,
-                    s3Name: resp.body.image.name,
-                    size: file.size,
-                    type: fileType
-                  },
-                  thumbnail: thumbnail && resp.body.thumbnail && {
-                    s3Name: resp.body.thumbnail.name
-                  }
-                },
-                hmac: resp.body.hmac
-              };
               const confirmResp = await postDTO(
                 `/api/websites/${websiteId}/media/upload/confirm`,
                 ConfirmMediaUploadResponseDTO,
                 () => new ConfirmMediaUploadDTO(
-                  confirmData.id, confirmData.data, confirmData.hmac
+                  resp.body.id,
+                  {
+                    image: {
+                      name: resp.body.image.origFileName,
+                      s3Name: resp.body.image.name,
+                      size: file.size,
+                      type: fileType
+                    },
+                    thumbnail: thumbnail && resp.body.thumbnail ? {
+                      s3Name: resp.body.thumbnail.name
+                    } : undefined
+                  },
+                  resp.body.hmac
                 )
               );
 

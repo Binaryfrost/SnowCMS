@@ -48,7 +48,9 @@ export { default as LogoutResponseDTO } from './login/LogoutResponseDTO.js';
 export { default as MediaConfigDTO } from './media/MediaConfigDTO.js';
 export { default as MediaCreateDTO } from './media/MediaCreateDTO.js';
 export { default as MediaDTO } from './media/MediaDTO.js';
+export { default as MediaFilterDTO } from './media/MediaFilterDTO.js';
 export { default as MediaListDTO } from './media/MediaListDTO.js';
+export { default as MediaSettingsDTO } from './media/MediaSettingsDTO.js';
 export { default as MediaWithUrlsDTO } from './media/MediaWithUrlsDTO.js';
 export { default as PaginatedDTO } from './PaginatedDTO.js';
 export { default as PasswordResetRequestDTO } from './login/PasswordResetRequestDTO.js';
@@ -69,6 +71,8 @@ export { default as UpdateCollectionEntryDraftResponseDTO } from './collection/e
 export { default as UpdateCollectionEntryResponseDTO } from './collection/entry/UpdateCollectionEntryResponseDTO.js';
 export { default as UpdateCollectionInputResponseDTO } from './collection/input/UpdateCollectionInputResponseDTO.js';
 export { default as UpdateCollectionResponseDTO } from './collection/UpdateCollectionResponseDTO.js';
+export { default as UpdateMediaSettingsDTO } from './media/UpdateMediaSettingsDTO.js';
+export { default as UpdateMediaSettingsResponseDTO } from './media/UpdateMediaSettingsResponseDTO.js';
 export { default as UpdateUserDTO } from './user/UpdateUserDTO.js';
 export { default as UpdateUserResponseDTO } from './user/UpdateUserResponseDTO.js';
 export { default as UpdateWebsiteResponseDTO } from './website/UpdateWebsiteResponseDTO.js';

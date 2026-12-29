@@ -10,6 +10,7 @@ import DatabaseTransactionService from '../common/DatabaseTransactionService';
 import EncryptionService from '../common/EncryptionService';
 import type { IMediaService } from '../media/MediaService';
 import MediaRepository from '../media/MediaRepository';
+import MediaSettingsRepository from '../media/MediaSettingsRepository';
 import ApiKeyRepository from '../user/api-key/ApiKeyRepository';
 import UserCacheService from '../user/UserCacheService';
 import UserRepository from '../user/UserRepository';
@@ -27,12 +28,13 @@ export default class WebsiteService extends Service {
   private transactionService: DatabaseTransactionService;
   private userCacheService: UserCacheService;
   private encryption: EncryptionService;
+  private mediaSettingsRepo: MediaSettingsRepository;
 
   /*
-   * The Media, User, and API Key repositories are used to delete a website's
-   * related data atomically with the website and its Collections. They are
-   * external repositories, but importing them here keeps the cascade in one
-   * database transaction.
+   * The Media, Media Settings, User, and API Key repositories are used to
+   * delete a website's related data atomically with the website and its
+   * Collections. They are external repositories, but importing them here keeps
+   * the cascade in one database transaction.
    */
   constructor(
     websiteRepo: WebsiteRepository,
@@ -43,7 +45,8 @@ export default class WebsiteService extends Service {
     apiKeyRepo: ApiKeyRepository,
     transactionService: DatabaseTransactionService,
     userCacheService: UserCacheService,
-    encryption: EncryptionService
+    encryption: EncryptionService,
+    mediaSettingsRepo: MediaSettingsRepository
   ) {
     super();
     this.websiteRepo = websiteRepo;
@@ -55,6 +58,7 @@ export default class WebsiteService extends Service {
     this.transactionService = transactionService;
     this.userCacheService = userCacheService;
     this.encryption = encryption;
+    this.mediaSettingsRepo = mediaSettingsRepo;
   }
 
   async getWebsite(id: string): Promise<WebsiteDTO | null> {
@@ -187,6 +191,7 @@ export default class WebsiteService extends Service {
       affectedUserIds = await this.userRepo.withTransaction(trx).getUserIdsForWebsite(id);
 
       await this.mediaRepo.withTransaction(trx).deleteAllMediaForWebsite(id);
+      await this.mediaSettingsRepo.withTransaction(trx).deleteMediaSettingsForWebsite(id);
       await this.userRepo.withTransaction(trx).removeWebsiteAccess(id);
       await this.apiKeyRepo.withTransaction(trx).removeWebsiteAccess(id);
       await this.websiteRepo.withTransaction(trx).delete(id);

@@ -22,6 +22,10 @@ function setup() {
     deleteAllMediaFilesForWebsite: vi.fn().mockResolvedValue(undefined)
   };
   const mediaRepo = { deleteAllMediaForWebsite: vi.fn(), withTransaction: vi.fn() };
+  const mediaSettingsRepo = {
+    deleteMediaSettingsForWebsite: vi.fn(),
+    withTransaction: vi.fn()
+  };
   const userRepo = {
     getUserIdsForWebsite: vi.fn(), removeWebsiteAccess: vi.fn(), withTransaction: vi.fn()
   };
@@ -31,6 +35,7 @@ function setup() {
   const encryption = new EncryptionService(mockConfig());
   websiteRepo.withTransaction.mockReturnValue(websiteRepo);
   mediaRepo.withTransaction.mockReturnValue(mediaRepo);
+  mediaSettingsRepo.withTransaction.mockReturnValue(mediaSettingsRepo);
   userRepo.withTransaction.mockReturnValue(userRepo);
   apiKeyRepo.withTransaction.mockReturnValue(apiKeyRepo);
   const service = new WebsiteService(
@@ -42,7 +47,8 @@ function setup() {
     apiKeyRepo as any,
     transaction as any,
     userCache as any,
-    encryption
+    encryption,
+    mediaSettingsRepo as any
   );
   return {
     encryption,
@@ -51,6 +57,7 @@ function setup() {
     collectionService,
     mediaService,
     mediaRepo,
+    mediaSettingsRepo,
     userRepo,
     apiKeyRepo,
     transaction,
@@ -160,7 +167,7 @@ describe('WebsiteService', () => {
   it('cascades deletion in a transaction, invalidates cache, and applies hooks after commit', async () => {
     const {
       service, websiteRepo, collectionService, mediaService, mediaRepo,
-      userRepo, apiKeyRepo, transaction, userCache
+      mediaSettingsRepo, userRepo, apiKeyRepo, transaction, userCache
     } = setup();
     const events: string[] = [];
     websiteRepo.getWebsite.mockResolvedValue(websiteModel());
@@ -189,6 +196,7 @@ describe('WebsiteService', () => {
     expect(events).toEqual(['deleteCollectionTx', 'committed', 'afterCollection', 'afterWebsite']);
     expect(collectionService.deleteInTransaction).toHaveBeenCalledWith('trx', 'c1', 'w1');
     expect(mediaRepo.deleteAllMediaForWebsite).toHaveBeenCalledWith('w1');
+    expect(mediaSettingsRepo.deleteMediaSettingsForWebsite).toHaveBeenCalledWith('w1');
     expect(userRepo.removeWebsiteAccess).toHaveBeenCalledWith('w1');
     expect(apiKeyRepo.removeWebsiteAccess).toHaveBeenCalledWith('w1');
     expect(websiteRepo.delete).toHaveBeenCalledWith('w1');
