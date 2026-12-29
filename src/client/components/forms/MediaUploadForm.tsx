@@ -68,6 +68,20 @@ export default function MediaUploadForm({
     accept = mediaFilter.mimeTypes;
   }
 
+  /*
+   * Browsers only accept some wildcard mime types. This causes UX issues if other mime
+   * types (e.g. `application/*` are used). Since the accept filter is purely client-side
+   * UX instead of validation (which is performed on drop and on server), we unset the
+   * accept filter to allow the file selector dialog to show all files.
+   */
+  const BROWSER_ALLOWED_WILDCARDS = ['image/*', 'audio/*', 'video/*'];
+  if (accept) {
+    const acceptHasUnallowedWildcard = accept.some((mime) => (
+      mime.endsWith('/*') && !BROWSER_ALLOWED_WILDCARDS.includes(mime)
+    ));
+    if (acceptHasUnallowedWildcard) accept = undefined;
+  }
+
   return (
     <Modal opened={opened} title="Upload Media" zIndex={300}
       closeOnClickOutside={!uploading} closeOnEscape={!uploading} withCloseButton={!uploading}
