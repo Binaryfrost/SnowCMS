@@ -156,26 +156,23 @@ export default function MediaUploadForm({
                 throw new Error('Failed to upload file');
               }
 
-              const confirmData = {
-                id: resp.body.id,
-                data: {
-                  image: {
-                    name: resp.body.image.origFileName,
-                    s3Name: resp.body.image.name,
-                    size: file.size,
-                    type: fileType
-                  },
-                  thumbnail: thumbnail && resp.body.thumbnail && {
-                    s3Name: resp.body.thumbnail.name
-                  }
-                },
-                hmac: resp.body.hmac
-              };
               const confirmResp = await postDTO(
                 `/api/websites/${websiteId}/media/upload/confirm`,
                 ConfirmMediaUploadResponseDTO,
                 () => new ConfirmMediaUploadDTO(
-                  confirmData.id, confirmData.data, confirmData.hmac
+                  resp.body.id,
+                  {
+                    image: {
+                      name: resp.body.image.origFileName,
+                      s3Name: resp.body.image.name,
+                      size: file.size,
+                      type: fileType
+                    },
+                    thumbnail: thumbnail && resp.body.thumbnail ? {
+                      s3Name: resp.body.thumbnail.name
+                    } : undefined
+                  },
+                  resp.body.hmac
                 )
               );
 
