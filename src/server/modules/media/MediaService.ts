@@ -298,16 +298,17 @@ export default class MediaService extends Service implements IMediaService {
   }
 
   async deleteMedia(websiteId: string, id: string): Promise<void> {
-    const dto = await this.transactionService.run(
-      (trx) => this.deleteMediaInTransaction(trx, websiteId, id)
+    const dto = await this.prepareDelete(websiteId, id);
+    const deleted = await this.transactionService.run(
+      (trx) => this.deleteMediaInTransaction(trx, websiteId, id, dto)
     );
 
     const toDelete = [
-      this.generateMediaUrlPath(websiteId, dto.fileName),
-      dto.thumbName && this.generateMediaUrlPath(websiteId, dto.thumbName)
+      this.generateMediaUrlPath(websiteId, deleted.fileName),
+      deleted.thumbName && this.generateMediaUrlPath(websiteId, deleted.thumbName)
     ].filter(Boolean);
 
-    await this.callHook('afterMediaDeleteHook', { media: dto });
+    await this.callHook('afterMediaDeleteHook', { media: deleted });
 
     try {
       await Promise.all(
@@ -318,12 +319,12 @@ export default class MediaService extends Service implements IMediaService {
     }
   }
 
-  async deleteMediaInTransaction(
-    trx: Knex.Transaction,
+  private async prepareDelete(
     websiteId: string,
-    id: string
+    id: string,
+    trx?: Knex.Transaction
   ): Promise<MediaDTO> {
-    const mediaRepo = this.mediaRepo.withTransaction(trx);
+    const mediaRepo = trx ? this.mediaRepo.withTransaction(trx) : this.mediaRepo;
     const media = await mediaRepo.getMediaForWebsite(id, websiteId);
     if (!media) {
       throw new NotFoundError('Media not found');
@@ -331,6 +332,23 @@ export default class MediaService extends Service implements IMediaService {
 
     const dto = this.adaptMedium(media);
     await this.callHook('beforeMediaDeleteHook', { media: dto });
+    return dto;
+  }
+
+  async deleteMediaInTransaction(
+    trx: Knex.Transaction,
+    websiteId: string,
+    id: string,
+    prepared?: MediaDTO
+  ): Promise<MediaDTO> {
+    const dto = prepared ?? await this.prepareDelete(websiteId, id, trx);
+    const mediaRepo = this.mediaRepo.withTransaction(trx);
+    if (prepared) {
+      const existing = await mediaRepo.getMediaForWebsite(id, websiteId);
+      if (!existing) {
+        throw new NotFoundError('Media not found');
+      }
+    }
     await mediaRepo.deleteMedia(id, websiteId);
     return dto;
   }

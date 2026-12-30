@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import CreateUpdateWebsiteDTO from '@binaryfrost/snowcms-client/dto/website/CreateUpdateWebsiteDTO';
 import WebsiteService from '../../../../src/server/modules/website/WebsiteService';
 import EncryptionService from '../../../../src/server/modules/common/EncryptionService';
+import NotFoundError from '../../../../src/common/errors/base/NotFoundError';
 import { HookRegistry } from '../../../../src/server/plugins/hooks';
 import { collectionDto, userDto, websiteModel } from '../../helpers/builders';
 import { mockConfig, paged } from '../../helpers/mocks';
@@ -239,6 +240,33 @@ describe('WebsiteService', () => {
     expect(warn).toHaveBeenCalledWith(expect.stringContaining(
       'Failed to delete media files for website w1: Error: s3 down'
     ));
+  });
+
+
+  it('runs before-delete hooks before the transaction and skips removed collections', async () => {
+    const { service, websiteRepo, collectionService, transaction } = setup();
+    const events: string[] = [];
+    websiteRepo.getWebsite.mockResolvedValue(websiteModel());
+    websiteRepo.withTransaction.mockReturnValue(websiteRepo);
+    collectionService.getAllCollectionsInTransaction.mockResolvedValue({
+      _metadata: { pages: 1 },
+      collections: [{ id: 'c1' }, { id: 'c2' }]
+    });
+    collectionService.deleteInTransaction.mockImplementation(async (_trx: any, id: string) => {
+      if (id === 'c1') throw new NotFoundError('Collection not found');
+      events.push('deleteCollection');
+      return collectionDto(id, 'w1');
+    });
+    transaction.run.mockImplementation(async (cb: any) => {
+      events.push('transaction');
+      return cb('trx');
+    });
+    HookRegistry.set('beforeWebsiteDeleteHook', [() => { events.push('before'); }]);
+
+    await service.delete('w1');
+
+    expect(events.indexOf('before')).toBeLessThan(events.indexOf('transaction'));
+    expect(events).toContain('deleteCollection');
   });
 
   it('rejects deleting a missing website', async () => {

@@ -244,16 +244,16 @@ export default class CollectionInputService extends Service {
   }
 
   async delete(inputId: string, collectionId: string, websiteId: string): Promise<void> {
-    const collection = await this.collectionService.getCollection(collectionId);
-    if (!collection || collection.websiteId !== websiteId) {
-      throw new NotFoundError('Collection not found');
-    }
-
-    const dto = await this.transactionService.run(
-      (trx) => this.deleteInTransaction(trx, inputId, collectionId, websiteId)
+    const { collection, dto } = await this.prepareDelete(
+      inputId,
+      collectionId,
+      websiteId
+    );
+    const deleted = await this.transactionService.run(
+      (trx) => this.deleteInTransaction(trx, inputId, collectionId, websiteId, dto)
     );
 
-    await this.callHook('afterCollectionInputDeleteHook', { collectionInput: dto });
+    await this.callHook('afterCollectionInputDeleteHook', { collectionInput: deleted });
 
     const website = await this.websiteService.getWebsite(websiteId);
     if (website) {
@@ -267,20 +267,24 @@ export default class CollectionInputService extends Service {
     }
   }
 
-  async deleteInTransaction(
-    trx: Knex.Transaction,
+  private async prepareDelete(
     inputId: string,
     collectionId: string,
-    websiteId: string
-  ): Promise<CollectionInputDTO> {
+    websiteId: string,
+    trx?: Knex.Transaction
+  ): Promise<{ collection: CollectionDTO, dto: CollectionInputDTO }> {
     // The Collection must be loaded for hook payloads. Child rows have no
     // websiteId column, so the Collection verifies the subtree.
-    const collection = await this.collectionService.getCollectionInTransaction(trx, collectionId);
+    const collection = trx ?
+      await this.collectionService.getCollectionInTransaction(trx, collectionId) :
+      await this.collectionService.getCollection(collectionId);
     if (!collection || collection.websiteId !== websiteId) {
       throw new NotFoundError('Collection not found');
     }
 
-    const collectionInputRepo = this.collectionInputRepo.withTransaction(trx);
+    const collectionInputRepo = trx ?
+      this.collectionInputRepo.withTransaction(trx) :
+      this.collectionInputRepo;
     const input = await collectionInputRepo.getCollectionInputForCollection(
       inputId, collectionId
     );
@@ -290,8 +294,25 @@ export default class CollectionInputService extends Service {
     const dto = this.adaptInput(input);
 
     await this.callHook('beforeCollectionInputDeleteHook', { collectionInput: dto });
+    return { collection, dto };
+  }
+
+  async deleteInTransaction(
+    trx: Knex.Transaction,
+    inputId: string,
+    collectionId: string,
+    websiteId: string,
+    prepared?: CollectionInputDTO
+  ): Promise<CollectionInputDTO> {
+    const dto = prepared ?? (await this.prepareDelete(
+      inputId,
+      collectionId,
+      websiteId,
+      trx
+    )).dto;
+
     await this.collectionService.removeInputReferencesInTransaction(trx, inputId);
-    await collectionInputRepo.delete(inputId, collectionId);
+    await this.collectionInputRepo.withTransaction(trx).delete(inputId, collectionId);
     return dto;
   }
 }

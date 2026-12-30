@@ -149,8 +149,9 @@ export default class WebsiteService extends Service {
   }
 
   async delete(id: string): Promise<void> {
+    const dto = await this.prepareDelete(id);
     const result = await this.transactionService.run(
-      (trx) => this.deleteInTransaction(trx, id)
+      (trx) => this.deleteInTransaction(trx, id, dto)
     );
 
     await Promise.all(
@@ -175,11 +176,11 @@ export default class WebsiteService extends Service {
     }
   }
 
-  async deleteInTransaction(
-    trx: Knex.Transaction,
-    id: string
-  ): Promise<DeletedWebsiteResult> {
-    const websiteRepo = this.websiteRepo.withTransaction(trx);
+  private async prepareDelete(
+    id: string,
+    trx?: Knex.Transaction
+  ): Promise<WebsiteDTO> {
+    const websiteRepo = trx ? this.websiteRepo.withTransaction(trx) : this.websiteRepo;
     const website = await websiteRepo.getWebsite(id);
     if (!website) {
       throw new NotFoundError('Website not found');
@@ -191,6 +192,24 @@ export default class WebsiteService extends Service {
       await this.decryptHook(website.getHook())
     );
     await this.callHook('beforeWebsiteDeleteHook', { website: dto });
+    return dto;
+  }
+
+  async deleteInTransaction(
+    trx: Knex.Transaction,
+    id: string,
+    prepared?: WebsiteDTO
+  ): Promise<DeletedWebsiteResult> {
+    const websiteRepo = this.websiteRepo.withTransaction(trx);
+    let dto = prepared;
+    if (dto) {
+      const website = await websiteRepo.getWebsite(id);
+      if (!website) {
+        throw new NotFoundError('Website not found');
+      }
+    } else {
+      dto = await this.prepareDelete(id, trx);
+    }
 
     const collectionIds: string[] = [];
     let page = 1;
@@ -208,9 +227,17 @@ export default class WebsiteService extends Service {
 
     const deletedCollections: CollectionDTO[] = [];
     for (const collectionId of collectionIds) {
-      // eslint-disable-next-line no-await-in-loop
-      const collection = await this.collectionService.deleteInTransaction(trx, collectionId, id);
-      deletedCollections.push(collection);
+      try {
+        // eslint-disable-next-line no-await-in-loop
+        const collection = await this.collectionService.deleteInTransaction(
+          trx,
+          collectionId,
+          id
+        );
+        deletedCollections.push(collection);
+      } catch (e) {
+        if (!(e instanceof NotFoundError)) throw e;
+      }
     }
 
     const affectedUserIds = await this.userService

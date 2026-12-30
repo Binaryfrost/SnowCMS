@@ -444,11 +444,12 @@ export default class CollectionEntryService extends Service {
   }
 
   async delete(entryId: string, collectionId: string, websiteId: string): Promise<void> {
-    const payload = await this.transactionService.run(
-      (trx) => this.deleteInTransaction(trx, entryId, collectionId, websiteId)
+    const payload = await this.prepareDelete(entryId, collectionId, websiteId);
+    const deleted = await this.transactionService.run(
+      (trx) => this.deleteInTransaction(trx, entryId, collectionId, websiteId, payload)
     );
 
-    await this.callHook('afterCollectionEntryDeleteHook', { collectionEntry: payload });
+    await this.callHook('afterCollectionEntryDeleteHook', { collectionEntry: deleted });
 
     await this.callHttpHookForEntry(
       websiteId,
@@ -459,20 +460,24 @@ export default class CollectionEntryService extends Service {
     );
   }
 
-  async deleteInTransaction(
-    trx: Knex.Transaction,
+  private async prepareDelete(
     entryId: string,
     collectionId: string,
-    websiteId: string
+    websiteId: string,
+    trx?: Knex.Transaction
   ): Promise<CollectionEntryWithDataDTO> {
     // The Collection must be loaded for hook payloads. Child rows have no
     // websiteId column, so the Collection verifies the subtree.
-    const collection = await this.collectionService.getCollectionInTransaction(trx, collectionId);
+    const collection = trx ?
+      await this.collectionService.getCollectionInTransaction(trx, collectionId) :
+      await this.collectionService.getCollection(collectionId);
     if (!collection || collection.websiteId !== websiteId) {
       throw new NotFoundError('Collection not found');
     }
 
-    const collectionEntryRepo = this.collectionEntryRepo.withTransaction(trx);
+    const collectionEntryRepo = trx ?
+      this.collectionEntryRepo.withTransaction(trx) :
+      this.collectionEntryRepo;
     const existing = await collectionEntryRepo.getEntryForCollection(entryId, collectionId);
     if (!existing) {
       throw new NotFoundError('Collection Entry not found');
@@ -482,9 +487,26 @@ export default class CollectionEntryService extends Service {
     const payload = this.adaptWithData(existing, inputs);
 
     await this.callHook('beforeCollectionEntryDeleteHook', { collectionEntry: payload });
+    return payload;
+  }
 
-    const collectionEntryDraftRepo = this.collectionEntryDraftRepo.withTransaction(trx);
-    await collectionEntryDraftRepo.deleteByEntryId(entryId);
+  async deleteInTransaction(
+    trx: Knex.Transaction,
+    entryId: string,
+    collectionId: string,
+    websiteId: string,
+    prepared?: CollectionEntryWithDataDTO
+  ): Promise<CollectionEntryWithDataDTO> {
+    const payload = prepared ?? await this.prepareDelete(entryId, collectionId, websiteId, trx);
+    const collectionEntryRepo = this.collectionEntryRepo.withTransaction(trx);
+    if (prepared) {
+      const existing = await collectionEntryRepo.getEntryForCollection(entryId, collectionId);
+      if (!existing) {
+        throw new NotFoundError('Collection Entry not found');
+      }
+    }
+
+    await this.collectionEntryDraftRepo.withTransaction(trx).deleteByEntryId(entryId);
     await collectionEntryRepo.delete(entryId, collectionId);
     return payload;
   }

@@ -220,26 +220,29 @@ export default class CollectionEntryDraftService extends Service {
   }
 
   async delete(draftId: string, collectionId: string, websiteId: string): Promise<void> {
-    const dto = await this.transactionService.run(
-      (trx) => this.deleteInTransaction(trx, draftId, collectionId, websiteId)
+    const dto = await this.prepareDelete(draftId, collectionId, websiteId);
+    const deleted = await this.transactionService.run(
+      (trx) => this.deleteInTransaction(trx, draftId, collectionId, websiteId, dto)
     );
-    await this.callHook('afterCollectionEntryDraftDeleteHook', { collectionEntryDraft: dto });
+    await this.callHook('afterCollectionEntryDraftDeleteHook', { collectionEntryDraft: deleted });
   }
 
-  async deleteInTransaction(
-    trx: Knex.Transaction,
+  private async prepareDelete(
     draftId: string,
     collectionId: string,
-    websiteId: string
+    websiteId: string,
+    trx?: Knex.Transaction
   ): Promise<CollectionEntryDraftDTO> {
     // The Collection must be loaded for hook payloads. Child rows have no
     // websiteId column, so the Collection verifies the subtree.
-    const collection = await this.collectionService.getCollectionInTransaction(trx, collectionId);
+    const collection = trx ?
+      await this.collectionService.getCollectionInTransaction(trx, collectionId) :
+      await this.collectionService.getCollection(collectionId);
     if (!collection || collection.websiteId !== websiteId) {
       throw new NotFoundError('Collection not found');
     }
 
-    const draftRepo = this.draftRepo.withTransaction(trx);
+    const draftRepo = trx ? this.draftRepo.withTransaction(trx) : this.draftRepo;
     const draft = await draftRepo.getDraftForCollection(draftId, collectionId);
     if (!draft) {
       throw new NotFoundError('Draft not found');
@@ -247,6 +250,25 @@ export default class CollectionEntryDraftService extends Service {
 
     const dto = this.adaptToDTO(draft);
     await this.callHook('beforeCollectionEntryDraftDeleteHook', { collectionEntryDraft: dto });
+    return dto;
+  }
+
+  async deleteInTransaction(
+    trx: Knex.Transaction,
+    draftId: string,
+    collectionId: string,
+    websiteId: string,
+    prepared?: CollectionEntryDraftDTO
+  ): Promise<CollectionEntryDraftDTO> {
+    const dto = prepared ?? await this.prepareDelete(draftId, collectionId, websiteId, trx);
+    const draftRepo = this.draftRepo.withTransaction(trx);
+    if (prepared) {
+      const existing = await draftRepo.getDraftForCollection(draftId, collectionId);
+      if (!existing) {
+        throw new NotFoundError('Draft not found');
+      }
+    }
+
     await draftRepo.delete(draftId, collectionId);
     return dto;
   }
