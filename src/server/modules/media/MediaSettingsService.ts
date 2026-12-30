@@ -40,6 +40,10 @@ export default class MediaSettingsService extends Service {
     return isMimeTypeAllowedByMediaFilter(mimeType, settings?.getMediaFilter());
   }
 
+  async deleteMediaSettingsForWebsite(websiteId: string): Promise<void> {
+    await this.mediaSettingsRepo.deleteMediaSettingsForWebsite(websiteId);
+  }
+
   async deleteMediaSettingsForWebsiteInTransaction(
     trx: Knex.Transaction,
     websiteId: string
