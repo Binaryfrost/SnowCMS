@@ -8,6 +8,7 @@ import { collectionDto, inputModel, websiteDto } from '../../helpers/builders';
 function setup() {
   const collectionService = {
     getCollection: vi.fn().mockResolvedValue(collectionDto()),
+    getCollectionInTransaction: vi.fn().mockResolvedValue(collectionDto()),
     removeInputReferencesInTransaction: vi.fn().mockResolvedValue(undefined)
   };
   const inputRepo = {

@@ -24,7 +24,10 @@ function listDto(items = [inputDto()]) {
 }
 
 function setup() {
-  const collectionService = { getCollection: vi.fn().mockResolvedValue(collectionDto()) };
+  const collectionService = {
+    getCollection: vi.fn().mockResolvedValue(collectionDto()),
+    getCollectionInTransaction: vi.fn().mockResolvedValue(collectionDto())
+  };
   const inputService = { getAllCollectionInputs: vi.fn().mockResolvedValue(listDto()) };
   const websiteService = { getWebsite: vi.fn().mockResolvedValue(websiteDto()) };
   const entryRepo = {

@@ -6,9 +6,17 @@ import MediaWithUrlsDTO from '@binaryfrost/snowcms-client/dto/media/MediaWithUrl
 import UploadMediaResponseDTO from '@binaryfrost/snowcms-client/dto/media/UploadMediaResponseDTO';
 import NotImplementedError from '../../../common/errors/base/NotImplementedError';
 import Service from '../Service';
+import MediaRepository from './MediaRepository';
 import type { IMediaService } from './MediaService';
 
 export default class DisabledMediaService extends Service implements IMediaService {
+  private mediaRepo: MediaRepository;
+
+  constructor(mediaRepo: MediaRepository) {
+    super();
+    this.mediaRepo = mediaRepo;
+  }
+
   isEnabled(): boolean {
     return false;
   }
@@ -42,10 +50,10 @@ export default class DisabledMediaService extends Service implements IMediaServi
   }
 
   async deleteAllMediaForWebsiteInTransaction(
-    _trx: Knex.Transaction,
-    _websiteId: string
+    trx: Knex.Transaction,
+    websiteId: string
   ): Promise<void> {
-    // No media can exist while media support is disabled.
+    await this.mediaRepo.withTransaction(trx).deleteAllMediaForWebsite(websiteId);
   }
 
   async deleteAllMediaFilesForWebsite(): Promise<void> {

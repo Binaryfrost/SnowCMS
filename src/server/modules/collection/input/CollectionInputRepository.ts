@@ -251,7 +251,16 @@ export default class CollectionInputRepository extends Repository {
    * @param collectionId Collection ID
    */
   async delete(id: string, collectionId: string): Promise<void> {
-    const input = await this.getCollectionInputForCollection(id, collectionId);
+    // Read the current order with a locking read so concurrent reorders cannot
+    // make the decrement use a stale transaction snapshot.
+    const input = await this.db<CollectionInputTable>(this.table)
+      .select('order')
+      .where({
+        id,
+        collectionId
+      })
+      .forUpdate()
+      .first();
     if (!input) {
       throw new NotFoundError('Collection Input not found');
     }
@@ -261,7 +270,7 @@ export default class CollectionInputRepository extends Repository {
       .where({
         collectionId
       })
-      .andWhere('order', '>', input.getOrder());
+      .andWhere('order', '>', input.order);
 
     await this.db('collection_entry_inputs')
       .where({

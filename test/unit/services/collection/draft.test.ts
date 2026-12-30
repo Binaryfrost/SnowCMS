@@ -18,7 +18,10 @@ function setup() {
     delete: vi.fn(),
     withTransaction: vi.fn()
   };
-  const collectionService = { getCollection: vi.fn().mockResolvedValue(collectionDto()) };
+  const collectionService = {
+    getCollection: vi.fn().mockResolvedValue(collectionDto()),
+    getCollectionInTransaction: vi.fn().mockResolvedValue(collectionDto())
+  };
   const inputService = {
     getAllCollectionInputs: vi.fn().mockResolvedValue(new CollectionInputListDTO([
       new CollectionInputDTO('i1', 'c1', 'text', 'Title', 'title', '', true, {})

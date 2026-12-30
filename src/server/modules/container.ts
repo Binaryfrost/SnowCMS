@@ -147,7 +147,7 @@ function createServices(
       mediaSettings,
       transaction
     ) :
-    new DisabledMediaService();
+    new DisabledMediaService(repositories.media);
 
   const website = new WebsiteService(
     repositories.website,

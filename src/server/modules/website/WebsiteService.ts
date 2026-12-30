@@ -197,7 +197,7 @@ export default class WebsiteService extends Service {
     let pages = 1;
     do {
       // eslint-disable-next-line no-await-in-loop
-      const result = await this.collectionService.getAllCollections(id, {
+      const result = await this.collectionService.getAllCollectionsInTransaction(trx, id, {
         limit: 100,
         page
       });

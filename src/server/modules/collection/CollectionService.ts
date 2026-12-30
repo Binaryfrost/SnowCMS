@@ -54,6 +54,25 @@ export default class CollectionService extends Service {
     return this.adaptCollection(collection);
   }
 
+  async getCollectionInTransaction(
+    trx: Knex.Transaction,
+    collectionId: string
+  ): Promise<CollectionDTO | null> {
+    const collection = await this.collectionRepo.withTransaction(trx).getCollection(collectionId);
+    if (!collection) return null;
+    return this.adaptCollection(collection);
+  }
+
+  async getAllCollectionsInTransaction(
+    trx: Knex.Transaction,
+    websiteId: string,
+    opts?: PaginatedQueryOpts
+  ): Promise<CollectionListDTO> {
+    const query = await this.collectionRepo.withTransaction(trx)
+      .getAllCollections(websiteId, opts);
+    return this.adaptCollections(opts?.page || 1, query);
+  }
+
   async getCollectionForWebsite(collectionId: string, websiteId: string): Promise<CollectionDTO> {
     const collection = await this.collectionRepo.getCollectionForWebsite(collectionId, websiteId);
     if (!collection) {

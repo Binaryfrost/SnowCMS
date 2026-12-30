@@ -234,7 +234,7 @@ export default class CollectionEntryDraftService extends Service {
   ): Promise<CollectionEntryDraftDTO> {
     // The Collection must be loaded for hook payloads. Child rows have no
     // websiteId column, so the Collection verifies the subtree.
-    const collection = await this.collectionService.getCollection(collectionId);
+    const collection = await this.collectionService.getCollectionInTransaction(trx, collectionId);
     if (!collection || collection.websiteId !== websiteId) {
       throw new NotFoundError('Collection not found');
     }

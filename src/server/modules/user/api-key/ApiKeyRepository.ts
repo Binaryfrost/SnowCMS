@@ -185,6 +185,12 @@ export default class ApiKeyRepository extends Repository {
   }
 
   async delete(id: string): Promise<void> {
+    // Repositories may be called directly outside a service transaction.
+    if (!this.db.isTransaction) {
+      await this.db.transaction((trx) => this.withTransaction(trx).delete(id));
+      return;
+    }
+
     if (!(await this.exists(id))) {
       throw new NotFoundError('API Key not found');
     }

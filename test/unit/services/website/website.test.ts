@@ -16,7 +16,11 @@ function setup() {
     delete: vi.fn(),
     withTransaction: vi.fn()
   };
-  const collectionService = { getAllCollections: vi.fn(), deleteInTransaction: vi.fn() };
+  const collectionService = {
+    getAllCollections: vi.fn(),
+    getAllCollectionsInTransaction: vi.fn(),
+    deleteInTransaction: vi.fn()
+  };
   const mediaService = {
     isEnabled: vi.fn().mockReturnValue(true),
     deleteAllMediaFilesForWebsite: vi.fn().mockResolvedValue(undefined),
@@ -168,7 +172,7 @@ describe('WebsiteService', () => {
     const events: string[] = [];
     websiteRepo.getWebsite.mockResolvedValue(websiteModel());
     websiteRepo.withTransaction.mockReturnValue(websiteRepo);
-    collectionService.getAllCollections.mockResolvedValue({
+    collectionService.getAllCollectionsInTransaction.mockResolvedValue({
       _metadata: { page: 1, pages: 1 },
       collections: [{ id: 'c1' }]
     });
@@ -204,15 +208,19 @@ describe('WebsiteService', () => {
     websiteRepo.getWebsite.mockResolvedValue(websiteModel());
     websiteRepo.withTransaction.mockReturnValue(websiteRepo);
     mediaService.isEnabled.mockReturnValue(false);
-    collectionService.getAllCollections
+    collectionService.getAllCollectionsInTransaction
       .mockResolvedValueOnce({ _metadata: { pages: 2 }, collections: [{ id: 'c1' }] })
       .mockResolvedValueOnce({ _metadata: { pages: 2 }, collections: [{ id: 'c2' }] });
     collectionService.deleteInTransaction.mockResolvedValue(collectionDto());
 
     await service.delete('w1');
 
-    expect(collectionService.getAllCollections).toHaveBeenNthCalledWith(1, 'w1', { limit: 100, page: 1 });
-    expect(collectionService.getAllCollections).toHaveBeenNthCalledWith(2, 'w1', { limit: 100, page: 2 });
+    expect(collectionService.getAllCollectionsInTransaction).toHaveBeenNthCalledWith(
+      1, 'trx', 'w1', { limit: 100, page: 1 }
+    );
+    expect(collectionService.getAllCollectionsInTransaction).toHaveBeenNthCalledWith(
+      2, 'trx', 'w1', { limit: 100, page: 2 }
+    );
     expect(collectionService.deleteInTransaction).toHaveBeenCalledTimes(2);
     expect(mediaService.deleteAllMediaFilesForWebsite).not.toHaveBeenCalled();
   });
@@ -222,7 +230,7 @@ describe('WebsiteService', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     websiteRepo.getWebsite.mockResolvedValue(websiteModel());
     websiteRepo.withTransaction.mockReturnValue(websiteRepo);
-    collectionService.getAllCollections.mockResolvedValue({
+    collectionService.getAllCollectionsInTransaction.mockResolvedValue({
       _metadata: { pages: 0 }, collections: []
     });
     mediaService.deleteAllMediaFilesForWebsite.mockRejectedValue(new Error('s3 down'));
