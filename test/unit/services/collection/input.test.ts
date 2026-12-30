@@ -7,11 +7,8 @@ import { collectionDto, inputModel, websiteDto } from '../../helpers/builders';
 
 function setup() {
   const collectionService = {
-    getCollection: vi.fn().mockResolvedValue(collectionDto())
-  };
-  const collectionRepo = {
-    withTransaction: vi.fn(),
-    removeInputReferences: vi.fn()
+    getCollection: vi.fn().mockResolvedValue(collectionDto()),
+    removeInputReferencesInTransaction: vi.fn().mockResolvedValue(undefined)
   };
   const inputRepo = {
     getAllCollectionInputs: vi.fn(),
@@ -30,8 +27,8 @@ function setup() {
     run: vi.fn(async (cb: any) => cb('trx'))
   };
   const security = { shouldBlockUrl: vi.fn() };
+  inputRepo.withTransaction.mockReturnValue(inputRepo);
   const service = new CollectionInputService(
-    collectionRepo as any,
     collectionService as any,
     inputRepo as any,
     websiteService as any,
@@ -39,7 +36,7 @@ function setup() {
     security as any
   );
   return {
-    service, collectionRepo, collectionService, inputRepo, websiteService, transaction, security
+    service, collectionService, inputRepo, websiteService, transaction, security
   };
 }
 
@@ -175,10 +172,9 @@ describe('CollectionInputService', () => {
   });
 
   it('deletes input references and inputs in one transaction and fires hooks', async () => {
-    const { service, inputRepo, collectionRepo } = setup();
+    const { service, inputRepo, collectionService } = setup();
     inputRepo.getCollectionInputForCollection.mockResolvedValue(inputModel());
     inputRepo.withTransaction.mockReturnValue(inputRepo);
-    collectionRepo.withTransaction.mockReturnValue(collectionRepo);
     const events: string[] = [];
     HookRegistry.set('beforeCollectionInputDeleteHook', [() => { events.push('before'); }]);
     HookRegistry.set('afterCollectionInputDeleteHook', [() => { events.push('after'); }]);
@@ -186,7 +182,7 @@ describe('CollectionInputService', () => {
     await service.delete('i1', 'c1', 'w1');
 
     expect(inputRepo.getCollectionInputForCollection).toHaveBeenCalledWith('i1', 'c1');
-    expect(collectionRepo.removeInputReferences).toHaveBeenCalledWith('i1');
+    expect(collectionService.removeInputReferencesInTransaction).toHaveBeenCalledWith('trx', 'i1');
     expect(inputRepo.delete).toHaveBeenCalledWith('i1', 'c1');
     expect(events).toEqual(['before', 'after']);
   });

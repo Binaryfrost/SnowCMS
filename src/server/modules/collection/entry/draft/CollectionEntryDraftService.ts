@@ -1,3 +1,4 @@
+import type { Knex } from 'knex';
 import CollectionEntryDraftDTO from '@binaryfrost/snowcms-client/dto/collection/entry/draft/CollectionEntryDraftDTO';
 import CollectionEntryDraftListDTO from '@binaryfrost/snowcms-client/dto/collection/entry/draft/CollectionEntryDraftListDTO';
 import CollectionEntryDraftSummaryDTO from '@binaryfrost/snowcms-client/dto/collection/entry/draft/CollectionEntryDraftSummaryDTO';
@@ -7,6 +8,7 @@ import CollectionEntryInputDTO from '@binaryfrost/snowcms-client/dto/collection/
 import NotFoundError from '../../../../../common/errors/base/NotFoundError';
 import BadRequestError from '../../../../../common/errors/base/BadRequestError';
 import TimeService from '../../../common/TimeService';
+import DatabaseTransactionService from '../../../common/DatabaseTransactionService';
 import Service from '../../../Service';
 import CollectionService from '../../CollectionService';
 import CollectionInputService from '../../input/CollectionInputService';
@@ -20,13 +22,15 @@ export default class CollectionEntryDraftService extends Service {
   private collectionInputService: CollectionInputService;
   private collectionEntryService: CollectionEntryService;
   private time: TimeService;
+  private transactionService: DatabaseTransactionService;
 
   constructor(
     draftRepo: CollectionEntryDraftRepository,
     collectionService: CollectionService,
     collectionInputService: CollectionInputService,
     collectionEntryService: CollectionEntryService,
-    time: TimeService
+    time: TimeService,
+    transactionService: DatabaseTransactionService
   ) {
     super();
     this.draftRepo = draftRepo;
@@ -34,6 +38,7 @@ export default class CollectionEntryDraftService extends Service {
     this.collectionInputService = collectionInputService;
     this.collectionEntryService = collectionEntryService;
     this.time = time;
+    this.transactionService = transactionService;
   }
 
   async getAllDrafts(
@@ -215,6 +220,18 @@ export default class CollectionEntryDraftService extends Service {
   }
 
   async delete(draftId: string, collectionId: string, websiteId: string): Promise<void> {
+    const dto = await this.transactionService.run(
+      (trx) => this.deleteInTransaction(trx, draftId, collectionId, websiteId)
+    );
+    await this.callHook('afterCollectionEntryDraftDeleteHook', { collectionEntryDraft: dto });
+  }
+
+  async deleteInTransaction(
+    trx: Knex.Transaction,
+    draftId: string,
+    collectionId: string,
+    websiteId: string
+  ): Promise<CollectionEntryDraftDTO> {
     // The Collection must be loaded for hook payloads. Child rows have no
     // websiteId column, so the Collection verifies the subtree.
     const collection = await this.collectionService.getCollection(collectionId);
@@ -222,15 +239,16 @@ export default class CollectionEntryDraftService extends Service {
       throw new NotFoundError('Collection not found');
     }
 
-    const draft = await this.draftRepo.getDraftForCollection(draftId, collectionId);
+    const draftRepo = this.draftRepo.withTransaction(trx);
+    const draft = await draftRepo.getDraftForCollection(draftId, collectionId);
     if (!draft) {
       throw new NotFoundError('Draft not found');
     }
 
     const dto = this.adaptToDTO(draft);
     await this.callHook('beforeCollectionEntryDraftDeleteHook', { collectionEntryDraft: dto });
-    await this.draftRepo.delete(draftId, collectionId);
-    await this.callHook('afterCollectionEntryDraftDeleteHook', { collectionEntryDraft: dto });
+    await draftRepo.delete(draftId, collectionId);
+    return dto;
   }
 
   private adaptToDTO(draft: CollectionEntryDraftModel): CollectionEntryDraftDTO {

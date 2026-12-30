@@ -117,13 +117,13 @@ function createServices(
 
   const security = new SecurityService(providers.config.getSecurity());
 
+  const apiKey = new ApiKeyService(repositories.apiKey, encrypt, transaction);
   const user = new UserService(
     repositories.user,
     userCache,
-    repositories.apiKey,
+    apiKey,
     transaction
   );
-  const apiKey = new ApiKeyService(repositories.apiKey, encrypt);
   const collection = new CollectionService(
     repositories.collection,
     repositories.collectionInput,
@@ -138,24 +138,30 @@ function createServices(
     new DisabledS3Service();
   const mediaSettings = new MediaSettingsService(repositories.mediaSettings);
   const media = mediaConfigProvider ?
-    new MediaService(repositories.media, mediaConfigProvider, s3, encrypt, time, mediaSettings) :
+    new MediaService(
+      repositories.media,
+      mediaConfigProvider,
+      s3,
+      encrypt,
+      time,
+      mediaSettings,
+      transaction
+    ) :
     new DisabledMediaService();
 
   const website = new WebsiteService(
     repositories.website,
     collection,
     media,
-    repositories.media,
-    repositories.user,
-    repositories.apiKey,
+    mediaSettings,
+    user,
+    apiKey,
     transaction,
     userCache,
-    encrypt,
-    repositories.mediaSettings
+    encrypt
   );
 
   const collectionInput = new CollectionInputService(
-    repositories.collection,
     collection,
     repositories.collectionInput,
     website,
@@ -179,7 +185,8 @@ function createServices(
     collection,
     collectionInput,
     collectionEntry,
-    time
+    time,
+    transaction
   );
 
   const session = new SessionService(user, userCache, redisCache, sessionCookie);

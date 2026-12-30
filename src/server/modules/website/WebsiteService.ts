@@ -1,4 +1,5 @@
-import type CollectionDTO from '@binaryfrost/snowcms-client/dto/collection/CollectionDTO';
+import type { Knex } from 'knex';
+import CollectionDTO from '@binaryfrost/snowcms-client/dto/collection/CollectionDTO';
 import CreateUpdateWebsiteDTO from '@binaryfrost/snowcms-client/dto/website/CreateUpdateWebsiteDTO';
 import UserDTO from '@binaryfrost/snowcms-client/dto/user/UserDTO';
 import WebsiteDTO from '@binaryfrost/snowcms-client/dto/website/WebsiteDTO';
@@ -9,56 +10,52 @@ import Service from '../Service';
 import DatabaseTransactionService from '../common/DatabaseTransactionService';
 import EncryptionService from '../common/EncryptionService';
 import type { IMediaService } from '../media/MediaService';
-import MediaRepository from '../media/MediaRepository';
-import MediaSettingsRepository from '../media/MediaSettingsRepository';
-import ApiKeyRepository from '../user/api-key/ApiKeyRepository';
+import MediaSettingsService from '../media/MediaSettingsService';
+import ApiKeyService from '../user/api-key/ApiKeyService';
 import UserCacheService from '../user/UserCacheService';
-import UserRepository from '../user/UserRepository';
+import UserService from '../user/UserService';
 import CollectionService from '../collection/CollectionService';
 import WebsiteModel from './WebsiteModel';
 import WebsiteRepository from './WebsiteRepository';
+
+export interface DeletedWebsiteResult {
+  website: WebsiteDTO
+  deletedCollections: CollectionDTO[]
+  affectedUserIds: string[]
+}
 
 export default class WebsiteService extends Service {
   private websiteRepo: WebsiteRepository;
   private collectionService: CollectionService;
   private mediaService: IMediaService;
-  private mediaRepo: MediaRepository;
-  private userRepo: UserRepository;
-  private apiKeyRepo: ApiKeyRepository;
+  private mediaSettingsService: MediaSettingsService;
+  private userService: UserService;
+  private apiKeyService: ApiKeyService;
   private transactionService: DatabaseTransactionService;
   private userCacheService: UserCacheService;
   private encryption: EncryptionService;
-  private mediaSettingsRepo: MediaSettingsRepository;
 
-  /*
-   * The Media, Media Settings, User, and API Key repositories are used to
-   * delete a website's related data atomically with the website and its
-   * Collections. They are external repositories, but importing them here keeps
-   * the cascade in one database transaction.
-   */
   constructor(
     websiteRepo: WebsiteRepository,
     collectionService: CollectionService,
     mediaService: IMediaService,
-    mediaRepo: MediaRepository,
-    userRepo: UserRepository,
-    apiKeyRepo: ApiKeyRepository,
+    mediaSettingsService: MediaSettingsService,
+    userService: UserService,
+    apiKeyService: ApiKeyService,
     transactionService: DatabaseTransactionService,
     userCacheService: UserCacheService,
-    encryption: EncryptionService,
-    mediaSettingsRepo: MediaSettingsRepository
+    encryption: EncryptionService
   ) {
     super();
     this.websiteRepo = websiteRepo;
     this.collectionService = collectionService;
     this.mediaService = mediaService;
-    this.mediaRepo = mediaRepo;
-    this.userRepo = userRepo;
-    this.apiKeyRepo = apiKeyRepo;
+    this.mediaSettingsService = mediaSettingsService;
+    this.userService = userService;
+    this.apiKeyService = apiKeyService;
     this.transactionService = transactionService;
     this.userCacheService = userCacheService;
     this.encryption = encryption;
-    this.mediaSettingsRepo = mediaSettingsRepo;
   }
 
   async getWebsite(id: string): Promise<WebsiteDTO | null> {
@@ -152,7 +149,38 @@ export default class WebsiteService extends Service {
   }
 
   async delete(id: string): Promise<void> {
-    const website = await this.websiteRepo.getWebsite(id);
+    const result = await this.transactionService.run(
+      (trx) => this.deleteInTransaction(trx, id)
+    );
+
+    await Promise.all(
+      result.affectedUserIds.map((userId) => this.userCacheService.invalidateCachedUser(userId))
+    );
+
+    for (const collection of result.deletedCollections) {
+      // eslint-disable-next-line no-await-in-loop
+      await this.callHook('afterCollectionDeleteHook', { collection });
+    }
+
+    await this.callHook('afterWebsiteDeleteHook', { website: result.website });
+
+    // S3 cannot participate in the database transaction. Delete the files after
+    // the website has been removed and log if cleanup fails.
+    if (this.mediaService.isEnabled()) {
+      try {
+        await this.mediaService.deleteAllMediaFilesForWebsite(id);
+      } catch (e) {
+        console.warn(`Failed to delete media files for website ${id}: ${e}`);
+      }
+    }
+  }
+
+  async deleteInTransaction(
+    trx: Knex.Transaction,
+    id: string
+  ): Promise<DeletedWebsiteResult> {
+    const websiteRepo = this.websiteRepo.withTransaction(trx);
+    const website = await websiteRepo.getWebsite(id);
     if (!website) {
       throw new NotFoundError('Website not found');
     }
@@ -179,43 +207,21 @@ export default class WebsiteService extends Service {
     } while (page <= pages);
 
     const deletedCollections: CollectionDTO[] = [];
-    let affectedUserIds: string[] = [];
-
-    await this.transactionService.run(async (trx) => {
-      for (const collectionId of collectionIds) {
-        // eslint-disable-next-line no-await-in-loop
-        const collection = await this.collectionService.deleteInTransaction(trx, collectionId, id);
-        deletedCollections.push(collection);
-      }
-
-      affectedUserIds = await this.userRepo.withTransaction(trx).getUserIdsForWebsite(id);
-
-      await this.mediaRepo.withTransaction(trx).deleteAllMediaForWebsite(id);
-      await this.mediaSettingsRepo.withTransaction(trx).deleteMediaSettingsForWebsite(id);
-      await this.userRepo.withTransaction(trx).removeWebsiteAccess(id);
-      await this.apiKeyRepo.withTransaction(trx).removeWebsiteAccess(id);
-      await this.websiteRepo.withTransaction(trx).delete(id);
-    });
-
-    await Promise.all(
-      affectedUserIds.map((userId) => this.userCacheService.invalidateCachedUser(userId))
-    );
-
-    for (const collection of deletedCollections) {
+    for (const collectionId of collectionIds) {
       // eslint-disable-next-line no-await-in-loop
-      await this.callHook('afterCollectionDeleteHook', { collection });
+      const collection = await this.collectionService.deleteInTransaction(trx, collectionId, id);
+      deletedCollections.push(collection);
     }
 
-    await this.callHook('afterWebsiteDeleteHook', { website: dto });
+    const affectedUserIds = await this.userService
+      .getUserIdsForWebsiteInTransaction(trx, id);
 
-    // S3 cannot participate in the database transaction. Delete the files after
-    // the website has been removed and log if cleanup fails.
-    if (this.mediaService.isEnabled()) {
-      try {
-        await this.mediaService.deleteAllMediaFilesForWebsite(id);
-      } catch (e) {
-        console.warn(`Failed to delete media files for website ${id}: ${e}`);
-      }
-    }
+    await this.mediaService.deleteAllMediaForWebsiteInTransaction(trx, id);
+    await this.mediaSettingsService.deleteMediaSettingsForWebsiteInTransaction(trx, id);
+    await this.userService.removeWebsiteAccessInTransaction(trx, id);
+    await this.apiKeyService.removeWebsiteAccessInTransaction(trx, id);
+    await websiteRepo.delete(id);
+
+    return { website: dto, deletedCollections, affectedUserIds };
   }
 }

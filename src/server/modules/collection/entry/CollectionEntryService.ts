@@ -1,3 +1,4 @@
+import type { Knex } from 'knex';
 import CollectionEntryInputDTO from '@binaryfrost/snowcms-client/dto/collection/entry/CollectionEntryInputDTO';
 import CollectionEntryListDTO from '@binaryfrost/snowcms-client/dto/collection/entry/CollectionEntryListDTO';
 import CollectionEntryWithDataDTO from '@binaryfrost/snowcms-client/dto/collection/entry/CollectionEntryWithDataDTO';
@@ -443,30 +444,9 @@ export default class CollectionEntryService extends Service {
   }
 
   async delete(entryId: string, collectionId: string, websiteId: string): Promise<void> {
-    // The Collection must be loaded for hook payloads. Child rows have no
-    // websiteId column, so the Collection verifies the subtree.
-    const collection = await this.collectionService.getCollection(collectionId);
-    if (!collection || collection.websiteId !== websiteId) {
-      throw new NotFoundError('Collection not found');
-    }
-
-    const existing = await this.collectionEntryRepo.getEntryForCollection(entryId, collectionId);
-    if (!existing) {
-      throw new NotFoundError('Collection Entry not found');
-    }
-
-    const inputs = await this.collectionEntryRepo.getEntryInputs(entryId);
-    const payload = this.adaptWithData(existing, inputs);
-
-    await this.callHook('beforeCollectionEntryDeleteHook', { collectionEntry: payload });
-
-    await this.transactionService.run(async (trx) => {
-      const collectionEntryRepo = this.collectionEntryRepo.withTransaction(trx);
-      const collectionEntryDraftRepo = this.collectionEntryDraftRepo.withTransaction(trx);
-
-      await collectionEntryDraftRepo.deleteByEntryId(entryId);
-      await collectionEntryRepo.delete(entryId, collectionId);
-    });
+    const payload = await this.transactionService.run(
+      (trx) => this.deleteInTransaction(trx, entryId, collectionId, websiteId)
+    );
 
     await this.callHook('afterCollectionEntryDeleteHook', { collectionEntry: payload });
 
@@ -477,6 +457,36 @@ export default class CollectionEntryService extends Service {
       WebsiteHookCallReasons.COLLECTION_ENTRY_DELETED,
       WebsiteHookCallTargets.COLLECTION_ENTRY
     );
+  }
+
+  async deleteInTransaction(
+    trx: Knex.Transaction,
+    entryId: string,
+    collectionId: string,
+    websiteId: string
+  ): Promise<CollectionEntryWithDataDTO> {
+    // The Collection must be loaded for hook payloads. Child rows have no
+    // websiteId column, so the Collection verifies the subtree.
+    const collection = await this.collectionService.getCollection(collectionId);
+    if (!collection || collection.websiteId !== websiteId) {
+      throw new NotFoundError('Collection not found');
+    }
+
+    const collectionEntryRepo = this.collectionEntryRepo.withTransaction(trx);
+    const existing = await collectionEntryRepo.getEntryForCollection(entryId, collectionId);
+    if (!existing) {
+      throw new NotFoundError('Collection Entry not found');
+    }
+
+    const inputs = await collectionEntryRepo.getEntryInputs(entryId);
+    const payload = this.adaptWithData(existing, inputs);
+
+    await this.callHook('beforeCollectionEntryDeleteHook', { collectionEntry: payload });
+
+    const collectionEntryDraftRepo = this.collectionEntryDraftRepo.withTransaction(trx);
+    await collectionEntryDraftRepo.deleteByEntryId(entryId);
+    await collectionEntryRepo.delete(entryId, collectionId);
+    return payload;
   }
 
   private async callHttpHookForEntry(

@@ -1,4 +1,6 @@
+import type { Knex } from 'knex';
 import MediaConfigDTO from '@binaryfrost/snowcms-client/dto/media/MediaConfigDTO';
+import MediaDTO from '@binaryfrost/snowcms-client/dto/media/MediaDTO';
 import MediaListDTO from '@binaryfrost/snowcms-client/dto/media/MediaListDTO';
 import MediaWithUrlsDTO from '@binaryfrost/snowcms-client/dto/media/MediaWithUrlsDTO';
 import UploadMediaResponseDTO from '@binaryfrost/snowcms-client/dto/media/UploadMediaResponseDTO';
@@ -33,6 +35,17 @@ export default class DisabledMediaService extends Service implements IMediaServi
 
   async deleteMedia(): Promise<void> {
     throw this.error();
+  }
+
+  async deleteMediaInTransaction(): Promise<MediaDTO> {
+    throw this.error();
+  }
+
+  async deleteAllMediaForWebsiteInTransaction(
+    _trx: Knex.Transaction,
+    _websiteId: string
+  ): Promise<void> {
+    // No media can exist while media support is disabled.
   }
 
   async deleteAllMediaFilesForWebsite(): Promise<void> {

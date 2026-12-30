@@ -19,36 +19,33 @@ function setup() {
   const collectionService = { getAllCollections: vi.fn(), deleteInTransaction: vi.fn() };
   const mediaService = {
     isEnabled: vi.fn().mockReturnValue(true),
-    deleteAllMediaFilesForWebsite: vi.fn().mockResolvedValue(undefined)
+    deleteAllMediaFilesForWebsite: vi.fn().mockResolvedValue(undefined),
+    deleteAllMediaForWebsiteInTransaction: vi.fn().mockResolvedValue(undefined)
   };
-  const mediaRepo = { deleteAllMediaForWebsite: vi.fn(), withTransaction: vi.fn() };
-  const mediaSettingsRepo = {
-    deleteMediaSettingsForWebsite: vi.fn(),
-    withTransaction: vi.fn()
+  const mediaSettingsService = {
+    deleteMediaSettingsForWebsiteInTransaction: vi.fn().mockResolvedValue(undefined)
   };
-  const userRepo = {
-    getUserIdsForWebsite: vi.fn(), removeWebsiteAccess: vi.fn(), withTransaction: vi.fn()
+  const userService = {
+    getUserIdsForWebsiteInTransaction: vi.fn().mockResolvedValue([]),
+    removeWebsiteAccessInTransaction: vi.fn().mockResolvedValue(undefined)
   };
-  const apiKeyRepo = { removeWebsiteAccess: vi.fn(), withTransaction: vi.fn() };
+  const apiKeyService = {
+    removeWebsiteAccessInTransaction: vi.fn().mockResolvedValue(undefined)
+  };
   const transaction = { run: vi.fn(async (cb: any) => cb('trx')) };
   const userCache = { invalidateCachedUser: vi.fn().mockResolvedValue(undefined) };
   const encryption = new EncryptionService(mockConfig());
   websiteRepo.withTransaction.mockReturnValue(websiteRepo);
-  mediaRepo.withTransaction.mockReturnValue(mediaRepo);
-  mediaSettingsRepo.withTransaction.mockReturnValue(mediaSettingsRepo);
-  userRepo.withTransaction.mockReturnValue(userRepo);
-  apiKeyRepo.withTransaction.mockReturnValue(apiKeyRepo);
   const service = new WebsiteService(
     websiteRepo as any,
     collectionService as any,
     mediaService as any,
-    mediaRepo as any,
-    userRepo as any,
-    apiKeyRepo as any,
+    mediaSettingsService as any,
+    userService as any,
+    apiKeyService as any,
     transaction as any,
     userCache as any,
-    encryption,
-    mediaSettingsRepo as any
+    encryption
   );
   return {
     encryption,
@@ -56,10 +53,9 @@ function setup() {
     websiteRepo,
     collectionService,
     mediaService,
-    mediaRepo,
-    mediaSettingsRepo,
-    userRepo,
-    apiKeyRepo,
+    mediaSettingsService,
+    userService,
+    apiKeyService,
     transaction,
     userCache
   };
@@ -166,15 +162,12 @@ describe('WebsiteService', () => {
 
   it('cascades deletion in a transaction, invalidates cache, and applies hooks after commit', async () => {
     const {
-      service, websiteRepo, collectionService, mediaService, mediaRepo,
-      mediaSettingsRepo, userRepo, apiKeyRepo, transaction, userCache
+      service, websiteRepo, collectionService, mediaService,
+      mediaSettingsService, userService, apiKeyService, transaction, userCache
     } = setup();
     const events: string[] = [];
     websiteRepo.getWebsite.mockResolvedValue(websiteModel());
     websiteRepo.withTransaction.mockReturnValue(websiteRepo);
-    mediaRepo.withTransaction.mockReturnValue(mediaRepo);
-    userRepo.withTransaction.mockReturnValue(userRepo);
-    apiKeyRepo.withTransaction.mockReturnValue(apiKeyRepo);
     collectionService.getAllCollections.mockResolvedValue({
       _metadata: { page: 1, pages: 1 },
       collections: [{ id: 'c1' }]
@@ -183,10 +176,11 @@ describe('WebsiteService', () => {
       events.push('deleteCollectionTx');
       return collectionDto('c1', 'w1');
     });
-    userRepo.getUserIdsForWebsite.mockResolvedValue(['u1', 'u2']);
+    userService.getUserIdsForWebsiteInTransaction.mockResolvedValue(['u1', 'u2']);
     transaction.run.mockImplementation(async (cb: any) => {
-      await cb('trx');
+      const result = await cb('trx');
       events.push('committed');
+      return result;
     });
     HookRegistry.set('afterCollectionDeleteHook', [() => { events.push('afterCollection'); }]);
     HookRegistry.set('afterWebsiteDeleteHook', [() => { events.push('afterWebsite'); }]);
@@ -195,10 +189,10 @@ describe('WebsiteService', () => {
 
     expect(events).toEqual(['deleteCollectionTx', 'committed', 'afterCollection', 'afterWebsite']);
     expect(collectionService.deleteInTransaction).toHaveBeenCalledWith('trx', 'c1', 'w1');
-    expect(mediaRepo.deleteAllMediaForWebsite).toHaveBeenCalledWith('w1');
-    expect(mediaSettingsRepo.deleteMediaSettingsForWebsite).toHaveBeenCalledWith('w1');
-    expect(userRepo.removeWebsiteAccess).toHaveBeenCalledWith('w1');
-    expect(apiKeyRepo.removeWebsiteAccess).toHaveBeenCalledWith('w1');
+    expect(mediaService.deleteAllMediaForWebsiteInTransaction).toHaveBeenCalledWith('trx', 'w1');
+    expect(mediaSettingsService.deleteMediaSettingsForWebsiteInTransaction).toHaveBeenCalledWith('trx', 'w1');
+    expect(userService.removeWebsiteAccessInTransaction).toHaveBeenCalledWith('trx', 'w1');
+    expect(apiKeyService.removeWebsiteAccessInTransaction).toHaveBeenCalledWith('trx', 'w1');
     expect(websiteRepo.delete).toHaveBeenCalledWith('w1');
     expect(userCache.invalidateCachedUser).toHaveBeenCalledWith('u1');
     expect(userCache.invalidateCachedUser).toHaveBeenCalledWith('u2');
@@ -206,13 +200,10 @@ describe('WebsiteService', () => {
   });
 
   it('gathers collection IDs across pages and skips S3 cleanup when media is disabled', async () => {
-    const { service, websiteRepo, collectionService, mediaService, userRepo, apiKeyRepo } = setup();
+    const { service, websiteRepo, collectionService, mediaService } = setup();
     websiteRepo.getWebsite.mockResolvedValue(websiteModel());
     websiteRepo.withTransaction.mockReturnValue(websiteRepo);
     mediaService.isEnabled.mockReturnValue(false);
-    userRepo.withTransaction.mockReturnValue(userRepo);
-    apiKeyRepo.withTransaction.mockReturnValue(apiKeyRepo);
-    userRepo.getUserIdsForWebsite.mockResolvedValue([]);
     collectionService.getAllCollections
       .mockResolvedValueOnce({ _metadata: { pages: 2 }, collections: [{ id: 'c1' }] })
       .mockResolvedValueOnce({ _metadata: { pages: 2 }, collections: [{ id: 'c2' }] });
@@ -227,16 +218,13 @@ describe('WebsiteService', () => {
   });
 
   it('logs S3 cleanup failures without failing website deletion', async () => {
-    const { service, websiteRepo, collectionService, mediaService, userRepo, apiKeyRepo } = setup();
+    const { service, websiteRepo, collectionService, mediaService } = setup();
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     websiteRepo.getWebsite.mockResolvedValue(websiteModel());
     websiteRepo.withTransaction.mockReturnValue(websiteRepo);
-    userRepo.withTransaction.mockReturnValue(userRepo);
-    apiKeyRepo.withTransaction.mockReturnValue(apiKeyRepo);
     collectionService.getAllCollections.mockResolvedValue({
       _metadata: { pages: 0 }, collections: []
     });
-    userRepo.getUserIdsForWebsite.mockResolvedValue([]);
     mediaService.deleteAllMediaFilesForWebsite.mockRejectedValue(new Error('s3 down'));
 
     await expect(service.delete('w1')).resolves.toBeUndefined();

@@ -15,7 +15,8 @@ function setup() {
     getDraftForCollection: vi.fn().mockResolvedValue(draftModel()),
     create: vi.fn(),
     update: vi.fn(),
-    delete: vi.fn()
+    delete: vi.fn(),
+    withTransaction: vi.fn()
   };
   const collectionService = { getCollection: vi.fn().mockResolvedValue(collectionDto()) };
   const inputService = {
@@ -25,14 +26,17 @@ function setup() {
   };
   const entryService = { entryExists: vi.fn().mockResolvedValue(true) };
   const time = { timestampSec: vi.fn(() => 500) };
+  const transaction = { run: vi.fn(async (cb: any) => cb('trx')) };
+  draftRepo.withTransaction.mockReturnValue(draftRepo);
   const service = new CollectionEntryDraftService(
     draftRepo as any,
     collectionService as any,
     inputService as any,
     entryService as any,
-    time as any
+    time as any,
+    transaction as any
   );
-  return { service, draftRepo, collectionService, inputService, entryService, time };
+  return { service, draftRepo, collectionService, inputService, entryService, time, transaction };
 }
 
 describe('CollectionEntryDraftService', () => {

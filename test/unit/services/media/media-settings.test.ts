@@ -11,8 +11,10 @@ function setupSettings() {
   const settingsRepo = {
     getMediaSettingsForWebsite: vi.fn().mockResolvedValue(null),
     saveMediaSettings: vi.fn().mockResolvedValue(undefined),
-    deleteMediaSettingsForWebsite: vi.fn().mockResolvedValue(undefined)
+    deleteMediaSettingsForWebsite: vi.fn().mockResolvedValue(undefined),
+    withTransaction: vi.fn()
   };
+  settingsRepo.withTransaction.mockReturnValue(settingsRepo);
   const service = new MediaSettingsService(settingsRepo as any);
   return { service, settingsRepo };
 }
@@ -136,13 +138,15 @@ describe('MediaService media filter enforcement', () => {
     const settings = {
       isMimeTypeAllowed: vi.fn().mockResolvedValue(false)
     };
+    const transaction = { run: vi.fn(async (cb: any) => cb('trx')) };
     const service = new MediaService(
       mediaRepo as any,
       config as any,
       {} as any,
       {} as any,
       {} as any,
-      settings as any
+      settings as any,
+      transaction as any
     );
 
     const upload = UploadMediaDTO.fromJSON({

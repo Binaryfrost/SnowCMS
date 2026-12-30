@@ -146,6 +146,13 @@ export default class CollectionService extends Service {
     await this.callHook('afterCollectionDeleteHook', { collection: dto });
   }
 
+  async removeInputReferencesInTransaction(
+    trx: Knex.Transaction,
+    inputId: string
+  ): Promise<void> {
+    await this.collectionRepo.withTransaction(trx).removeInputReferences(inputId);
+  }
+
   /**
    * Deletes a Collection and its related data within an existing transaction.
    * Intended for callers that delete multiple Collections atomically (e.g.

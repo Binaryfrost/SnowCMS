@@ -1,5 +1,6 @@
 /* eslint-disable prefer-destructuring */
 import { timingSafeEqual } from 'crypto';
+import type { Knex } from 'knex';
 import UserDTO from '@binaryfrost/snowcms-client/dto/user/UserDTO';
 import ApiKeyDTO from '@binaryfrost/snowcms-client/dto/user/api-key/ApiKeyDTO';
 import ApiKeyListDTO from '@binaryfrost/snowcms-client/dto/user/api-key/ApiKeyListDTO';
@@ -16,16 +17,23 @@ import Service from '../../Service';
 import EncryptionService from '../../common/EncryptionService';
 import { Role } from '../UserRepository';
 import ApiKeyModel from './ApiKeyModel';
+import DatabaseTransactionService from '../../common/DatabaseTransactionService';
 import ApiKeyRepository from './ApiKeyRepository';
 
 export default class ApiKeyService extends Service {
   private apiKeyRepo: ApiKeyRepository;
   private encryption: EncryptionService;
+  private transactionService: DatabaseTransactionService;
 
-  constructor(apiKeyRepo: ApiKeyRepository, encryption: EncryptionService) {
+  constructor(
+    apiKeyRepo: ApiKeyRepository,
+    encryption: EncryptionService,
+    transactionService: DatabaseTransactionService
+  ) {
     super();
     this.apiKeyRepo = apiKeyRepo;
     this.encryption = encryption;
+    this.transactionService = transactionService;
   }
 
   async getAllApiKeys(opts?: PaginatedQueryOpts): Promise<ApiKeyListDTO> {
@@ -92,8 +100,12 @@ export default class ApiKeyService extends Service {
     );
   }
 
-  private async getOwnedApiKey(id: string, userId: string): Promise<ApiKeyModel> {
-    const apiKey = await this.apiKeyRepo.getApiKeyById(id);
+  private async getOwnedApiKey(
+    id: string,
+    userId: string,
+    apiKeyRepo: ApiKeyRepository = this.apiKeyRepo
+  ): Promise<ApiKeyModel> {
+    const apiKey = await apiKeyRepo.getApiKeyById(id);
     if (!apiKey || apiKey.getUserId() !== userId) {
       throw new NotFoundError('API key does not exist');
     }
@@ -259,11 +271,29 @@ export default class ApiKeyService extends Service {
   }
 
   async delete(id: string, userId: string): Promise<void> {
-    await this.getOwnedApiKey(id, userId);
-    await this.apiKeyRepo.delete(id);
+    await this.transactionService.run((trx) => this.deleteInTransaction(trx, id, userId));
+  }
+
+  async deleteInTransaction(trx: Knex.Transaction, id: string, userId: string): Promise<void> {
+    const apiKeyRepo = this.apiKeyRepo.withTransaction(trx);
+    await this.getOwnedApiKey(id, userId, apiKeyRepo);
+    await apiKeyRepo.delete(id);
+  }
+
+  async deleteAllForUserInTransaction(trx: Knex.Transaction, userId: string): Promise<void> {
+    await this.apiKeyRepo.withTransaction(trx).deleteAllForUser(userId);
   }
 
   async removeWebsiteAccess(websiteId: string): Promise<void> {
-    await this.apiKeyRepo.removeWebsiteAccess(websiteId);
+    await this.transactionService.run(
+      (trx) => this.removeWebsiteAccessInTransaction(trx, websiteId)
+    );
+  }
+
+  async removeWebsiteAccessInTransaction(
+    trx: Knex.Transaction,
+    websiteId: string
+  ): Promise<void> {
+    await this.apiKeyRepo.withTransaction(trx).removeWebsiteAccess(websiteId);
   }
 }

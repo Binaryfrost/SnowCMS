@@ -1,4 +1,5 @@
 import { v7 as uuid } from 'uuid';
+import type { Knex } from 'knex';
 import CollectionDTO from '@binaryfrost/snowcms-client/dto/collection/CollectionDTO';
 import CollectionInputDTO from '@binaryfrost/snowcms-client/dto/collection/input/CollectionInputDTO';
 import CollectionInputListDTO from '@binaryfrost/snowcms-client/dto/collection/input/CollectionInputListDTO';
@@ -11,17 +12,12 @@ import { WebsiteHookCallReasons, WebsiteHookCallTargets } from '../../../plugins
 import DatabaseTransactionService from '../../common/DatabaseTransactionService';
 import Service from '../../Service';
 import WebsiteService from '../../website/WebsiteService';
-import CollectionRepository from '../CollectionRepository';
 import CollectionService from '../CollectionService';
 import CollectionInputRepository from './CollectionInputRepository';
 import { CollectionInputModelWithoutOrder } from './CollectionInputModel';
 import SecurityService from '../../common/SecurityService';
 
 export default class CollectionInputService extends Service {
-  // Collection Repository is used to run removeInputReferences in a transaction with the
-  // input deletion. This is an external repository, but is required to keep the two
-  // operations atomic without introducing a circular service dependency.
-  private collectionRepo: CollectionRepository;
   private collectionService: CollectionService;
   private collectionInputRepo: CollectionInputRepository;
   private websiteService: WebsiteService;
@@ -29,7 +25,6 @@ export default class CollectionInputService extends Service {
   private securityService: SecurityService;
 
   constructor(
-    collectionRepo: CollectionRepository,
     collectionService: CollectionService,
     collectionInputRepo: CollectionInputRepository,
     websiteService: WebsiteService,
@@ -37,7 +32,6 @@ export default class CollectionInputService extends Service {
     securityService: SecurityService
   ) {
     super();
-    this.collectionRepo = collectionRepo;
     this.collectionService = collectionService;
     this.collectionInputRepo = collectionInputRepo;
     this.websiteService = websiteService;
@@ -250,29 +244,14 @@ export default class CollectionInputService extends Service {
   }
 
   async delete(inputId: string, collectionId: string, websiteId: string): Promise<void> {
-    // The Collection must be loaded for hook payloads. Child rows have no
-    // websiteId column, so the Collection verifies the subtree.
     const collection = await this.collectionService.getCollection(collectionId);
     if (!collection || collection.websiteId !== websiteId) {
       throw new NotFoundError('Collection not found');
     }
 
-    const input = await this.collectionInputRepo.getCollectionInputForCollection(
-      inputId, collectionId
+    const dto = await this.transactionService.run(
+      (trx) => this.deleteInTransaction(trx, inputId, collectionId, websiteId)
     );
-    if (!input) {
-      throw new NotFoundError('Collection Input not found');
-    }
-    const dto = this.adaptInput(input);
-
-    await this.callHook('beforeCollectionInputDeleteHook', { collectionInput: dto });
-
-    await this.transactionService.run(async (trx) => {
-      const collectionInputRepo = this.collectionInputRepo.withTransaction(trx);
-      const collectionRepo = this.collectionRepo.withTransaction(trx);
-      await collectionRepo.removeInputReferences(inputId);
-      await collectionInputRepo.delete(inputId, collectionId);
-    });
 
     await this.callHook('afterCollectionInputDeleteHook', { collectionInput: dto });
 
@@ -286,5 +265,33 @@ export default class CollectionInputService extends Service {
         }
       });
     }
+  }
+
+  async deleteInTransaction(
+    trx: Knex.Transaction,
+    inputId: string,
+    collectionId: string,
+    websiteId: string
+  ): Promise<CollectionInputDTO> {
+    // The Collection must be loaded for hook payloads. Child rows have no
+    // websiteId column, so the Collection verifies the subtree.
+    const collection = await this.collectionService.getCollection(collectionId);
+    if (!collection || collection.websiteId !== websiteId) {
+      throw new NotFoundError('Collection not found');
+    }
+
+    const collectionInputRepo = this.collectionInputRepo.withTransaction(trx);
+    const input = await collectionInputRepo.getCollectionInputForCollection(
+      inputId, collectionId
+    );
+    if (!input) {
+      throw new NotFoundError('Collection Input not found');
+    }
+    const dto = this.adaptInput(input);
+
+    await this.callHook('beforeCollectionInputDeleteHook', { collectionInput: dto });
+    await this.collectionService.removeInputReferencesInTransaction(trx, inputId);
+    await collectionInputRepo.delete(inputId, collectionId);
+    return dto;
   }
 }

@@ -1,4 +1,5 @@
 import { compare } from 'bcrypt';
+import type { Knex } from 'knex';
 import UserDTO from '@binaryfrost/snowcms-client/dto/user/UserDTO';
 import UserListDTO from '@binaryfrost/snowcms-client/dto/user/UserListDTO';
 import CreateUserDTO from '@binaryfrost/snowcms-client/dto/user/CreateUserDTO';
@@ -11,31 +12,26 @@ import Service from '../Service';
 import UserCacheService from './UserCacheService';
 import UserModel from './UserModel';
 import UserRepository, { Role } from './UserRepository';
-import ApiKeyRepository from './api-key/ApiKeyRepository';
+import ApiKeyService from './api-key/ApiKeyService';
 import DatabaseTransactionService from '../common/DatabaseTransactionService';
 import PaginatedQuery, { PaginatedQueryOpts } from '../../database/PaginatedQuery';
 
 export default class UserService extends Service {
   private userRepo: UserRepository;
   private userCacheService: UserCacheService;
-  private apiKeyRepo: ApiKeyRepository;
+  private apiKeyService: ApiKeyService;
   private transactionService: DatabaseTransactionService;
 
-  /*
-   * The API Key repository is used to delete a user's API keys atomically with
-   * the user. It is an external repository, but importing it here keeps the
-   * cascade in one transaction.
-   */
   constructor(
     userRepo: UserRepository,
     userCacheService: UserCacheService,
-    apiKeyRepo: ApiKeyRepository,
+    apiKeyService: ApiKeyService,
     transactionService: DatabaseTransactionService
   ) {
     super();
     this.userRepo = userRepo;
     this.userCacheService = userCacheService;
-    this.apiKeyRepo = apiKeyRepo;
+    this.apiKeyService = apiKeyService;
     this.transactionService = transactionService;
   }
 
@@ -193,15 +189,13 @@ export default class UserService extends Service {
   }
 
   async delete(id: string): Promise<void> {
-    await this.transactionService.run(async (trx) => {
-      const userRepo = this.userRepo.withTransaction(trx);
-      const apiKeyRepo = this.apiKeyRepo.withTransaction(trx);
-
-      await apiKeyRepo.deleteAllForUser(id);
-      await userRepo.delete(id);
-    });
-
+    await this.transactionService.run((trx) => this.deleteInTransaction(trx, id));
     await this.userCacheService.invalidateCachedUser(id);
+  }
+
+  async deleteInTransaction(trx: Knex.Transaction, id: string): Promise<void> {
+    await this.apiKeyService.deleteAllForUserInTransaction(trx, id);
+    await this.userRepo.withTransaction(trx).delete(id);
   }
 
   async setPassword(id: string, password: string): Promise<void> {
@@ -220,6 +214,22 @@ export default class UserService extends Service {
   }
 
   async removeWebsiteAccess(websiteId: string): Promise<void> {
-    await this.userRepo.removeWebsiteAccess(websiteId);
+    await this.transactionService.run(
+      (trx) => this.removeWebsiteAccessInTransaction(trx, websiteId)
+    );
+  }
+
+  async removeWebsiteAccessInTransaction(
+    trx: Knex.Transaction,
+    websiteId: string
+  ): Promise<void> {
+    await this.userRepo.withTransaction(trx).removeWebsiteAccess(websiteId);
+  }
+
+  async getUserIdsForWebsiteInTransaction(
+    trx: Knex.Transaction,
+    websiteId: string
+  ): Promise<string[]> {
+    return this.userRepo.withTransaction(trx).getUserIdsForWebsite(websiteId);
   }
 }
