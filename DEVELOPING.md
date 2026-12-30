@@ -100,6 +100,7 @@ To keep code clean, stable, and testable a few rules apply:
   - DTOs are used for sharing data between Services, Controllers, and plugins
 - In the event that a feature requires violating the above rules (e.g. importing an external repository - one that isn't directly related to the service - into a service), a comment must be added justifying this choice
 - Never use `ON DELETE CASCADE`. While it may make the code cleaner, it also carries high risk of unintentionally deleting data, especially with Collections and Collection Inputs containing a circular reference (a requirement for the title and slug Input selection to work).
+- Every service delete method should have a corresponding delete-in-transaction method.
 
 ### Plugins
 
