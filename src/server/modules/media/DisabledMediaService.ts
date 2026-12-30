@@ -53,6 +53,7 @@ export default class DisabledMediaService extends Service implements IMediaServi
     trx: Knex.Transaction,
     websiteId: string
   ): Promise<void> {
+    // If media was enabled in the past, the media table may have entries
     await this.mediaRepo.withTransaction(trx).deleteAllMediaForWebsite(websiteId);
   }
 
