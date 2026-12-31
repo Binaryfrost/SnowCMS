@@ -1,4 +1,7 @@
+import Logger from '../../../common/Logger';
 import { db } from '../db';
+
+const logger = new Logger('Migration');
 
 export interface Migration {
   /** The function called to apply the migration  */
@@ -58,7 +61,7 @@ export async function runMigrations() {
   for await (const migration of migrations) {
     try {
       await migration.apply();
-      console.log(`Applied migration ${migration.id}`);
+      logger.log(`Applied migration ${migration.id}`);
 
       await db()('metadata')
         .insert({
@@ -68,7 +71,7 @@ export async function runMigrations() {
         .onConflict()
         .merge();
     } catch (e) {
-      console.log(`Rolling back migration ${migration.id} due to error`, e);
+      logger.log(`Rolling back migration ${migration.id} due to error`, e);
 
       try {
         await migration.rollback?.();

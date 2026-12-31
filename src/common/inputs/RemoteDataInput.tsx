@@ -5,6 +5,9 @@ import ExpressError from '../errors/base/ExpressError';
 import { useInputValidator, useSettingsHandler } from './hooks';
 import { serverInputFetch } from '../plugins/plugins';
 import { UNSAFE_SOURCE_HEADER } from '../constants';
+import Logger from '../Logger';
+
+const logger = new Logger('RemoteDataInput');
 
 interface RemoteDataSettings {
   url: string
@@ -95,7 +98,7 @@ const input: Input<string, RemoteDataSettings> = {
     });
     const safeUrlResult = SafeUrlResultDTO.fromJSON(await safeUrlResp.json());
     if (!safeUrlResult.safe) {
-      console.log(`RemoteDataInput request to ${safeUrlResult.hostname || 'unparseable URL'} for Collection Entry ${id}, Collection ${collectionId}, website ${websiteId} blocked by SSRF filter`);
+      logger.log(`RemoteDataInput request to ${safeUrlResult.hostname || 'unparseable URL'} for Collection Entry ${id}, Collection ${collectionId}, website ${websiteId} blocked by SSRF filter`);
       return null;
     }
 

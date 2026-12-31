@@ -1,11 +1,14 @@
 import { Migration } from '.';
 import type { CollectionInputTable } from '../../modules/collection/input/CollectionInputRepository';
 import { db } from '../db';
+import Logger from '../../../common/Logger';
 
 const MIGRATION_NAME = '20250807175701-built_in_required';
 const TABLE = 'collection_inputs';
 const COLUMN = 'required';
 const REQURIED_CONFIG_FIELD = 'required';
+
+const logger = new Logger(`Migration ${MIGRATION_NAME}`);
 
 const migration: Migration = {
   async apply() {
@@ -31,7 +34,7 @@ const migration: Migration = {
             });
           }
         } catch {
-          console.warn(`${MIGRATION_NAME}: Failed to parse settings for input ${input.id}`);
+          logger.warn(`${MIGRATION_NAME}: Failed to parse settings for input ${input.id}`);
         }
       }
     });

@@ -1,5 +1,8 @@
 import { isIP, BlockList } from 'net';
 import { lookup } from './dns';
+import Logger from '../common/Logger';
+
+const logger = new Logger('SSRF');
 
 export interface SafeUrlResult {
   safe: boolean
@@ -93,10 +96,10 @@ export function addToUnsafeIpList(...unsafeIps: UnsafeIp[]) {
     const { type, ip, family } = unsafeIp;
     if (type === 'ip') {
       ipBlocklist.addAddress(ip, family);
-      console.log(`Added ${family} address ${ip} to SSRF filter`);
+      logger.log(`Added ${family} address ${ip} to SSRF filter`);
     } else {
       ipBlocklist.addSubnet(ip, unsafeIp.prefix, family);
-      console.log(`Added ${family} subnet ${ip}/${unsafeIp.prefix} to SSRF filter`);
+      logger.log(`Added ${family} subnet ${ip}/${unsafeIp.prefix} to SSRF filter`);
     }
   }
 }
@@ -159,7 +162,7 @@ async function test() {
   const failTestPassed = failTestResults.every((result) => !result.safe);
 
   if (!succeedTestPassed || !failTestPassed) {
-    console.warn(
+    logger.warn(
       'SSRF self-test failed. Disabling to prevent false positives.',
       failTestResults,
       succeedTestResults

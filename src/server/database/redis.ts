@@ -1,5 +1,8 @@
 import { createClient } from 'redis';
 import { getConfig } from '../config/config';
+import Logger from '../../common/Logger';
+
+const logger = new Logger('Redis');
 
 export type RedisClientType = ReturnType<typeof createClient>;
 
@@ -8,7 +11,7 @@ export default async function initRedis() {
   const config = getConfig();
 
   client = await createClient(config.redis)
-    .on('error', console.error)
+    .on('error', logger.error)
     .connect();
 }
 

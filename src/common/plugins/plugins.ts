@@ -4,6 +4,8 @@ import type { PluginConfig } from '../../config';
 import Logger from '../Logger';
 import RequestContext, { CollectionRequestContext, WebsiteRequestContext } from '../RequestContext';
 
+const logger = new Logger('PluginLoader');
+
 export type PluginTypes = 'inputs' | 'hooks' | 'routes';
 
 export interface PluginParam {
@@ -19,7 +21,7 @@ export type Plugin<T> = {
 
 export function validatePluginName(name: string, type: PluginTypes) {
   if (!name.match(/^[0-9A-Za-z\-_]+$/)) {
-    console.error(`Failed to load plugin ${type}/${name}. ` +
+    logger.error(`Failed to load plugin ${type}/${name}. ` +
       'Plugin name must be alpha-numeric and may contain a hyphen or underscore.');
     return false;
   }
@@ -35,19 +37,19 @@ export function loadPlugins<T>(config: PluginConfig<T>, type: PluginTypes,
     const pluginName = `${type}/${plugin.name}`;
 
     try {
-      const logger = new Logger(pluginName);
+      const pluginLogger = new Logger(pluginName);
 
       if (Array.isArray(plugin.plugin)) {
         plugin.plugin.forEach((p) => {
-          cb(p({ logger }));
+          cb(p({ logger: pluginLogger }));
         });
       } else {
-        cb(plugin.plugin({ logger }));
+        cb(plugin.plugin({ logger: pluginLogger }));
       }
 
-      console.log(`Loaded plugin ${pluginName}`);
+      logger.log(`Loaded plugin ${pluginName}`);
     } catch(e) {
-      console.log(`Failed to load plugin ${pluginName}`, e);
+      logger.log(`Failed to load plugin ${pluginName}`, e);
     }
   });
 }

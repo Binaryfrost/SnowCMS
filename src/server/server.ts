@@ -18,6 +18,9 @@ import { router as pluginRouter } from './plugins/routes';
 import appRouter from './modules/router';
 import { initContainer } from './modules/container';
 import AppConfigProvider from './modules/config/AppConfigProvider';
+import Logger from '../common/Logger';
+
+const logger = new Logger('ServerInit');
 
 export async function start(config: Config) {
   initConfig(config);
@@ -25,10 +28,10 @@ export async function start(config: Config) {
   const appConfig = new AppConfigProvider(config);
   const port = appConfig.getPort();
 
-  console.log('Connecting to database');
+  logger.log('Connecting to database');
   await initDb(appConfig.getDatabase());
 
-  console.log('Connecting to Redis');
+  logger.log('Connecting to Redis');
   await initRedis();
 
   const { services } = initContainer(appConfig);
@@ -98,7 +101,7 @@ export async function start(config: Config) {
   if (__SNOWCMS_CLIENT_PUBLIC_PATH__) {
     const u = new URL(__SNOWCMS_CLIENT_PUBLIC_PATH__);
     preConnectUrl = `${u.protocol}//${u.host}`;
-    console.log(`Using alternative asset public path ${__SNOWCMS_CLIENT_PUBLIC_PATH__}`);
+    logger.log(`Using alternative asset public path ${__SNOWCMS_CLIENT_PUBLIC_PATH__}`);
   }
 
   // Catch all GET requests that haven't already been handled and serve the CMS SPA
@@ -160,7 +163,7 @@ export async function start(config: Config) {
   });
 
   app.listen(port, () => {
-    console.log(`${__SNOWCMS_IS_PRODUCTION__ ? 'Listening' :
+    logger.log(`${__SNOWCMS_IS_PRODUCTION__ ? 'Listening' :
       'Dev server listening'} on port ${port}`);
 
     callHook('serverStart', {

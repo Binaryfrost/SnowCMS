@@ -4,6 +4,9 @@ import { Falsy } from 'utility-types';
 import type WebsiteDTO from '@binaryfrost/snowcms-client/dto/website/WebsiteDTO';
 import type CollectionDTO from '@binaryfrost/snowcms-client/dto/collection/CollectionDTO';
 import RequestContext, { CollectionRequestContext } from './RequestContext';
+import Logger from './Logger';
+
+const logger = new Logger('InputRegistry');
 
 export type ValidatorFunction<T> = (value: T) => boolean
 
@@ -186,7 +189,7 @@ export default {
   },
   getInput<T = any, S = any>(id: string): Input<T, S> | undefined {
     if (!InputRegistry.has(id)) {
-      console.warn(`Requested input ${id} does not exist in Input Registry`);
+      logger.warn(`Requested input ${id} does not exist in Input Registry`);
     }
 
     return InputRegistry.get(id);

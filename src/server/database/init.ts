@@ -4,13 +4,16 @@ import { v7 as uuid } from 'uuid';
 import bcrypt from 'bcrypt';
 import { LAST_MIGRATION_METADATA_KEY, getMigrationTimestamp, runMigrations } from './migrations';
 import type { UsersTable } from '../modules/user/UserRepository';
+import Logger from '../../common/Logger';
+
+const logger = new Logger('DatabaseInit');
 
 export default async function init(knex: Knex) {
   // See comments below about migrations
   const existingInstallation = await knex.schema.hasTable('websites');
 
   if (!await knex.schema.hasTable('websites')) {
-    console.log('Creating websites table');
+    logger.log('Creating websites table');
     await knex.schema.createTable('websites', (table) => {
       table.string('id').primary();
       table.string('name').notNullable();
@@ -19,7 +22,7 @@ export default async function init(knex: Knex) {
   }
 
   if (!await knex.schema.hasTable('collections')) {
-    console.log('Creating collections table');
+    logger.log('Creating collections table');
     await knex.schema.createTable('collections', (table) => {
       table.string('id').primary();
       table.string('websiteId').notNullable();
@@ -39,7 +42,7 @@ export default async function init(knex: Knex) {
   }
 
   if (!await knex.schema.hasTable('collection_inputs')) {
-    console.log('Creating collection_inputs table');
+    logger.log('Creating collection_inputs table');
     await knex.schema.createTable('collection_inputs', (table) => {
       table.string('id').primary();
       table.string('collectionId').notNullable();
@@ -54,7 +57,7 @@ export default async function init(knex: Knex) {
       table.foreign('collectionId').references('collections.id');
     });
 
-    console.log('Adding collections->collection_inputs references');
+    logger.log('Adding collections->collection_inputs references');
     await knex.schema.alterTable('collections', (table) => {
       table.foreign('title').references('collection_inputs.id');
       table.foreign('slug').references('collection_inputs.id');
@@ -62,7 +65,7 @@ export default async function init(knex: Knex) {
   }
 
   if (!await knex.schema.hasTable('collection_entries')) {
-    console.log('Creating collection_entries table');
+    logger.log('Creating collection_entries table');
     await knex.schema.createTable('collection_entries', (table) => {
       table.string('id').primary();
       table.string('collectionId').notNullable();
@@ -74,7 +77,7 @@ export default async function init(knex: Knex) {
   }
 
   if (!await knex.schema.hasTable('collection_entry_inputs')) {
-    console.log('Creating collection_entry_inputs table');
+    logger.log('Creating collection_entry_inputs table');
     await knex.schema.createTable('collection_entry_inputs', (table) => {
       table.string('entryId');
       table.string('inputId');
@@ -103,7 +106,7 @@ export default async function init(knex: Knex) {
   }
 
   if (!await knex.schema.hasTable('media')) {
-    console.log('Creating media table');
+    logger.log('Creating media table');
     await knex.schema.createTable('media', (table) => {
       table.string('id').primary();
       table.string('websiteId').notNullable();
@@ -119,7 +122,7 @@ export default async function init(knex: Knex) {
   }
 
   if (!await knex.schema.hasTable('media_settings')) {
-    console.log('Creating media_settings table');
+    logger.log('Creating media_settings table');
     await knex.schema.createTable('media_settings', (table) => {
       table.string('websiteId').primary();
       table.json('mediaFilter').nullable();
@@ -129,7 +132,7 @@ export default async function init(knex: Knex) {
   }
 
   if (!await knex.schema.hasTable('users')) {
-    console.log('Creating users table');
+    logger.log('Creating users table');
     await knex.schema.createTable('users', (table) => {
       table.string('id').primary();
       table.string('email').unique();
@@ -160,11 +163,11 @@ export default async function init(knex: Knex) {
       `Email: ${email}\n` +
       `Password: ${password}\n` +
       '----------';
-    console.log(msg);
+    logger.log(msg);
   }
 
   if (!await knex.schema.hasTable('user_websites')) {
-    console.log('Creating user_websites table');
+    logger.log('Creating user_websites table');
     await knex.schema.createTable('user_websites', (table) => {
       table.string('userId');
       table.string('websiteId');
@@ -176,7 +179,7 @@ export default async function init(knex: Knex) {
   }
 
   if (!await knex.schema.hasTable('apikeys')) {
-    console.log('Creating apikeys table');
+    logger.log('Creating apikeys table');
     await knex.schema.createTable('apikeys', (table) => {
       table.string('id').primary();
       table.text('key');
@@ -190,7 +193,7 @@ export default async function init(knex: Knex) {
   }
 
   if (!await knex.schema.hasTable('apikey_websites')) {
-    console.log('Creating apikey_websites table');
+    logger.log('Creating apikey_websites table');
     await knex.schema.createTable('apikey_websites', (table) => {
       table.string('apikeyId');
       table.string('websiteId');
@@ -202,7 +205,7 @@ export default async function init(knex: Knex) {
   }
 
   if (!await knex.schema.hasTable('metadata')) {
-    console.log('Creating metadata table');
+    logger.log('Creating metadata table');
     await knex.schema.createTable('metadata', (table) => {
       table.string('key').primary();
       table.string('value');
