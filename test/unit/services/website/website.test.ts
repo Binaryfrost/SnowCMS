@@ -265,8 +265,7 @@ describe('WebsiteService', () => {
 
     await service.delete('w1');
 
-    expect(events.indexOf('before')).toBeLessThan(events.indexOf('transaction'));
-    expect(events).toContain('deleteCollection');
+    expect(events).toEqual(['before', 'transaction', 'deleteCollection']);
   });
 
   it('rejects deleting a missing website', async () => {
