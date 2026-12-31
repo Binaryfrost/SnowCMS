@@ -14,7 +14,7 @@ export default defineHookPlugin({
       if (website.name.includes('reject')) throw new ExpressError('Invalid website name', 400);
     },
     afterWebsiteCreateHook: ({ website }) => {
-      logger.log('before website create', website.toJSON());
+      logger.log('after website create', website.toJSON());
 
       // This should result in a warning in console but not stop the website creation
       if (website.name.includes('test')) throw new ExpressError('Invalid website name', 400);
