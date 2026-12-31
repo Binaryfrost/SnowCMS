@@ -315,7 +315,7 @@ export default class MediaService extends Service implements IMediaService {
         toDelete.map((file) => this.s3.deleteFile(file!))
       );
     } catch (e) {
-      console.warn(`Failed to delete media files for media ${id}: ${e}`);
+      this.getLogger().warn(`Failed to delete media files for media ${id}: ${e}`);
     }
   }
 

@@ -23,7 +23,7 @@ export default class EmailService extends Service {
       await tmpTransport.verify();
       this.transport = tmpTransport;
     } catch (err) {
-      console.error('Failed to connect to SMTP server. SMTP features have been disabled', err);
+      this.getLogger().error('Failed to connect to SMTP server. SMTP features have been disabled', err);
     }
   }
 
@@ -42,7 +42,7 @@ export default class EmailService extends Service {
       ...opts
     });
 
-    console.log(
+    this.getLogger().log(
       `Sent email with subject "${opts.subject}" to ${opts.to}`,
       info.response,
       info.messageId

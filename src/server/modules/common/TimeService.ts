@@ -21,11 +21,11 @@ export default class TimeService extends Service {
           return true;
         }
 
-        console.warn(`Unsupported timezone: ${e}`);
+        this.getLogger().warn(`Unsupported timezone: ${e}`);
         return false;
       });
 
-    console.log(`Loaded ${this.timezones.length}/${ALL_TIMEZONES.length} timezones`);
+    this.getLogger().log(`Loaded ${this.timezones.length}/${ALL_TIMEZONES.length} timezones`);
     return this.timezones;
   }
 }

@@ -29,7 +29,7 @@ export default class Service extends MvcObject {
     const safeUrlResult = await securityService.shouldBlockUrl(website.hook);
     if (!safeUrlResult.safe) {
       // Only log the hostname as the rest of the URL could contain sensitive information
-      console.log(`Webhook request to ${safeUrlResult.hostname || 'unparseable URL'} for website ${website.id} blocked by SSRF filter`);
+      this.getLogger().log(`Webhook request to ${safeUrlResult.hostname || 'unparseable URL'} for website ${website.id} blocked by SSRF filter`);
       return;
     }
     await callHttpHookRegistry(website, collection, reason, skipPluginHookCall);

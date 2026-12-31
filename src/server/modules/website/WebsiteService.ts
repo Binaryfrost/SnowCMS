@@ -143,7 +143,7 @@ export default class WebsiteService extends Service {
     try {
       return await this.encryption.decryptIfEncrypted(hook);
     } catch (e) {
-      console.error('Failed to decrypt website hook:', e);
+      this.getLogger().error('Failed to decrypt website hook:', e);
       return null;
     }
   }
@@ -171,7 +171,7 @@ export default class WebsiteService extends Service {
       try {
         await this.mediaService.deleteAllMediaFilesForWebsite(id);
       } catch (e) {
-        console.warn(`Failed to delete media files for website ${id}: ${e}`);
+        this.getLogger().warn(`Failed to delete media files for website ${id}: ${e}`);
       }
     }
   }
