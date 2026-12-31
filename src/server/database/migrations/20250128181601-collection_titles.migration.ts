@@ -57,13 +57,13 @@ const migration: Migration = {
           await trx('collections')
             .select('id', 'title');
 
-        await trx.insert(
-          collections.map((collection) => ({
-            collectionId: collection.id,
-            inputId: collection.title
-          }))
-        )
-          .into('collection_titles');
+        await trx('collection_titles')
+          .insert(
+            collections.map((collection) => ({
+              collectionId: collection.id,
+              inputId: collection.title
+            }))
+          );
 
         await trx.schema.alterTable('collections', (table) => {
           table.dropColumn('title');

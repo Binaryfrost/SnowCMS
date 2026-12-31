@@ -32,7 +32,7 @@ export default class CollectionEntryRepository extends Repository {
   ): Promise<PaginatedQuery<CollectionEntryWithMetadataModel>> {
     const searchQuery = search ? `%${search}%` : undefined;
 
-    const query = this.db
+    const query = this.db('collection_entries')
       .select(
         'collection_entries.id',
         'collection_entries.collectionId',
@@ -41,7 +41,6 @@ export default class CollectionEntryRepository extends Repository {
         'title_input.data AS title',
         'slug_input.data AS slug'
       )
-      .from('collection_entries')
       .leftJoin('collections', 'collection_entries.collectionId', 'collections.id')
       .leftJoin({ title_input: 'collection_entry_inputs' }, (builder) => {
         builder.on('title_input.entryId', 'collection_entries.id')
