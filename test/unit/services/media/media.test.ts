@@ -13,7 +13,9 @@ function setup() {
     getUsedStorage: vi.fn().mockResolvedValue(0),
     exists: vi.fn().mockResolvedValue(false),
     createMedia: vi.fn().mockResolvedValue(undefined),
-    deleteMedia: vi.fn().mockResolvedValue(undefined)
+    deleteMedia: vi.fn().mockResolvedValue(undefined),
+    deleteAllMediaForWebsite: vi.fn().mockResolvedValue(undefined),
+    withTransaction: vi.fn()
   };
   const config = {
     getMaxSize: vi.fn(() => 1000),
@@ -31,15 +33,18 @@ function setup() {
   };
   const time = { timestampSec: vi.fn(() => 999) };
   const mediaSettings = { isMimeTypeAllowed: vi.fn().mockResolvedValue(true) };
+  const transaction = { run: vi.fn(async (cb: any) => cb('trx')) };
+  mediaRepo.withTransaction.mockReturnValue(mediaRepo);
   const service = new MediaService(
     mediaRepo as any,
     config as any,
     s3 as any,
     encrypt as any,
     time as any,
-    mediaSettings as any
+    mediaSettings as any,
+    transaction as any
   );
-  return { service, mediaRepo, config, s3, encrypt, time, mediaSettings };
+  return { service, mediaRepo, config, s3, encrypt, time, mediaSettings, transaction };
 }
 
 function upload(overrides: Record<string, any> = {}) {

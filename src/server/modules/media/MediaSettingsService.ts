@@ -1,3 +1,4 @@
+import type { Knex } from 'knex';
 import MediaFilterDTO from '@binaryfrost/snowcms-client/dto/media/MediaFilterDTO';
 import MediaSettingsDTO from '@binaryfrost/snowcms-client/dto/media/MediaSettingsDTO';
 import UpdateMediaSettingsDTO from '@binaryfrost/snowcms-client/dto/media/UpdateMediaSettingsDTO';
@@ -37,5 +38,17 @@ export default class MediaSettingsService extends Service {
   async isMimeTypeAllowed(websiteId: string, mimeType: string): Promise<boolean> {
     const settings = await this.mediaSettingsRepo.getMediaSettingsForWebsite(websiteId);
     return isMimeTypeAllowedByMediaFilter(mimeType, settings?.getMediaFilter());
+  }
+
+  async deleteMediaSettingsForWebsite(websiteId: string): Promise<void> {
+    await this.mediaSettingsRepo.deleteMediaSettingsForWebsite(websiteId);
+  }
+
+  async deleteMediaSettingsForWebsiteInTransaction(
+    trx: Knex.Transaction,
+    websiteId: string
+  ): Promise<void> {
+    await this.mediaSettingsRepo.withTransaction(trx)
+      .deleteMediaSettingsForWebsite(websiteId);
   }
 }

@@ -1,11 +1,23 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import DisabledMediaService from '../../../../src/server/modules/media/DisabledMediaService';
 import DisabledS3Service from '../../../../src/server/modules/media/DisabledS3Service';
 import NotImplementedError from '../../../../src/common/errors/base/NotImplementedError';
 
 describe('DisabledMediaService', () => {
-  it('reports itself disabled and throws for every operation', async () => {
-    const service = new DisabledMediaService();
+  function setup() {
+    const mediaRepo = {
+      deleteAllMediaForWebsite: vi.fn().mockResolvedValue(undefined),
+      withTransaction: vi.fn()
+    };
+    mediaRepo.withTransaction.mockReturnValue(mediaRepo);
+    return {
+      service: new DisabledMediaService(mediaRepo as any),
+      mediaRepo
+    };
+  }
+
+  it('reports itself disabled and throws for unsupported operations', async () => {
+    const { service } = setup();
     expect(service.isEnabled()).toBe(false);
 
     const calls: Array<() => Promise<any>> = [
@@ -15,6 +27,7 @@ describe('DisabledMediaService', () => {
       () => service.uploadMedia(),
       () => service.confirmUploadMedia(),
       () => service.deleteMedia(),
+      () => service.deleteMediaInTransaction(),
       () => service.deleteAllMediaFilesForWebsite()
     ];
     for (const call of calls) {
@@ -22,6 +35,13 @@ describe('DisabledMediaService', () => {
       await expect(call()).rejects.toBeInstanceOf(NotImplementedError);
     }
     await expect(service.getMedia()).rejects.toThrow('Media features are disabled');
+  });
+
+  it('deletes stored website media rows transactionally', async () => {
+    const { service, mediaRepo } = setup();
+    await service.deleteAllMediaForWebsiteInTransaction('trx' as any, 'w1');
+    expect(mediaRepo.withTransaction).toHaveBeenCalledWith('trx');
+    expect(mediaRepo.deleteAllMediaForWebsite).toHaveBeenCalledWith('w1');
   });
 });
 

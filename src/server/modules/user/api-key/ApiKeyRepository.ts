@@ -185,23 +185,27 @@ export default class ApiKeyRepository extends Repository {
   }
 
   async delete(id: string): Promise<void> {
+    // Repositories may be called directly outside a service transaction.
+    if (!this.db.isTransaction) {
+      await this.db.transaction((trx) => this.withTransaction(trx).delete(id));
+      return;
+    }
+
     if (!(await this.exists(id))) {
       throw new NotFoundError('API Key not found');
     }
 
-    await this.db.transaction(async (trx) => {
-      await trx<ApiKeyWebsitesTable>(this.apiKeyWebsitesTableName)
-        .where({
-          apikeyId: id
-        })
-        .delete();
+    await this.db<ApiKeyWebsitesTable>(this.apiKeyWebsitesTableName)
+      .where({
+        apikeyId: id
+      })
+      .delete();
 
-      await trx<ApiKeysTable>(this.table)
-        .where({
-          id
-        })
-        .delete();
-    });
+    await this.db<ApiKeysTable>(this.table)
+      .where({
+        id
+      })
+      .delete();
   }
 
   async deleteAllForUser(userId: string): Promise<void> {

@@ -37,20 +37,20 @@ function setupUser() {
     setCachedUser: vi.fn(),
     invalidateCachedUser: vi.fn()
   };
-  const apiKeyRepo = {
-    deleteAllForUser: vi.fn(),
-    withTransaction: vi.fn()
+  const apiKeyService = {
+    deleteAllForUserInTransaction: vi.fn().mockResolvedValue(undefined)
   };
   const transaction = {
     run: vi.fn(async (cb: any) => cb('trx'))
   };
+  userRepo.withTransaction.mockReturnValue(userRepo);
   const service = new UserService(
     userRepo as any,
     userCache as any,
-    apiKeyRepo as any,
+    apiKeyService as any,
     transaction as any
   );
-  return { service, userRepo, userCache, apiKeyRepo, transaction };
+  return { service, userRepo, userCache, apiKeyService, transaction };
 }
 
 describe('UserService', () => {
@@ -203,13 +203,12 @@ describe('UserService', () => {
   });
 
   it('deletes a user with API keys atomically and invalidates cache', async () => {
-    const { service, userRepo, apiKeyRepo, userCache } = setupUser();
+    const { service, userRepo, apiKeyService, userCache } = setupUser();
     userRepo.withTransaction.mockReturnValue(userRepo);
-    apiKeyRepo.withTransaction.mockReturnValue(apiKeyRepo);
 
     await service.delete('user-1');
 
-    expect(apiKeyRepo.deleteAllForUser).toHaveBeenCalledWith('user-1');
+    expect(apiKeyService.deleteAllForUserInTransaction).toHaveBeenCalledWith('trx', 'user-1');
     expect(userRepo.delete).toHaveBeenCalledWith('user-1');
     expect(userCache.invalidateCachedUser).toHaveBeenCalledWith('user-1');
   });
@@ -278,10 +277,18 @@ describe('ApiKeyService', () => {
       delete: vi.fn(),
       create: vi.fn(),
       update: vi.fn(),
-      removeWebsiteAccess: vi.fn()
+      removeWebsiteAccess: vi.fn(),
+      withTransaction: vi.fn()
     };
     const encryption = new EncryptionService(mockConfig());
-    return { service: new ApiKeyService(repo as any, encryption), repo, encryption };
+    const transaction = { run: vi.fn(async (cb: any) => cb('trx')) };
+    repo.withTransaction.mockReturnValue(repo);
+    return {
+      service: new ApiKeyService(repo as any, encryption, transaction as any),
+      repo,
+      encryption,
+      transaction
+    };
   }
 
   it('lists API keys with websites', async () => {
