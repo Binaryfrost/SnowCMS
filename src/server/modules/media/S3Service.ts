@@ -71,7 +71,7 @@ export default class S3Service extends Service implements IS3Service {
 
         const deleted = await this.s3Client.send(deleteCommand);
         if (deleted.Errors) {
-          deleted.Errors.map((error) => console.log(`${error.Key} could not ` +
+          deleted.Errors.map((error) => this.getLogger().log(`${error.Key} could not ` +
             `be deleted - ${error.Code}`));
         }
       }

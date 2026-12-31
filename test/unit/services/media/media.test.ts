@@ -201,7 +201,7 @@ describe('MediaService', () => {
 
     s3.deleteFile.mockRejectedValue(new Error('S3 down'));
     await expect(service.deleteMedia('w1', 'm1')).resolves.toBeUndefined();
-    expect(warn).toHaveBeenCalledWith(expect.stringContaining('Failed to delete media files for media m1: Error: S3 down'));
+    expect(warn).toHaveBeenCalledWith('[MediaService]', expect.stringContaining('Failed to delete media files for media m1: Error: S3 down'));
   });
 
   it('rejects deleting missing media and deletes website media folders', async () => {

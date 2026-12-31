@@ -10,6 +10,9 @@ import { PluginConfig } from '../../config';
 import { loadPlugins } from '../../common/plugins/plugins';
 import { UNSAFE_SOURCE_HEADER } from '../../common/constants';
 import ExpressError from '../../common/errors/base/ExpressError';
+import Logger from '../../common/Logger';
+
+const logger = new Logger('PluginHooks');
 
 interface ServerStartHook {
   port: number
@@ -107,7 +110,7 @@ export async function callHook<T extends keyof Hooks>(name: T, data: Parameters<
       await hook(data);
     } catch (e: any) {
       if (ignoreThrowFromHooks.includes(name) || name.startsWith('after')) {
-        console.warn(`Hook ${name} attempted to throw error from hook that does not allow errors`);
+        logger.warn(`Hook ${name} attempted to throw error from hook that does not allow errors`);
         continue;
       }
 
@@ -151,10 +154,10 @@ export async function callHttpHook(
     });
 
     if (resp.status >= 300) {
-      console.error(`${httpHookFetchError(website)}. Response status: ${resp.status}`);
+      logger.error(`${httpHookFetchError(website)}. Response status: ${resp.status}`);
     }
   } catch (e) {
-    console.error(`${httpHookFetchError(website)}. Error: ${e}`);
+    logger.error(`${httpHookFetchError(website)}. Error: ${e}`);
   }
 }
 

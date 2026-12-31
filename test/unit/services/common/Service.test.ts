@@ -69,7 +69,7 @@ describe('Service', () => {
       { reason: 'test' }
     );
 
-    expect(log).toHaveBeenCalledWith(expect.stringContaining('blocked by SSRF filter'));
+    expect(log).toHaveBeenCalledWith('[TestService]', expect.stringContaining('blocked by SSRF filter'));
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
@@ -110,6 +110,6 @@ describe('Service', () => {
       method: 'POST',
       redirect: 'manual'
     }));
-    expect(error).toHaveBeenCalledWith(expect.stringContaining('Response status: 302'));
+    expect(error).toHaveBeenCalledWith('[PluginHooks]', expect.stringContaining('Response status: 302'));
   });
 });

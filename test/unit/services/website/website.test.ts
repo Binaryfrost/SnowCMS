@@ -104,6 +104,7 @@ describe('WebsiteService', () => {
       id: 'w1', name: 'Site', hook: null
     });
     expect(error).toHaveBeenCalledWith(
+      '[WebsiteService]',
       'Failed to decrypt website hook:',
       expect.any(Error)
     );
@@ -237,7 +238,7 @@ describe('WebsiteService', () => {
     mediaService.deleteAllMediaFilesForWebsite.mockRejectedValue(new Error('s3 down'));
 
     await expect(service.delete('w1')).resolves.toBeUndefined();
-    expect(warn).toHaveBeenCalledWith(expect.stringContaining(
+    expect(warn).toHaveBeenCalledWith('[WebsiteService]', expect.stringContaining(
       'Failed to delete media files for website w1: Error: s3 down'
     ));
   });

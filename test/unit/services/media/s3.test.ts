@@ -96,7 +96,7 @@ describe('S3Service', () => {
       Delete: { Objects: [{ Key: 'media/a.txt' }, { Key: 'media/b.txt' }], Quiet: false }
     });
     expect(mocks.send.mock.calls[2][0].input.ContinuationToken).toBe('next');
-    expect(log).toHaveBeenCalledWith(expect.stringContaining('media/a.txt could not be deleted'));
+    expect(log).toHaveBeenCalledWith('[S3Service]', expect.stringContaining('media/a.txt could not be deleted'));
   });
 
   it('does nothing for an empty folder', async () => {
