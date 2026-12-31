@@ -76,7 +76,7 @@ describe('EmailService', () => {
       subject: 'Subject',
       html: '<p>Hello</p>'
     });
-    expect(log).toHaveBeenCalledWith(expect.stringContaining('Sent email'), '250 OK', '<id>');
+    expect(log).toHaveBeenCalledWith('[EmailService]', expect.stringContaining('Sent email'), '250 OK', '<id>');
   });
 
   it('disables SMTP features when verification fails', async () => {
@@ -85,7 +85,7 @@ describe('EmailService', () => {
     const service = new EmailService(config as any);
     await service.initialize();
     expect(service.isEnabled()).toBe(false);
-    expect(error).toHaveBeenCalledWith(expect.stringContaining('Failed to connect to SMTP server'), expect.any(Error));
+    expect(error).toHaveBeenCalledWith('[EmailService]', expect.stringContaining('Failed to connect to SMTP server'), expect.any(Error));
   });
 
   it('validates required send fields when enabled', async () => {

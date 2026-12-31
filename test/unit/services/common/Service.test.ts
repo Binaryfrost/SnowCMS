@@ -69,7 +69,7 @@ describe('Service', () => {
       { reason: 'test' }
     );
 
-    expect(log).toHaveBeenCalledWith(expect.stringContaining('blocked by SSRF filter'));
+    expect(log).toHaveBeenCalledWith('[TestService]', expect.stringContaining('blocked by SSRF filter'));
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
