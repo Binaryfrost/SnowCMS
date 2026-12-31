@@ -123,9 +123,8 @@ export default class CollectionInputRepository extends Repository {
     await this.db.transaction(async (trx) => {
       const lastRecordOrder = (
         (
-          await trx<CollectionInputTable>()
+          await trx<CollectionInputTable>('collection_inputs')
             .first('order')
-            .from('collection_inputs')
             .where({
               collectionId: input.getCollectionId()
             })
@@ -190,8 +189,7 @@ export default class CollectionInputRepository extends Repository {
     if (newPosition === oldPosition) return;
 
     if (newPosition > oldPosition) {
-      await this.db<CollectionInputTable>()
-        .table(this.table)
+      await this.db<CollectionInputTable>(this.table)
         .decrement('order', 1)
         .where({
           collectionId
@@ -199,8 +197,7 @@ export default class CollectionInputRepository extends Repository {
         .andWhere('order', '>', oldPosition)
         .andWhere('order', '<=', newPosition);
     } else {
-      await this.db<CollectionInputTable>()
-        .table(this.table)
+      await this.db<CollectionInputTable>(this.table)
         .increment('order', 1)
         .where({
           collectionId
@@ -209,8 +206,7 @@ export default class CollectionInputRepository extends Repository {
         .andWhere('order', '<=', oldPosition);
     }
 
-    const updated = await this.db<CollectionInputTable>()
-      .table(this.table)
+    const updated = await this.db<CollectionInputTable>(this.table)
       .update({
         order: newPosition
       })
