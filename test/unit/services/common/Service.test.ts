@@ -110,6 +110,6 @@ describe('Service', () => {
       method: 'POST',
       redirect: 'manual'
     }));
-    expect(error).toHaveBeenCalledWith(expect.stringContaining('Response status: 302'));
+    expect(error).toHaveBeenCalledWith('[PluginHooks]', expect.stringContaining('Response status: 302'));
   });
 });

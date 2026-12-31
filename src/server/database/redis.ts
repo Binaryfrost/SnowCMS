@@ -11,7 +11,7 @@ export default async function initRedis() {
   const config = getConfig();
 
   client = await createClient(config.redis)
-    .on('error', logger.error)
+    .on('error', (err) => logger.error(err))
     .connect();
 }
 
