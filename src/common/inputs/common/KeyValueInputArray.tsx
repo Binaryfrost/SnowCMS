@@ -1,47 +1,57 @@
 import { TextInput } from '@mantine/core';
+import { v7 as uuid } from 'uuid';
 import FlexGrow from '../../../client/components/FlexGrow';
 import InputArray, { InputArrayProps } from './InputArray';
 
-type KeyValueArray = [string, string][]
+export type KeyValuePair = [string, string]
+export type KeyValueEntry = [string, KeyValuePair]
+
+export function createKeyValueEntries(pairs: KeyValuePair[]): KeyValueEntry[] {
+  return (pairs || []).map(([key, value]) => [uuid(), [key, value]]);
+}
+
+export function stripKeyValueIds(entries: KeyValueEntry[]): KeyValuePair[] {
+  return entries.map(([, pair]) => pair);
+}
 
 export interface KeyValueInputArrayProps extends Pick<InputArrayProps<any>, 'name' | 'description' | 'error' | 'required' | 'maxInputs'> {
-  value: KeyValueArray
+  value: KeyValueEntry[]
   labels?: [string, string]
   maxKeyLength?: number
   maxValueLength?: number
-  onChange: ((value: KeyValueArray | ((value: KeyValueArray) => KeyValueArray)) => void)
+  onChange: ((entries: KeyValueEntry[] | ((current: KeyValueEntry[]) => KeyValueEntry[])) => void)
 }
 
 export default function KeyValueInputArray({
   value, labels = ['Key', 'Value'], maxKeyLength, maxValueLength, onChange, ...inputArrayProps
 }: KeyValueInputArrayProps) {
-  const KEY_VALUE_POSITIONS = {
-    key: 0,
-    value: 1
-  };
-
-  function update(index: number, input: keyof typeof KEY_VALUE_POSITIONS, v: string) {
+  function update(index: number, input: 'key' | 'value', v: string) {
     if (index > value.length - 1) return;
-    onChange((value) => {
-      value[index][KEY_VALUE_POSITIONS[input]] = v;
-      return value;
-    });
+    onChange((entries) => entries.map((entry, i) => {
+      if (i !== index) return entry;
+      const [id, [key, val]] = entry;
+      return [id, input === 'key' ? [v, val] : [key, v]];
+    }));
   }
 
   return (
-    <InputArray {...inputArrayProps} inputs={value}
+    <InputArray {...inputArrayProps} inputs={value} getItemId={([id]) => id}
       addInput={() => {
-        onChange((v) => [
-          ...v,
-          ['', '']
+        onChange((entries) => [
+          ...entries,
+          [uuid(), ['', '']]
         ]);
       }} removeInput={(index) => {
-        onChange((v) => {
-          v.splice(index, 1);
-          return v;
+        onChange((entries) => entries.filter((_, i) => i !== index));
+      }} onReorder={(from, to) => {
+        onChange((entries) => {
+          const next = [...entries];
+          const [moved] = next.splice(from, 1);
+          next.splice(to, 0, moved);
+          return next;
         });
       }}>
-      {([key, value], index) => (
+      {([, [key, val]], index) => (
         <>
           <FlexGrow>
             <TextInput label={labels[0]} value={key}
@@ -50,7 +60,7 @@ export default function KeyValueInputArray({
           </FlexGrow>
 
           <FlexGrow>
-            <TextInput label={labels[1]} value={value}
+            <TextInput label={labels[1]} value={val}
               maxLength={maxValueLength || undefined}
               onChange={(e) => update(index, 'value', e.target.value)} />
           </FlexGrow>

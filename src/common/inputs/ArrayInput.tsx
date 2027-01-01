@@ -90,12 +90,21 @@ const input: Input<Value, ArrayInputSettings> = {
     return RenderedInput && (
       <InputArray name={name} description={description} error={error}
         required={required} inputs={internalValue || []}
+        getItemId={([id]) => id}
         maxInputs={settings.maxInputs} addInput={() => {
           internalValue.push([uuid(), null]);
           updateValue();
         }} removeInput={(index) => {
           validators.current.splice(index, 1);
           internalValue.splice(index, 1);
+          updateValue();
+        }} onReorder={(from, to) => {
+          const [movedValue] = internalValue.splice(from, 1);
+          internalValue.splice(to, 0, movedValue);
+
+          const [movedValidator] = validators.current.splice(from, 1);
+          validators.current.splice(to, 0, movedValidator);
+
           updateValue();
         }}>
         {(i, index) => (

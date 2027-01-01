@@ -1,7 +1,12 @@
+import { useState } from 'react';
 import { Checkbox, Select, Stack } from '@mantine/core';
 import type { Input } from '../InputRegistry';
 import { useInputValidator, useSettingsHandler } from './hooks';
-import KeyValueInputArray from './common/KeyValueInputArray';
+import KeyValueInputArray, {
+  createKeyValueEntries,
+  KeyValueEntry,
+  stripKeyValueIds
+} from './common/KeyValueInputArray';
 import ExpressError from '../errors/base/ExpressError';
 
 interface SelectInputSettings {
@@ -61,19 +66,20 @@ const input: Input<string, SelectInputSettings> = {
       })()
     }), registerValidator, unregisterValidator);
     const setSetting = useSettingsHandler(settings, onChange);
+    const [entries, setEntries] = useState<KeyValueEntry[]>(
+      () => createKeyValueEntries(settings.options || [])
+    );
 
     return (
       <Stack>
         <KeyValueInputArray
           name="Options"
-          value={settings.options}
+          value={entries}
           labels={['Value', 'Label']}
           onChange={((v) => {
-            if (typeof v === 'function') {
-              setSetting('options', v(settings.options));
-            } else {
-              setSetting('options', v);
-            }
+            const next = typeof v === 'function' ? v(entries) : v;
+            setEntries(next);
+            setSetting('options', stripKeyValueIds(next));
           })}
           error={errors?.options}
           required />
