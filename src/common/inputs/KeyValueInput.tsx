@@ -1,12 +1,17 @@
-import { Checkbox, NumberInput, NumberInputProps } from '@mantine/core';
+import { NumberInput, NumberInputProps } from '@mantine/core';
 import { Input } from '../InputRegistry';
 import ExpressError from '../errors/base/ExpressError';
 import { useInputValidator, useSettingsHandler } from './hooks';
-import KeyValueInputArray from './common/KeyValueInputArray';
+import KeyValueInputArray, {
+  createKeyValueEntries,
+  KeyValueEntry,
+  KeyValuePair,
+  stripKeyValueIds
+} from './common/KeyValueInputArray';
 
 // TODO: Write migration to remove legacy value
 type LegacyValue = Record<string, string>
-type Value = [string, string][]
+type Value = KeyValueEntry[]
 
 interface KeyValueInputSettings {
   maxInputs?: number
@@ -14,8 +19,20 @@ interface KeyValueInputSettings {
   maxValueLength?: number
 }
 
-function convertToArray(v: LegacyValue | Value): Value {
+function isKeyValueEntries(v: unknown): v is Value {
+  return Array.isArray(v) && v.every((entry) => Array.isArray(entry) &&
+    entry.length === 2 && typeof entry[0] === 'string' && Array.isArray(entry[1]));
+}
+
+function toEntries(v: LegacyValue | KeyValuePair[] | Value | null | undefined): Value {
   if (!v) return [];
+  if (isKeyValueEntries(v)) return v;
+  return createKeyValueEntries(Array.isArray(v) ? v : Object.entries(v));
+}
+
+function toPairs(v: LegacyValue | KeyValuePair[] | Value | null | undefined): KeyValuePair[] {
+  if (!v) return [];
+  if (isKeyValueEntries(v)) return stripKeyValueIds(v);
   if (Array.isArray(v)) return v;
   return Object.entries(v);
 }
@@ -32,17 +49,17 @@ const input: Input<LegacyValue | Value, KeyValueInputSettings> = {
   id: 'key-value',
   name: 'Key Value',
 
-  deserialize: JSON.parse,
-  serialize: JSON.stringify,
+  deserialize: (value) => toEntries(JSON.parse(value)),
+  serialize: (value) => JSON.stringify(toPairs(value)),
 
   renderInput: ({
     name, description, value, required, settings, onChange, registerValidator, unregisterValidator
   }) => {
-    const internalState = convertToArray(value);
+    const internalState = toEntries(value);
 
     const error = useInputValidator(
       (v) => {
-        const is = convertToArray(v);
+        const is = toPairs(v);
 
         if (required && is.length === 0) {
           return `${input.name} is required`;
@@ -109,7 +126,7 @@ const input: Input<LegacyValue | Value, KeyValueInputSettings> = {
       throw new ExpressError('Key Value Input must be an object');
     }
 
-    const kvEntries = convertToArray(value);
+    const kvEntries = toPairs(value);
 
     if (settings.maxInputs > 0 && kvEntries.length > settings.maxInputs) {
       throw new ExpressError('Key Value Input has more inputs than allowed');
@@ -143,7 +160,7 @@ const input: Input<LegacyValue | Value, KeyValueInputSettings> = {
   },
 
   renderHtml: (value) => {
-    const v = convertToArray(value);
+    const v = toPairs(value);
 
     return v.reduce((a, [k, v]) => ({
       ...a,
